@@ -347,6 +347,10 @@ body{
   padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(0deg, rgba(var(--paper-rgb),.92), rgba(var(--paper-rgb),0));
 }
+/* 有上下首时：左导航 + 右操作 两端分布 */
+.bottombar:has(.nav-left){justify-content:space-between}
+.nav-left{display:flex; gap:6px; flex:0 0 auto}
+.nav-left .btn.nav{background:rgba(var(--paper-rgb),.8); border-color:var(--line)}
 .counter{font-size:12px; letter-spacing:.28em; color:var(--dim); padding-left:6px; white-space:nowrap; flex:0 0 auto}
 .actions{display:flex; gap:8px; flex:0 0 auto}
 .btn{
@@ -390,16 +394,6 @@ body{
 }
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--red); color:var(--paper); border-color:var(--red)}
-
-/* AI 配图标注 */
-.ai-mark{
-  position:absolute; z-index:3;
-  right:clamp(12px,4vw,26px); bottom:calc(62px + env(safe-area-inset-bottom));
-  font-size:10px; letter-spacing:.2em;
-  color:var(--dim); opacity:.72;
-  writing-mode:vertical-rl;
-  user-select:none;
-}
 
 /* ---------- 微信引导浮层 ---------- */
 .wx-tip{
@@ -641,7 +635,6 @@ body{
 .poem.plain .veil{background:#f7f3e9}
 .poem.plain .bg{display:none}
 .poem.plain .verse{max-height:86svh; overflow-y:auto}
-.poem.plain .ai-mark{display:none}
 
 /* ---------- 追加样式：悬浮底栏自动隐藏 / 目录入口强化 / 印章去下划线 / 首页简介 / 标题可点 ---------- */
 .bottombar{ transition:opacity .4s ease, transform .4s ease; }

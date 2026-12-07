@@ -475,3 +475,40 @@
     window.addEventListener(evt, wake, { passive: true }));
   wake();
 })();
+
+/* ---------- 上下滑动切换上下首（p/ 单页） ---------- */
+(() => {
+  const navLeft = document.querySelector('.nav-left');
+  if (!navLeft) return;
+  const links = [...navLeft.querySelectorAll('a')];
+  if (!links.length) return;
+  const href = (l) => l && !l.hasAttribute('aria-disabled') ? l.getAttribute('href') : null;
+  let y0 = null, t0 = 0;
+  const THRESHOLD = 70;   // 滑动 70px 触发
+  const MS = 700;         // 700ms 内完成
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    y0 = e.touches[0].clientY;
+    t0 = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (y0 === null) return;
+    const dy = e.changedTouches[0].clientY - y0;
+    const dt = Date.now() - t0;
+    y0 = null;
+    if (Math.abs(dy) < THRESHOLD || dt > MS * 2) return;
+    // 向上滑 = 下一首，向下滑 = 上一首（dy<0 向上）
+    const target = dy < 0 ? links[1] : links[0];
+    const url = href(target);
+    if (url) location.href = url;
+  }, { passive: true });
+  // 桌面滚轮：向上滚=上一首、向下滚=下一首（节流防止误触）
+  let lastWheel = Date.now();
+  document.addEventListener('wheel', (e) => {
+    const now = Date.now();
+    if (now - lastWheel < 1200) return;
+    lastWheel = now;
+    const url = e.deltaY > 0 ? href(links[1]) : href(links[0]);
+    if (url) location.href = url;
+  }, { passive: true });
+})();

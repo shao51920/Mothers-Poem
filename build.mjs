@@ -234,7 +234,6 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
       </div>
       <div class="footnote">${ESC(niceDate(p))}</div>
       ${scrollHint ? '<button class="scroll-hint" aria-label="向下滑动" tabindex="-1"><span></span><span></span><span></span></button>' : ''}
-      <span class="ai-mark" title="配图为 AI 据诗意生成的水墨插画，不是原作手稿">AI 配图</span>
     </section>`;
 }
 
@@ -249,15 +248,17 @@ const topbar = (root = '', { withSearch = false } = {}) => `
 
 function bottomBar({ withNav = false, prev = null, next = null, noShare = false } = {}) {
   const nav = withNav ? `
-      <a class="btn nav" href="${prev ? prev.slug + '.html' : 'javascript:void 0'}" ${prev ? '' : 'aria-disabled="true" style="opacity:.35"'}>上一首</a>
-      <a class="btn nav" href="${next ? next.slug + '.html' : 'javascript:void 0'}" ${next ? '' : 'aria-disabled="true" style="opacity:.35"'}>下一首</a>` : '';
+      <div class="nav-left">
+        <a class="btn nav" href="${prev ? prev.slug + '.html' : 'javascript:void 0'}" ${prev ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>上一首</a>
+        <a class="btn nav" href="${next ? next.slug + '.html' : 'javascript:void 0'}" ${next ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>下一首</a>
+      </div>` : '';
   const shareBtns = noShare ? '' : `
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>`;
   return `
   <div class="bottombar${withNav ? ' compact' : ''}">
+    ${nav}
     <div class="actions">
-      ${nav}
       <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
       ${shareBtns}
     </div>
@@ -372,7 +373,7 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
     ogImage: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
     preloadImg: `assets/img/${p.slug}-1200.webp`,
     inner,
-    bottom: bottomBar({ withNav: true, prev, next }),
+    bottom: bottomBar({ withNav: false }),
     head: `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
@@ -451,6 +452,9 @@ console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份�
 // 全量诗单页：有配图的诗生成带图精排页，无配图生成纯纸色竖排轻量页（p/<slug>.html）
 fs.mkdirSync('p', { recursive: true });
 let plainCount = 0, imgCount = 0;
+// 上一首/下一首：按 poemsAll 时间序邻居（精选页在根目录 <slug>.html，其余在 p/<slug>.html）
+const allIndex = new Map(poemsAll.map((x, i) => [x.slug, i]));
+const neighborHref = (x) => (featuredSlugs.has(x.slug) ? `${x.slug}.html` : `p/${x.slug}.html`);
 for (const p of poemsAll) {
   if (featuredSlugs.has(p.slug)) continue;
   const cols = toColumns(p.body);
@@ -462,6 +466,14 @@ for (const p of poemsAll) {
 <main class="stage">
 ${sectionHtml}
 </main>`;
+  const idx = allIndex.get(p.slug);
+  const prev = idx > 0 ? poemsAll[idx - 1] : null;
+  const next = idx < poemsAll.length - 1 ? poemsAll[idx + 1] : null;
+  const navBottom = bottomBar({
+    withNav: true,
+    prev: prev ? { slug: neighborHref(prev).replace(/\.html$/, '') } : null,
+    next: next ? { slug: neighborHref(next).replace(/\.html$/, '') } : null,
+  });
   fs.writeFileSync(`p/${p.slug}.html`, html({
     title: `${p.title} · 严美珠｜${cfg.title}`,
     desc: `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`,
@@ -470,7 +482,7 @@ ${sectionHtml}
       ? `${cfg.siteUrl}/assets/og/${p.slug}.jpg`
       : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
     inner,
-    bottom: bottomBar({ withNav: false }),
+    bottom: navBottom,
     root: '../',
     head: `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
