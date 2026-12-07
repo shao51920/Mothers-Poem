@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://shao51920.github.io/Mothers-Poem/sitemap.xml
+Sitemap: https://shi.qingye520.xyz/sitemap.xml
