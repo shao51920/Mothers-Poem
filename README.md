@@ -1,42 +1,56 @@
-# 美珠诗钞
+# 美珠诗集
 
-严美珠（我妈）的十首原创诗词，做成竖排、一屏一首、手机上看的静态站。
+严美珠（我妈）的原创诗词全集，一共 435 首（2013-2026），做成竖排、一屏一首、手机上看的静态站。首页精选十首做首屏展示，全部作品可以在目录页浏览、搜索。
 
-- 竖排（`writing-mode: vertical-rl`）：标题在最右，诗句向左依次排列，落款「严美珠」加一枚朱印在最左。
-- 一屏一首，上下滑切换，带进场动效。
-- 一键分享：微信里点「分享到微信」会教用户点右上角「···」转发到群；手机其它浏览器调用系统分享；
-  电脑上则复制标题+诗句+链接到剪贴板。
-- 「存为图片」：当场用 canvas 画一张竖版诗卡（1080×1620），长按保存后可以直接发亲戚群。
-- 全网可查：每首诗独立 URL、`sitemap.xml`、`robots.txt`、OG 卡片、JSON-LD 结构化数据。
-- 纯静态，零框架、零构建依赖（生成器只用 Node + sharp）。
+- 竖排阅读（writing-mode: vertical-rl）：标题在最右，诗句向左依次排列，落款「严美珠」加一枚朱印。
+- 一屏一首，上下滑动切换，带进场动效。
+- 悬浮操作栏：常驻底部，3 秒无操作自动隐藏，一碰（滑动/点击）就重新出现，不挡画面。
+- 一键「分享」：微信里走右上角「···」转发/分到朋友圈；手机其它浏览器调用系统分享；电脑上复制标题+诗句+链接到剪贴板。每首诗都有独立链接，单独转发很清楚。
+- 一键「保存」：当场用 canvas 画一张竖版诗卡（1080x1620），长按保存后发亲戚群、朋友圈。
+- 背景音乐：3 首轻音乐（music-canon / music-liuguang / music-qingjing）顺序轮播播放，切换诗页不打断。
+- 目录页（mulu.html）：年份倒序排列（今年在最上面，2013 年在最下面），顶栏有放大镜搜索入口，覆盖全部 435 首（标题/首句/正文都能搜）。
+- PWA 离线缓存：注册 sw.js，页面 network-first（保证更新）、静态资源 cache-first（秒开），可以添加到手机桌面当 App 打开。
+- 图片优化：精选十首配图是 webp（1200/800 两档），首屏图预加载（preload + fetchpriority=high）减少白屏，其余图懒加载（loading="lazy"）；全部 435 首（含非精选）都有各自的 OG 分享卡图，微信/朋友圈转发时标题、封面、简介齐全。
+- favicon：红色印章风格的「美珠」双字（SVG），存到手机桌面一眼就能认出来。
+- 404 页面：旧链接失效时显示提示和「回首页」按钮，不会看到一片空白。
+- 全网可查：每首诗独立 URL、sitemap.xml（437 条）、robots.txt、OG 卡片、JSON-LD 结构化数据。
+- 纯静态，零框架、零运行时依赖（生成器只用 Node，构建期用到 sharp 做图片压缩）。
 
-## 目录
+## 目录结构
 
-```
-content/poems.json       精选十首（当前站点展示用）
-content/poems-all.json   全量诗库：424 首（2013–2026，含早期"珠雪儿"网名署名），按时间升序
-site.config.json         站名 / 作者 / 域名 / 印章字
-build.mjs                生成器：写 index.html、10 个诗页、sitemap、robots、manifest、图标
-assets/style.css         样式（三色：纸 #f7f3e9 / 墨 #1b1a17 / 朱 #a63a2f）
-assets/app.js            进场动效、分享、生成分享卡、轻音乐
-assets/LXGWWenKaiTitle.woff2  标题书法字体（霞鹜文楷，子集化 14.6KB）
-assets/poem-music.mp3    中国风轻音乐（120 秒循环，五声音阶古琴+风铃）
-assets/img/              生成好的 webp（1200 / 800）与 OG 图
-index.html              首页（十首连排）
-<slug>.html             单首页
-img/<slug>.png          配图原图（本地，不入库）
-legacy/v2-demo.html     上一版演示页，留个念
-```
+content/
+  poems.json          精选十首（首页展示，各自有单独配图和单页）
+  poems-all.json       全量诗库：435 首（2013-2026），按时间升序，标题里的年份已统一写成中文数字（如"二〇二三冬至"）
+site.config.json       站名 / 作者 / 域名 / 主题色 / 印章字
+build.mjs              生成器：读 content/*.json，出 index.html、mulu.html、10 个精选诗页、p/ 下全量诗页、sitemap、robots、manifest、search-index、OG 卡图
+serve.mjs              本地预览服务器
+sw.js                  Service Worker（PWA 离线缓存）
+manifest.webmanifest   PWA 配置（图标、名称、主题色）
+favicon.svg            favicon（红印章「美珠」）
+404.html               找不到页面时的兜底页
+sitemap.xml / robots.txt   SEO
+CNAME                  自定义域名
+assets/
+  style.css            样式（三色：纸 #f7f3e9 / 墨 #1b1a17 / 朱 #a63a2f）
+  app.js               进场动效、分享、生成分享卡、音乐轮播、目录搜索、悬浮栏自动隐藏
+  LXGWWenKaiTitle.woff2  标题书法字体（霞鹜文楷，子集化）
+  search-index.json    目录页搜索索引（build.mjs 生成，覆盖全部 435 首）
+  music-canon.mp3 / music-liuguang.mp3 / music-qingjing.mp3   背景音乐（3 首轮播）
+  img/                 精选十首专属配图（1200/800 webp + OG 图）与 icon-192/512.png
+  og/                  其余 425 首的 OG 分享卡图（程序自动生成的文字卡，非 AI 配图）
+p/                     全量诗单页（425 个，p-<tid>.html 命名，对应全量诗库里非精选的部分）
+<slug>.html x 10        精选十首各自的单页
+img/                   配图原图（本地，不入库，见 .gitignore）
 
 ## 全量诗库
 
-`content/poems-all.json` 是妈妈 2013–2026 全部网上诗作的数据库（424 首），
-字段：`tid`（QQ说说ID）/ `title` / `body`（纯文本，保留换行）/ `date` / `ts` / `comments` / `verses` / `source`。
+content/poems-all.json 是妈妈 2013-2026 全部网上诗作的数据库（435 首），
+字段：tid（QQ说说ID）/ title / body（纯文本，保留换行）/ date / ts / comments / source 等。
 
-- 数据来源：QQ空间说说（571920098「雪儿的家」），2026-12-07 抓取
-- 早期（2013–2015）署名「珠雪儿」是她网名，2015 年后用真名「严美珠」，已全部收录
-- 用 `node build.mjs` 只展示精选十首；把 `content/poems-all.json` 里更多条目加入
-  `content/poems.json` 即可扩容站点
+- 数据来源：QQ 空间说说（"雪儿的家"）
+- 早期（2013-2015）署名「珠雪儿」是她网名，2015 年后用真名「严美珠」，已全部收录
+- 标题里带年份数字的（如"23冬至"），已统一改写成中文数字格式（"二〇二三冬至"）
+- content/poems.json 是精选十首，首页滚动展示用，每首都配了专属插画；其余条目只出现在目录页和各自的 p/*.html 单页里
 
 ## 重新生成
 
@@ -48,15 +62,20 @@ node build.mjs
 node build.mjs --site=https://poem.example.com
 ```
 
-`build.mjs` 会读 `site.config.json` 的 `siteUrl`；命令行 `--site=` 优先级更高。
+build.mjs 会读 site.config.json 的 siteUrl；命令行 --site= 优先级更高。
 
 ## 加一首新诗
 
-1. 往 `content/poems.json` 里加一条（字段照抄现有的：`slug` / `title` / `body` / `date` / `ts` 等）。
-2. 把配图存成 `img/<slug>.png`。
-3. `node build.mjs`，新页面和 sitemap 会一起生成。
+**只想收录、不用首页展示**：
+1. 往 content/poems-all.json 里加一条（字段照抄现有的）。
+2. node build.mjs，会自动生成 p/p-<tid>.html 单页、对应的 OG 文字分享卡，并加入 sitemap 和目录页搜索索引。
 
-`body` 里用 `\n` 分行，标点（，。）会自动断成一列一列，所以不用手动拆句。
+**想选进首页精选十首**：
+1. 往 content/poems.json 里加一条（字段照抄现有的：slug / title / body / date / ts 等）。
+2. 配一张专属插画，存成 img/<slug>.png（见下面「配图」）。
+3. node build.mjs，新页面、专属 OG 卡和 sitemap 会一起生成。
+
+body 里用 \n 分行，标点（，。）会自动断成一列一列，所以不用手动拆句。
 
 ## 本地预览
 
@@ -64,25 +83,25 @@ node build.mjs --site=https://poem.example.com
 node serve.mjs      # http://127.0.0.1:4319
 ```
 
-必须走 http 打开：`file://` 下浏览器会禁止 canvas 读像素，生成分享卡的按钮会失效。
+必须走 http 打开：file:// 下浏览器会禁止 canvas 读像素，生成分享卡（「保存」按钮）的功能会失效。
 
 ## 配图
 
-十张都按诗意用 Agnes（`agnes-image-2.5-flash`）出的：2K、9:16、淡彩水墨、宣纸底、右侧留白。
-提示词写在 `qx/gen_final.mjs`（脚本在内网用了 QQ 空间的抓取工具，未入库）。
-
+精选十首都按诗意用 AI 出的：淡彩水墨、宣纸底、右侧或空白处留白，题字尽量避开画面主体。
 风格锚点（换图时保持一致）：
 
 > 水墨画：<具体景物>，宣纸底色，淡墨为主，大面积留白，无文字无印章，竖幅
 
-注意：提示词写太长（几十字的意境＋一长串负面词）时，Agnes 会退化成通用水墨山水，跟诗对不上。
-把主体景物缩到 20 字上下、风格词放最后，出来的才对版。
+提示词别写太长（几十字的意境＋一长串负面词会让画面退化成通用水墨山水，跟诗对不上）：主体景物控制在 20 字上下、风格词放最后，出来的才对版。
+
+其余 425 首没有单独配图，分享卡用程序自动生成的文字卡（标题 + 首句 + 印章底纹），保证转发到微信/朋友圈时标题、封面、简介都是完整的，只是没有插画。
 
 ## 已知取舍
 
-- 字体用系统宋体栈（iOS「Songti SC」、安卓「Noto Serif CJK」），没打包思源宋体子集：
-  国内拉 Google Fonts 不稳，打包整字体又太重。安卓部分机型会掉到默认衬线，观感略平。
-  以后要做，用 fonttools 按本页用到的字做子集，一个 woff2 大概一百多 KB。
-- 微信内的转发走「右上角菜单」，没有接微信 JS-SDK 自定义分享卡片（那需要公众号 + 签名服务）。
+- 正文沿用系统宋体栈（iOS「Songti SC」、安卓「Noto Serif CJK」），只给标题打包了子集化书法字体，正文没有：
+  全量打包思源宋体子集太重，安卓部分机型正文会掉到默认衬线，观感略平。
+- 微信内的转发走「右上角菜单」/ 系统分享，没有接微信 JS-SDK 自定义分享卡片（那需要公众号 + 签名服务）。
   现在靠 OG 标签，微信抓到的卡片标题和图是对的。
-- 站上标注：每页右下角有小字「AI 配图」（悬停可看完整说明），配图是据诗意生成的水墨插画，不是原作手稿。
+- 精选十首的配图标注「AI 配图」（页面小字，悬停可看完整说明），是据诗意生成的水墨插画，不是原作手稿；其余 425 首没有配图。
+- 配图原图（img/ 顶层目录）不入库，仓库里只有压缩好的 webp/jpg。换图后重新跑一次 node build.mjs。
+- 首次打开仍需要一点加载时间才能完整显示：已做首屏图预加载 + 尺寸占位 + 非首屏懒加载，但弱网下仍有感知延迟，后续可以考虑更小的占位图或骨架屏进一步优化。
