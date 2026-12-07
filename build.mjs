@@ -137,7 +137,7 @@ async function processImages() {
 }
 
 /* ---------- 页面片段 ---------- */
-function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null } = {}) {
+function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false } = {}) {
   const cols = toColumns(p.body);
   const linesJson = ESC(JSON.stringify(cols));
   const srcset = fs.existsSync(`assets/img/${p.slug}-800.webp`)
@@ -186,30 +186,31 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
         </div>
       </div>
       <div class="footnote">${ESC(niceDate(p))}</div>
+      ${scrollHint ? '<button class="scroll-hint" aria-label="向下滑动" tabindex="-1"><span></span><span></span><span></span></button>' : ''}
       <span class="ai-mark" title="配图为 AI 据诗意生成的水墨插画，不是原作手稿">AI 配图</span>
     </section>`;
 }
 
-const topbar = (root = '') => `
+const topbar = (root = '', { withSearch = false } = {}) => `
   <div class="topbar">
     <a class="brand" href="${root}index.html">${ESC(cfg.title)}</a>
-    <a class="mulu-link" href="${root}mulu.html">目录</a>
+    <span class="top-right">
+      ${withSearch ? '<button class="search-btn-inbar" data-search aria-label="搜索诗">🔍</button>' : ''}
+      <a class="mulu-link" href="${root}mulu.html">目录</a>
+    </span>
   </div>`;
 
-function bottomBar({ withNav = false, prev = null, next = null, noShare = false, showMulu = false } = {}) {
+function bottomBar({ withNav = false, prev = null, next = null, noShare = false } = {}) {
   const nav = withNav ? `
       <a class="btn nav" href="${prev ? prev.slug + '.html' : 'javascript:void 0'}" ${prev ? '' : 'aria-disabled="true" style="opacity:.35"'}>上一首</a>
       <a class="btn nav" href="${next ? next.slug + '.html' : 'javascript:void 0'}" ${next ? '' : 'aria-disabled="true" style="opacity:.35"'}>下一首</a>` : '';
-  const muluLink = showMulu ? '<a class="btn nav" href="../mulu.html">目录</a>' : '';
   const shareBtns = noShare ? '' : `
       <button class="btn primary" data-action="share">分享</button>
-      <button class="btn" data-action="poster">保存</button>`;
+      <button class="btn primary" data-action="poster">保存</button>`;
   return `
   <div class="bottombar${withNav ? ' compact' : ''}">
-    <span class="counter"></span>
     <div class="actions">
       ${nav}
-      ${muluLink}
       <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
       ${shareBtns}
     </div>
@@ -269,12 +270,16 @@ const total = poems.length;
 const firstPoem = poems[0];
 
 // index.html
-const introText = '这是我妈妈严美珠写的诗。她这些年陆续写在日记和说说里，我把它们整理成了这个小站，想让更多人读到她笔下的四季、乡愁与心事。';
+const introHeading = `读我妈妈的诗`;
+const introText = `这里收录了我妈妈严美珠写的诗，一共 435 首。四季流转、乡愁牵挂、日常感怀，都在她的笔下。愿这份心意，也能温暖读到它的你。`;
 const introBlock = `
-  <div class="intro-note">${ESC(introText)}</div>`;
+  <div class="intro-note">
+    <h2 class="intro-head">${ESC(introHeading)}</h2>
+    <p class="intro-body">${ESC(introText)}</p>
+  </div>`;
 const indexInner = `${topbar()}${introBlock}
 <main class="stage">
-${poems.map((p, i) => poemSection(p, i, total, { eager: i === 0, headingLevel: 2, titleLink: `${p.slug}.html` })).join('\n')}
+${poems.map((p, i) => poemSection(p, i, total, { eager: i === 0, headingLevel: 2, titleLink: `${p.slug}.html`, scrollHint: i < total - 1 })).join('\n')}
 </main>`;
 
 fs.writeFileSync('index.html', html({
@@ -369,13 +374,12 @@ const yearRows = years.map(y => {
     </div>`;
 }).join('');
 
-const muluInner = `${topbar()}
-<button class="search-btn" data-search aria-label="搜索诗">🔍</button>
+const muluInner = `${topbar('', { withSearch: true })}
 <main class="stage mulu-stage">
     <section class="poem in mulu-page" style="justify-content:center">
       <div class="veil" style="background:#f7f3e9"></div>
       <div class="verse mulu-verse" style="padding:0">
-        <h1 class="title mulu-heading" style="--i:0">${ESC(cfg.title)} · 全${NUM[poemsAll.length] || poemsAll.length}首</h1>
+        <h1 class="title mulu-heading" style="--i:0">${ESC(cfg.title)}<span class="mulu-count">全${NUM[poemsAll.length] || poemsAll.length}首</span></h1>
         <div class="mulu-list bulk">${yearRows}</div>
       </div>
     </section>
@@ -411,7 +415,7 @@ ${poemSection({ ...p, body: p.body }, 0, 1, { eager: true, headingLevel: 1, root
       ? `${cfg.siteUrl}/assets/og/${p.slug}.jpg`
       : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
     inner,
-    bottom: bottomBar({ withNav: false, showMulu: true }),
+    bottom: bottomBar({ withNav: false }),
     root: '../',
     head: `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',

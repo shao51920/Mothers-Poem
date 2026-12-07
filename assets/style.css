@@ -304,7 +304,7 @@ body{
   pointer-events:none;
   mix-blend-mode:multiply;
 }
-.topbar a, .topbar span{
+.topbar a, .topbar span, .topbar button{
   pointer-events:auto;
   font-size:13px; letter-spacing:.34em; color:var(--ink);
   text-decoration:none; opacity:.8;
@@ -312,11 +312,22 @@ body{
 .topbar .brand i{font-style:normal; color:var(--red); margin:0 .1em}
 .topbar .mulu-link{font-size:12px; letter-spacing:.2em; opacity:.68}
 .topbar .mulu-link:active{opacity:1}
+/* 右上角：搜索按钮 + 目录链接并排 */
+.topbar .top-right{
+  display:flex; align-items:center; gap:12px;
+  pointer-events:none;
+}
+.search-btn-inbar{
+  background:transparent; border:none; padding:0;
+  font-size:15px; line-height:1; cursor:pointer;
+  opacity:.75;
+}
+.search-btn-inbar:active{transform:scale(.9)}
 
 /* ---------- 底栏 ---------- */
 .bottombar{
   position:fixed; z-index:20; left:0; right:0; bottom:0;
-  display:flex; align-items:center; justify-content:space-between;
+  display:flex; align-items:center; justify-content:center;
   gap:10px;
   padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(0deg, rgba(var(--paper-rgb),.92), rgba(var(--paper-rgb),0));
@@ -479,11 +490,20 @@ body{
 .mulu-heading{
   writing-mode:horizontal-tb !important;
   font-family:var(--title-font);
-  font-size:clamp(20px,5vw,28px);
-  letter-spacing:.28em;
-  margin:0 0 clamp(16px,3.4vh,28px);
+  font-size:clamp(26px,6.6vw,40px);   /* 加大，更大气 */
+  font-weight:700;
+  letter-spacing:.22em;
+  margin:.5vh 0 clamp(14px,2.6vh,22px);  /* 降低与顶栏的间距，不再挡右上角按钮 */
+  padding-top:calc(6px + env(safe-area-inset-top)/3);
   color:var(--ink);
   text-align:center;
+}
+.mulu-count{
+  font-size:.55em;
+  letter-spacing:.14em;
+  color:var(--red);
+  margin-left:.6em;
+  vertical-align:middle;
 }
 .mulu-list{
   display:flex; flex-direction:column;
@@ -599,27 +619,32 @@ body{
 .verse .title a{ color:inherit; text-decoration:none; }
 
 .intro-note{
-  position:relative; z-index:15;
+  position:absolute; z-index:15;
+  left:0; right:0; top:0;
   background:var(--paper);
-  padding:calc(50px + env(safe-area-inset-top)) clamp(20px,6vw,56px) 16px;
-  max-width:640px; margin:0 auto;
-  font-size:13.5px; line-height:1.9; letter-spacing:.03em;
+  padding:calc(52px + env(safe-area-inset-top)) clamp(24px,8vw,72px) 20px;
+  max-width:720px; margin:0 auto;
   color:var(--ink-2); text-align:center;
+}
+.intro-head{
+  font-family:var(--title-font);
+  font-size:clamp(15px,4.2vw,22px);
+  font-weight:500;
+  letter-spacing:.4em;
+  color:var(--red);
+  margin:0 0 14px;
+}
+.intro-body{
+  font-size:14px; line-height:2.1; letter-spacing:.06em;
+  margin:0 auto; max-width:32em;
+  color:var(--ink);
+  padding-left:10px;
+  border-left:2px solid rgba(166,58,47,.25);
+  text-align:left;
+  text-indent:0;
 }
 
 /* ---------- 目录页搜索 ---------- */
-.search-btn{
-  position:fixed; z-index:21;
-  top:calc(10px + env(safe-area-inset-top));
-  right:calc(74px + env(safe-area-inset-right));   /* 避开右上角「目录」链接 */
-  width:34px; height:34px;
-  display:flex; align-items:center; justify-content:center;
-  background:rgba(247,243,233,.85); border:1px solid var(--line);
-  border-radius:50%;
-  font-size:14px; color:var(--ink-2);
-}
-.search-btn:active{transform:scale(.92)}
-
 .search-layer{
   position:fixed; inset:0; z-index:60;
   background:var(--paper);
@@ -670,4 +695,32 @@ body{
 .search-empty{
   text-align:center; color:var(--dim);
   font-size:13px; padding:30px 0;
+}
+
+/* ---------- 向下滑动提示（三段式箭头） ---------- */
+.scroll-hint{
+  position:absolute; z-index:4;
+  left:50%; bottom:calc(76px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  background:transparent; border:none; padding:4px;
+  cursor:pointer;
+  pointer-events:none;
+}
+.scroll-hint span{
+  display:block;
+  width:8px; height:8px;
+  border-right:1.5px solid var(--ink-2);
+  border-bottom:1.5px solid var(--ink-2);
+  transform:rotate(45deg);
+  opacity:0;
+  animation:hintDrop 1.9s ease-in-out infinite;
+}
+.scroll-hint span:nth-child(1){animation-delay:0s}
+.scroll-hint span:nth-child(2){animation-delay:.28s}
+.scroll-hint span:nth-child(3){animation-delay:.56s}
+@keyframes hintDrop{
+  0%{opacity:0; transform:rotate(45deg) translate(0,0)}
+  35%{opacity:.85}
+  100%{opacity:0; transform:rotate(45deg) translate(4px,4px)}
 }
