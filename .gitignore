@@ -13,3 +13,8 @@ video/
 *.log
 .DS_Store
 Thumbs.db
+shots4/
+
+# 本地生成的截图
+deliver/
+
