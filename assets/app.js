@@ -16,6 +16,7 @@
           void e.target.offsetWidth;      // 重排，让动画可重播
           e.target.classList.add('in');
           setCounter(e.target);
+          onPoemEnter(e.target);
         }
       }
     }, { threshold: [0.42, 0.62] });
@@ -114,9 +115,7 @@
       tip.innerHTML = `
         <div class="arrow">↗</div>
         <div class="txt">
-          点右上角 <b>···</b><br>
-          选 <b>分享给朋友</b><br>
-          就能转发到群里
+          点右上角，转发给朋友
         </div>
         <button class="close">知道了</button>`;
       document.body.appendChild(tip);
@@ -251,7 +250,7 @@
       sheet.className = 'sheet';
       sheet.innerHTML = `
         <img alt="分享卡">
-        <div class="hint">长按图片 <b>保存</b> 或 <b>发送给朋友</b><br>分享给想给的人</div>
+        <div class="hint">长按图片保存或转发</div>
         <div class="row"><button class="btn back">返回</button></div>`;
       document.body.appendChild(sheet);
       sheet.addEventListener('click', (e) => {
@@ -270,41 +269,103 @@
     }
   }
 
-  /* ---------- 轻音乐 ---------- */
+  /* ---------- 轻音乐（三曲随机，切诗随机换曲，打开即播放） ---------- */
   const musicBtn = $('[data-action="music"]');
-  let musicAudio = null, musicOn = false;
+  const TRACKS = ['assets/music-canon.mp3', 'assets/music-liuguang.mp3', 'assets/music-qingjing.mp3'];
+  let musicAudio = null, musicOn = false, curTrack = -1;
+
+  function pickTrack(excludeCurrent = true) {
+    if (TRACKS.length === 1) return 0;
+    let n;
+    do { n = Math.floor(Math.random() * TRACKS.length); } while (excludeCurrent && n === curTrack);
+    return n;
+  }
+
   function ensureMusic() {
     if (musicAudio) return musicAudio;
-    musicAudio = new Audio('assets/poem-music.mp3');
-    musicAudio.loop = true;
-    musicAudio.volume = 0.0;   // 先静音加载，用户点了再渐入
-    musicAudio.preload = 'none';
+    musicAudio = new Audio();
+    musicAudio.loop = false;
+    musicAudio.volume = 0.0;
+    musicAudio.preload = 'auto';
+    musicAudio.addEventListener('ended', () => {
+      if (!musicOn) return;
+      playTrack(pickTrack(true), true);
+    });
     return musicAudio;
+  }
+
+  function fadeTo(a, target, step = 0.05, ms = 100) {
+    clearInterval(a._fade);
+    a._fade = setInterval(() => {
+      const d = target - a.volume;
+      if (Math.abs(d) <= step) { a.volume = target; clearInterval(a._fade); if (target === 0) a.pause(); return; }
+      a.volume += d > 0 ? step : -step;
+    }, ms);
+  }
+
+  function playTrack(idx, fade = false) {
+    const a = ensureMusic();
+    curTrack = idx;
+    a.src = TRACKS[curTrack];
+    a.currentTime = 0;
+    a.volume = fade ? 0 : 1;
+    a.play().then(() => { if (fade) fadeTo(a, 1); }).catch(() => { musicOn = false; if (musicBtn) musicBtn.classList.remove('on'); });
   }
 
   function setMusic(flag) {
     if (flag === musicOn) return;
     musicOn = flag;
     if (musicOn) {
-      const a = ensureMusic();
-      a.volume = 0;
-      a.play().catch(() => { musicOn = false; toast('无法播放音乐'); return; });
-      const ramp = setInterval(() => {
-        if (!musicOn) { clearInterval(ramp); return; }
-        a.volume = Math.min(1, a.volume + 0.05);
-        if (a.volume >= 1) clearInterval(ramp);
-      }, 120);
+      playTrack(curTrack >= 0 ? curTrack : pickTrack(false), true);
       if (musicBtn) musicBtn.classList.add('on');
     } else {
-      if (musicAudio) {
-        const a = musicAudio;
-        const ramp = setInterval(() => {
-          a.volume = Math.max(0, a.volume - 0.05);
-          if (a.volume <= 0) { clearInterval(ramp); a.pause(); }
-        }, 80);
-      }
+      if (musicAudio) fadeTo(musicAudio, 0);
       if (musicBtn) musicBtn.classList.remove('on');
     }
+  }
+
+  // 打开页面即尝试播放；浏览器策略会拦截无交互的有声自动播放，
+  // 于是先静音自动播放，首次触摸/点击/滚动后升为有声。
+  function tryAutoplay() {
+    const a = ensureMusic();
+    curTrack = pickTrack(false);
+    a.src = TRACKS[curTrack];
+    a.muted = true;
+    a.volume = 1;
+    a.play().then(() => {
+      musicOn = true;
+      if (musicBtn) musicBtn.classList.add('on');
+      const unmute = () => {
+        a.muted = false;
+        a.volume = 0;
+        fadeTo(a, 1);
+        window.removeEventListener('pointerdown', unmute);
+        window.removeEventListener('keydown', unmute);
+        window.removeEventListener('touchstart', unmute);
+        window.removeEventListener('scroll', unmute);
+      };
+      window.addEventListener('pointerdown', unmute, { once: true });
+      window.addEventListener('keydown', unmute, { once: true });
+      window.addEventListener('touchstart', unmute, { once: true });
+      window.addEventListener('scroll', unmute, { once: true, passive: true });
+    }).catch(() => {
+      // 完全被拦截：等待首次交互后直接有声播放
+      musicOn = false;
+      const start = () => { if (!musicOn) setMusic(true); };
+      window.addEventListener('pointerdown', start, { once: true });
+      window.addEventListener('keydown', start, { once: true });
+      window.addEventListener('touchstart', start, { once: true });
+    });
+  }
+
+  // 切换到下一首诗（进场动画触发时）就随机换一首曲子
+  let lastPoemEl = null;
+  function onPoemEnter(el) {
+    if (el === lastPoemEl) return;
+    const first = lastPoemEl === null;
+    lastPoemEl = el;
+    if (first) return;              // 首次进场不切（已经在自动播放里选过一首）
+    if (musicOn) playTrack(pickTrack(true), true);
   }
 
   /* ---------- 绑定 ---------- */
@@ -339,4 +400,5 @@
 
   setCounter(sections[0] || null);
   if (isWeChat) document.documentElement.dataset.wx = '1';
+  tryAutoplay();
 })();

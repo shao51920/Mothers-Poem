@@ -142,6 +142,7 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2 } = {}) {
 const topbar = `
   <div class="topbar">
     <a class="brand" href="index.html">${ESC(cfg.title)}</a>
+    <a class="mulu-link" href="mulu.html">目录</a>
   </div>`;
 
 function bottomBar({ withNav = false, prev = null, next = null } = {}) {
@@ -262,9 +263,38 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
 });
 console.log(`✓ ${total} 首诗页`);
 
+// mulu.html — 全诗目录页（竖排手卷风格）
+const muluCols = poems.map((p, i) => `
+      <a class="mulu-item" href="${p.slug}.html" style="--i:${i + 1}">
+        <span class="mulu-title">${ESC(p.title)}</span>
+        <span class="mulu-date">${ESC(niceDate(p))}</span>
+      </a>`).join('');
+
+const muluInner = `${topbar}
+<main class="stage mulu-stage">
+    <section class="poem in mulu-page" style="justify-content:center">
+      <div class="veil" style="background:#f7f3e9"></div>
+      <div class="verse mulu-verse" style="padding:0">
+        <h1 class="title mulu-heading" style="--i:0">${ESC(cfg.title)}</h1>
+        <div class="mulu-list">${muluCols}</div>
+      </div>
+    </section>
+</main>`;
+
+fs.writeFileSync('mulu.html', html({
+  title: `全诗目录 · ${cfg.title}`,
+  desc: `${cfg.title}全诗目录，${cfg.author} 诗选${NUM[total] || total}首一览。`,
+  canonical: `${cfg.siteUrl}/mulu.html`,
+  ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
+  inner: muluInner,
+  bottom: bottomBar(),
+}), 'utf8');
+console.log('✓ mulu.html');
+
 // sitemap
 const urls = [
   `<url><loc>${cfg.siteUrl}/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>`,
+  `<url><loc>${cfg.siteUrl}/mulu.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
   ...poems.map(p => `<url><loc>${cfg.siteUrl}/${p.slug}.html</loc><lastmod>${isoDate(p)}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`),
 ].join('\n');
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

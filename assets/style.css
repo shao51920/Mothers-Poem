@@ -265,8 +265,7 @@ body{
   padding-bottom:1.6vh;
 }
 
-/* 底注位置随布局 */
-.poem.v-left .footnote{left:auto; right:clamp(16px,5vw,40px)}
+/* 底注位置随布局（统一固定在左下角，避免与 AI 配图标注重叠） */
 .poem.v-mid .footnote{bottom:calc(10vh)}
 
 /* ---------- 顶栏 ---------- */
@@ -283,6 +282,8 @@ body{
   text-decoration:none; opacity:.8;
 }
 .topbar .brand i{font-style:normal; color:var(--red); margin:0 .1em}
+.topbar .mulu-link{font-size:12px; letter-spacing:.2em; opacity:.68}
+.topbar .mulu-link:active{opacity:1}
 
 /* ---------- 底栏 ---------- */
 .bottombar{
@@ -437,4 +438,64 @@ body{
   .bg img{transform:none; animation:none !important; opacity:1 !important}
   .verse > *, .verse .seal{animation:none !important; opacity:1 !important; transform:none !important; filter:none !important}
   .wx-tip .arrow{animation:none}
+}
+
+/* ---------- 全诗目录页 ---------- */
+.mulu-page .verse{max-width:100%}
+.mulu-verse{
+  writing-mode:horizontal-tb !important;
+  display:flex; flex-direction:column; align-items:center;
+  gap:0; padding:0 clamp(18px,6vw,48px);
+  max-height:88svh; width:100%;
+}
+.mulu-heading{
+  writing-mode:horizontal-tb !important;
+  font-family:var(--title-font);
+  font-size:clamp(22px,5.4vw,30px);
+  letter-spacing:.3em;
+  margin:0 0 clamp(18px,4vh,34px);
+  color:var(--ink);
+  text-align:center;
+}
+.mulu-list{
+  display:flex;
+  flex-direction:row-reverse;    /* 手卷从右往左展开 */
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:clamp(10px,2.4vw,22px) clamp(14px,3vw,28px);
+  writing-mode:horizontal-tb;
+  max-width:100%;
+  overflow-y:auto;
+}
+.mulu-item{
+  writing-mode:vertical-rl;
+  text-orientation:upright;
+  display:flex;
+  flex-direction:row;
+  align-items:flex-start;
+  gap:.5em;
+  padding:.3em .1em;
+  text-decoration:none;
+  color:var(--ink-2);
+  border-left:1px solid var(--line);
+  padding-left:.5em;
+  opacity:0;
+  transform:translateY(10px);
+  filter:blur(4px);
+  animation:colIn .8s var(--ease) forwards;
+  animation-delay:calc(var(--i,0)*70ms + 160ms);
+}
+.mulu-item .mulu-title{
+  font-size:clamp(17px,4vw,21px);
+  letter-spacing:.14em;
+  color:var(--ink);
+}
+.mulu-item .mulu-date{
+  font-size:11px;
+  letter-spacing:.2em;
+  color:var(--dim);
+}
+.mulu-item:active .mulu-title{color:var(--red)}
+@media (min-width:820px){
+  .mulu-list{max-height:72svh}
 }
