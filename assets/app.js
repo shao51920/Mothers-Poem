@@ -129,8 +129,8 @@
   /* ---------- 生成竖版分享卡 ---------- */
   function loadImg(img) {
     return new Promise((res, rej) => {
-      if (img.complete && img.naturalWidth) return res(img);
-      img.onload = () => res(img);
+      if (img.complete && img.naturalWidth) { img.decode().then(() => res(img)).catch(() => res(img)); return; }
+      img.onload = () => { img.decode().then(() => res(img)).catch(() => res(img)); };
       img.onerror = rej;
     });
   }
@@ -259,28 +259,24 @@
     }
     const imgEl = $('img', sheet);
     sheet.classList.add('on');
-    if (!imgEl.dataset.ready) {
-      imgEl.style.opacity = 0;
-      try {
-        imgEl.src = await makePoster();
-        imgEl.dataset.ready = '1';
-        imgEl.style.opacity = 1;
-      } catch (e) { sheet.classList.remove('on'); toast('生成失败，可先截图分享'); }
-    }
+    // 每次点击都重新生成当前诗的卡（修复：之前缓存导致一直显示第一张）
+    imgEl.style.opacity = 0;
+    try {
+      imgEl.src = await makePoster();
+      imgEl.style.opacity = 1;
+    } catch (e) { sheet.classList.remove('on'); toast('生成失败，可先截图分享'); }
   }
 
-  /* ---------- 轻音乐（三曲随机，切诗随机换曲，打开即播放） ---------- */
+  /* ---------- 轻音乐（3 首轮流播放，打开随机首曲，切诗不换曲） ---------- */
   const musicBtn = $('[data-action="music"]');
   const ROOT = document.body.dataset.root || '';
   const TRACKS = ['music-canon.mp3', 'music-liuguang.mp3', 'music-qingjing.mp3'].map(t => ROOT + 'assets/' + t);
   const TARGET_VOL = 0.3;   // 打开即播，音量 30%
   let musicAudio = null, musicOn = false, curTrack = -1;
 
-  function pickTrack(excludeCurrent = true) {
-    if (TRACKS.length === 1) return 0;
-    let n;
-    do { n = Math.floor(Math.random() * TRACKS.length); } while (excludeCurrent && n === curTrack);
-    return n;
+  // 顺序下一首：0→1→2→0→1→2…
+  function nextTrack() {
+    return (curTrack + 1) % TRACKS.length;
   }
 
   function ensureMusic() {
@@ -291,7 +287,7 @@
     musicAudio.preload = 'auto';
     musicAudio.addEventListener('ended', () => {
       if (!musicOn) return;
-      playTrack(pickTrack(true), true);
+      playTrack(nextTrack(), true);
     });
     return musicAudio;
   }
@@ -318,7 +314,7 @@
     if (flag === musicOn) return;
     musicOn = flag;
     if (musicOn) {
-      playTrack(curTrack >= 0 ? curTrack : pickTrack(false), true);
+      playTrack(curTrack >= 0 ? curTrack : Math.floor(Math.random() * TRACKS.length), true);
       if (musicBtn) musicBtn.classList.add('on');
     } else {
       if (musicAudio) fadeTo(musicAudio, 0);
@@ -330,7 +326,7 @@
   // 于是先静音自动播放，首次触摸/点击/滚动后渐入到 0.3（30% 音量）。
   function tryAutoplay() {
     const a = ensureMusic();
-    curTrack = pickTrack(false);
+    curTrack = Math.floor(Math.random() * TRACKS.length);   // 打开随机一首
     a.src = TRACKS[curTrack];
     a.muted = true;
     a.volume = TARGET_VOL;
@@ -360,15 +356,8 @@
     });
   }
 
-  // 切换到下一首诗（进场动画触发时）就随机换一首曲子
-  let lastPoemEl = null;
-  function onPoemEnter(el) {
-    if (el === lastPoemEl) return;
-    const first = lastPoemEl === null;
-    lastPoemEl = el;
-    if (first) return;              // 首次进场不切（已经在自动播放里选过一首）
-    if (musicOn) playTrack(pickTrack(true), true);
-  }
+  // 切诗不换曲（onPoemEnter 保留空实现：切诗时音乐继续播，不换曲）
+  function onPoemEnter() {}
 
   /* ---------- 绑定 ---------- */
   $$('[data-action]').forEach(btn => {

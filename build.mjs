@@ -364,14 +364,14 @@ function muluItem(p) {
       </a>`;
 }
 
-// 每一年份一行：年份标签 + 横向排列的诗条
+// 每一年份一行：年份标签 + 横向排列的诗条 + 行尾红色箭头（提示可横向滑动）
 const yearRows = years.map(y => {
   const items = byYear.get(y).map(muluItem).join('');
   return `
     <div class="mulu-row" id="yr-${y}">
       <span class="mulu-year">${y}<i>年</i></span>
       <div class="mulu-track">${items}</div>
-      <span class="mulu-arrow" aria-hidden="true">➜</span>
+      <span class="mulu-arrow" aria-hidden="true"></span>
     </div>`;
 }).join('');
 

@@ -35,13 +35,13 @@ body{
   background:#0f0e0c;
   -webkit-font-smoothing:antialiased;
   overscroll-behavior-y:contain;
+  scroll-snap-type:y mandatory;   /* body 滚动吸附 */
 }
 
-/* ---------- 舞台 ---------- */
+/* ---------- 舞台：流式滚动 + 每首吸附 ---------- */
 .stage{
   scroll-snap-type:y mandatory;
-  height:100svh;
-  overflow-y:auto;
+  overflow-y:visible;
   overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
   scrollbar-width:none;
@@ -537,7 +537,7 @@ body{
   align-items:stretch;
   gap:10px;
 }
-/* 行首年份（横排）+ 动态箭头 */
+/* 行首年份（横排，无箭头） */
 .mulu-year{
   flex:0 0 auto;
   writing-mode:horizontal-tb;
@@ -547,22 +547,30 @@ body{
   letter-spacing:.08em;
   color:var(--red);
   display:flex; align-items:center;
-  padding:0 6px 0 2px;
+  padding:0 10px 0 2px;
   border-right:1px solid var(--line);
 }
 .mulu-year i{font-style:normal; font-size:.6em; margin-left:2px; color:var(--dim)}
-.mulu-year::after{
+/* 行尾红色箭头（朝右，提示可横向滑动） */
+.mulu-arrow{
+  flex:0 0 auto;
+  display:flex; align-items:center;
+  padding-left:8px;
+  color:var(--red);
+  font-size:clamp(18px,4.6vw,26px);
+  line-height:1;
+}
+.mulu-arrow::before{
   content:"";
-  width:7px; height:7px;
-  border-left:2px solid var(--red);
-  border-bottom:2px solid var(--red);
-  transform:rotate(45deg);   /* 指向右边 */
-  margin-left:8px;
-  animation:muluArrow 1.6s ease-in-out infinite;
+  width:9px; height:9px;
+  border-top:2.5px solid var(--red);
+  border-right:2.5px solid var(--red);
+  transform:rotate(45deg);   /* 朝右 */
+  animation:muluArrow 1.4s ease-in-out infinite;
 }
 @keyframes muluArrow{
-  0%,100%{transform:rotate(45deg) translate(0,0); opacity:.35}
-  50%{transform:rotate(45deg) translate(3px,-3px); opacity:1}
+  0%,100%{transform:rotate(45deg) translate(0,0); opacity:.3}
+  50%{transform:rotate(45deg) translate(4px,-4px); opacity:1}
 }
 /* 横向不换行、可滚动的一排诗 */
 .mulu-track{
