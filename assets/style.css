@@ -238,6 +238,21 @@ body{
 }
 .poem.v-mid .veil::after{display:none}
 
+/* v-top：字贴顶部居中，压上部留白区（2026 新配图：上半留白、下半实景）
+   标题 + 诗句整体从顶部偏下开始排，底部自然露画 */
+.poem.v-top{justify-content:flex-start}
+.poem.v-top .verse{
+  justify-content:flex-start;
+  padding-top:calc(9vh + env(safe-area-inset-top));
+  max-height:78svh;
+}
+.poem.v-top .veil{
+  background:
+    radial-gradient(110% 62% at 50% 30%, rgba(var(--paper-rgb),.985) 0%, rgba(var(--paper-rgb),.75) 56%, rgba(var(--paper-rgb),0) 100%);
+}
+.poem.v-top .veil::after{display:none}
+.poem.v-top .footnote{top:auto; bottom:calc(14vh)}
+
 /* xiwang-jinqiu 专属定位：空白只在最上方天空一截，字块贴顶居中，
    避免列延伸到右侧果树枝叶的深色复杂纹理区 */
 #xiwang-jinqiu .verse{

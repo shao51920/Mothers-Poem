@@ -75,6 +75,27 @@ const LAYOUT = {
   'dongzhi-23':             { v: 'mid',   rules: 0 },                    // 上方亮下方平
   'xianshi-aishushi':       { v: 'left',  rules: 0, sink: 1 },// 五言短句，标准竖排，与其他诗一致
   'chongyang-xiangqiuguang':{ v: 'right', rules: 1 },                    // 右亮左下重
+
+  // —— 2026 年 19 首新配图：全部「上半留白、下半实景」，诗压上部最亮区 ——
+  'p-e2ce1622d97d5669cb3c0a00': { v: 'top',  rules: 1 },  // 庆祝元旦   中上/右上亮
+  'p-e2ce16227bc15c698af80000': { v: 'top',  rules: 1 },  // 小寒天     右上/中上亮
+  'p-e2ce16222f176e69e04f0a00': { v: 'top',  rules: 1 },  // 大寒       中上/右上亮
+  'p-e2ce1622fff5916984a90100': { v: 'top',  rules: 1 },  // 岁末随想   中上/左中亮
+  'p-e2ce1622dcb49569ace70000': { v: 'top',  rules: 1 },  // 丙午新岁寄语 中上/左上亮
+  'p-e2ce162229b59569430f0800': { v: 'top',  rules: 1 },  // 雨水       中上/左上亮
+  'p-e2ce1622b6a29d69a1e30100': { v: 'top',  rules: 1 },  // 初八喜雨   中上/右上亮
+  'p-e2ce16226253a66974790d00': { v: 'top',  rules: 1 },  // 丙午第一轮明月 右中/右下亮（明月在右上？中上偏暗）
+  'p-e2ce1622219ca969ff780500': { v: 'top',  rules: 1 },  // 丙午惊蛰   中上/左上亮
+  'p-e2ce1622edb7bb694e3d0800': { v: 'top',  rules: 1 },  // 丙午春分   右上/中上亮
+  'p-e2ce16227b27e669ef330b00': { v: 'top',  rules: 1 },  // 今日谷雨   右上/右中亮（左上纹理重，靠右）
+  'p-e2ce1622baabec69f4860000': { v: 'top',  rules: 1 },  // 乡间春深   中上/右上亮
+  'p-e2ce1622e55af969eb040c00': { v: 'top',  rules: 1 },  // 丙午立夏   中上/右上亮
+  'p-e2ce1622bc0e1b6a3f040e00': { v: 'top',  rules: 1 },  // 丙午快乐六一 中上/右上亮
+  'p-e2ce16229ce8336a57450500': { v: 'top',  rules: 1 },  // 端午祝福   中上/左上亮（左右中纹理重）
+  'p-e2ce1622dd39376a0afd0500': { v: 'top',  rules: 1 },  // 今日夏至   左上/右上亮
+  'p-e2ce162273dd8e6a6d130d00': { v: 'top',  rules: 1 },  // 秋日安康   中上/右上亮
+  'p-e2ce162205eebd6a33840300': { v: 'top',  rules: 1 },  // 国庆怀英烈 中上/左上亮
+  'p-e2ce162225c8d16af9490100': { v: 'top',  rules: 1 },  // 重阳享秋光（已有精选图，此条备用）
 };
 
 /* 干支 */
@@ -115,6 +136,7 @@ fs.mkdirSync('assets/img', { recursive: true });
 const imgMeta = {};
 
 async function processImages() {
+  // 精选 10 首：png 源
   for (const p of poems) {
     const src = path.join(ROOT, 'img', p.slug + '.png');
     if (!fs.existsSync(src) || fs.statSync(src).size < 20000) { imgMeta[p.slug] = { missing: true }; console.log('  ! 缺图', p.slug); continue; }
@@ -134,11 +156,36 @@ async function processImages() {
       console.log('  ! 图片处理失败', p.slug, e.message);
     }
   }
+  // 全量诗里的带图诗（2026 新配图，webp 源）：生成 1200/800 尺寸 + intrinsic
+  const webpSlugs = fs.existsSync('img')
+    ? fs.readdirSync('img').filter(f => f.endsWith('.webp')).map(f => f.replace(/\.webp$/, ''))
+    : [];
+  for (const slug of webpSlugs) {
+    if (imgMeta[slug]) continue;
+    const src = path.join(ROOT, 'img', slug + '.webp');
+    if (!sharp) { imgMeta[slug] = { raw: `img/${slug}.webp` }; continue; }
+    try {
+      const meta = await sharp(src).metadata();
+      await sharp(src).resize({ width: 1200, withoutEnlargement: false }).webp({ quality: 76 }).toFile(`assets/img/${slug}-1200.webp`);
+      await sharp(src).resize({ width: 800 }).webp({ quality: 66 }).toFile(`assets/img/${slug}-800.webp`);
+      await sharp(src).resize(1200, 630, { fit: 'cover', position: 'center' }).jpeg({ quality: 80 }).toFile(`assets/img/${slug}-og.jpg`);
+      const outW = 1200;
+      const outH = Math.round(meta.height * (outW / meta.width));
+      imgMeta[slug] = { w: meta.width, h: meta.height, outW, outH, webp: true };
+      console.log(`  ✓ ${slug} (webp配图) ${meta.width}x${meta.height}`);
+    } catch (e) {
+      imgMeta[slug] = { missing: true };
+      console.log('  ! webp 图处理失败', slug, e.message);
+    }
+  }
 }
 
 /* ---------- 页面片段 ---------- */
 function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false } = {}) {
-  const cols = toColumns(p.body);
+  // 过滤：body 首行若与标题相同（重复标题行），不当作诗句列
+  const rawCols = toColumns(p.body);
+  const titleNorm = (p.title || '').replace(/[，。；！？、\s]/g, '');
+  const cols = rawCols.filter(c => c.replace(/[，。；！？、\s]/g, '') !== titleNorm);
   const linesJson = ESC(JSON.stringify(cols));
   const srcset = fs.existsSync(`assets/img/${p.slug}-800.webp`)
     ? `${root}assets/img/${p.slug}-800.webp 800w, ${root}assets/img/${p.slug}-1200.webp 1200w`
@@ -401,15 +448,19 @@ fs.writeFileSync('mulu.html', html({
 }), 'utf8');
 console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份行）`);
 
-// 全量诗单页：无精选配图页的诗，生成纯纸色竖排轻量页（p/<slug>.html）
+// 全量诗单页：有配图的诗生成带图精排页，无配图生成纯纸色竖排轻量页（p/<slug>.html）
 fs.mkdirSync('p', { recursive: true });
-let plainCount = 0;
+let plainCount = 0, imgCount = 0;
 for (const p of poemsAll) {
   if (featuredSlugs.has(p.slug)) continue;
   const cols = toColumns(p.body);
+  const hasImg = fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`);
+  const sectionHtml = hasImg
+    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../' })
+    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', noImg: true }).replace('class="poem ', 'class="poem plain ');
   const inner = `${topbar('../')}
 <main class="stage">
-${poemSection({ ...p, body: p.body }, 0, 1, { eager: true, headingLevel: 1, root: '../', noImg: true }).replace('class="poem ', 'class="poem plain ')}
+${sectionHtml}
 </main>`;
   fs.writeFileSync(`p/${p.slug}.html`, html({
     title: `${p.title} · 严美珠｜${cfg.title}`,
@@ -432,9 +483,9 @@ ${poemSection({ ...p, body: p.body }, 0, 1, { eager: true, headingLevel: 1, root
       isPartOf: { '@type': 'CollectionPage', name: cfg.title, url: `${cfg.siteUrl}/` },
     })}</script>`,
   }), 'utf8');
-  plainCount++;
+  hasImg ? imgCount++ : plainCount++;
 }
-console.log(`✓ 全量单页 ${plainCount} 首（p/ 目录）`);
+console.log(`✓ 全量单页：带图 ${imgCount} 首 + 纯纸 ${plainCount} 首（p/ 目录）`);
 
 // sitemap（全量收录：首页 + mulu + 精选10首 + 全量425首单页）
 const urls = [
