@@ -13,17 +13,30 @@
 ## 目录
 
 ```
-content/poems.json      诗文数据（唯一内容源）
-site.config.json        站名 / 作者 / 域名 / 印章字
-build.mjs               生成器：写 index.html、10 个诗页、sitemap、robots、manifest、图标
-assets/style.css        样式（三色：纸 #f7f3e9 / 墨 #1b1a17 / 朱 #a63a2f）
-assets/app.js           进场动效、分享、生成分享卡
-assets/img/             生成好的 webp（1200 / 800）与 OG 图
+content/poems.json       精选十首（当前站点展示用）
+content/poems-all.json   全量诗库：424 首（2013–2026，含早期"珠雪儿"网名署名），按时间升序
+site.config.json         站名 / 作者 / 域名 / 印章字
+build.mjs                生成器：写 index.html、10 个诗页、sitemap、robots、manifest、图标
+assets/style.css         样式（三色：纸 #f7f3e9 / 墨 #1b1a17 / 朱 #a63a2f）
+assets/app.js            进场动效、分享、生成分享卡、轻音乐
+assets/LXGWWenKaiTitle.woff2  标题书法字体（霞鹜文楷，子集化 14.6KB）
+assets/poem-music.mp3    中国风轻音乐（120 秒循环，五声音阶古琴+风铃）
+assets/img/              生成好的 webp（1200 / 800）与 OG 图
 index.html              首页（十首连排）
 <slug>.html             单首页
 img/<slug>.png          配图原图（本地，不入库）
 legacy/v2-demo.html     上一版演示页，留个念
 ```
+
+## 全量诗库
+
+`content/poems-all.json` 是妈妈 2013–2026 全部网上诗作的数据库（424 首），
+字段：`tid`（QQ说说ID）/ `title` / `body`（纯文本，保留换行）/ `date` / `ts` / `comments` / `verses` / `source`。
+
+- 数据来源：QQ空间说说（571920098「雪儿的家」），2026-12-07 抓取
+- 早期（2013–2015）署名「珠雪儿」是她网名，2015 年后用真名「严美珠」，已全部收录
+- 用 `node build.mjs` 只展示精选十首；把 `content/poems-all.json` 里更多条目加入
+  `content/poems.json` 即可扩容站点
 
 ## 重新生成
 

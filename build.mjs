@@ -28,17 +28,22 @@ const ESC = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
  * 配图九宫亮度分析结果 → 每首诗的布局
  * v: right=字在右(压亮区) / left=字在左上 / mid=字中上
  * rules=乌丝栏(列间竖线) / air=加宽行距 / tag=起首干支签 / sink=落款下沉
+ * narrow=收窄诗块宽度，让整段诗都落在空白区内，不越界压到图片主体/深色复杂纹理上
+ *
+ * 【新诗加布局时的原则】先看配图的留白到底在哪一块（上/左/右/中），
+ * 再选对应的 v 值，让文字整体落在那块空白里；如果空白区偏窄而诗句列数多，
+ * 不要硬排满（会越界压到主体），改用 narrow:1 收窄宽度，宁可换行也别出界。
  */
 const LAYOUT = {
   'lijiang-changwan':       { v: 'right', rules: 1 },                    // 右亮左下重
   'yuhou-lantian':          { v: 'mid',   rules: 1 },                    // 上方亮下重
   'mumianhua':              { v: 'left',  rules: 0, tag: 1 },            // 右下亮中下重
-  'xiwang-jinqiu':          { v: 'left',  rules: 1 },                    // 左上亮左下重
+  'xiwang-jinqiu':          { v: 'mid',   rules: 1, sky: 1 },            // 空白只在最上方天空，字块收紧贴顶
   'ren-zai-taxiang':        { v: 'right', rules: 0, air: 1 },            // 全图淡
   'chongyang-siqin':        { v: 'left',  rules: 1, tag: 1 },            // 左上亮左下重
   'hanlu':                  { v: 'right', rules: 1 },                    // 右侧亮左下重
   'dongzhi-23':             { v: 'mid',   rules: 0 },                    // 上方亮下方平
-  'xianshi-aishushi':       { v: 'left',  rules: 0, sink: 1 },           // 左上亮右下重
+  'xianshi-aishushi':       { v: 'left',  rules: 0, sink: 1, narrow: 1 },// 左上留白窄，收窄诗块避免越到右侧窗户深色区
   'chongyang-xiangqiuguang':{ v: 'right', rules: 1 },                    // 右亮左下重
 };
 
@@ -114,9 +119,18 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2 } = {}) {
   if (L.air) classes.push('air');
   if (L.tag) classes.push('tagged');
   if (L.sink) classes.push('sink');
+  if (L.narrow) classes.push('narrow');
+  if (L.sky) classes.push('sky');
 
   // 起首干支签（tagged 才加）
   const tagHtml = L.tag ? `<div class="tag" style="--i:${delay}">${ganZhi(new Date(p.ts * 1000).getFullYear())}</div>` : '';
+
+  // narrow：标题单独一行，诗句列包进 col-wrap 让浏览器按水平方向自动换行，
+  // 物理上限制每行能占的宽度，宁可叠两行也不越界压到图片主体区
+  const titleHtml = `<h${T} class="title" style="--i:0">${ESC(p.title)}</h${T}>`;
+  const verseInner = L.narrow
+    ? `${titleHtml}\n        <div class="col-wrap">${colHtml}</div>`
+    : `${titleHtml}\n        ${colHtml}`;
 
   return `
     <section class="${classes.join(' ')}" id="${p.slug}" data-index="${i}" data-total="${total}"
@@ -126,8 +140,7 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2 } = {}) {
         alt="${ESC(p.title)} — 据诗意生成的 AI 水墨插画"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div>
       <div class="veil"></div>
       <div class="verse">
-        <h${T} class="title" style="--i:0">${ESC(p.title)}</h${T}>
-        ${colHtml}
+        ${verseInner}
         ${tagHtml}
         <div class="siggroup" style="--i:${delay}">
           <span class="sig">${ESC(cfg.author)}</span>
