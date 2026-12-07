@@ -404,3 +404,21 @@
   if (isWeChat) document.documentElement.dataset.wx = '1';
   tryAutoplay();
 })();
+
+/* ---------- 追加脚本：悬浮底栏，3 秒无操作自动隐藏 ---------- */
+(() => {
+  const bar = document.querySelector('.bottombar');
+  if (!bar) return;
+  let hideTimer;
+  function scheduleHide() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => bar.classList.add('hide'), 3000);
+  }
+  function wake() {
+    bar.classList.remove('hide');
+    scheduleHide();
+  }
+  ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown'].forEach(evt =>
+    window.addEventListener(evt, wake, { passive: true }));
+  wake();
+})();

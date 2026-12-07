@@ -67,10 +67,10 @@ for (const p of poemsAll) {
 const LAYOUT = {
   'lijiang-changwan':       { v: 'right', rules: 1 },                    // 右亮左下重
   'yuhou-lantian':          { v: 'mid',   rules: 1 },                    // 上方亮下重
-  'mumianhua':              { v: 'left',  rules: 0, tag: 1 },            // 右下亮中下重
+  'mumianhua':              { v: 'left',  rules: 0 },            // 右下亮中下重
   'xiwang-jinqiu':          { v: 'mid',   rules: 1, sky: 1 },            // 空白只在最上方天空，字块收紧贴顶
   'ren-zai-taxiang':        { v: 'right', rules: 0, air: 1 },            // 全图淡
-  'chongyang-siqin':        { v: 'left',  rules: 1, tag: 1 },            // 左上亮左下重
+  'chongyang-siqin':        { v: 'left',  rules: 1 },            // 左上亮左下重
   'hanlu':                  { v: 'right', rules: 1 },                    // 右侧亮左下重
   'dongzhi-23':             { v: 'mid',   rules: 0 },                    // 上方亮下方平
   'xianshi-aishushi':       { v: 'left',  rules: 0, sink: 1 },// 五言短句，标准竖排，与其他诗一致
@@ -122,10 +122,12 @@ async function processImages() {
     try {
       const base = sharp(src).rotate();
       const meta = await base.metadata();
-      await sharp(src).resize({ width: 1200, withoutEnlargement: false }).webp({ quality: 82 }).toFile(`assets/img/${p.slug}-1200.webp`);
-      await sharp(src).resize({ width: 800 }).webp({ quality: 80 }).toFile(`assets/img/${p.slug}-800.webp`);
-      await sharp(src).resize(1200, 630, { fit: 'cover', position: 'right' }).jpeg({ quality: 84 }).toFile(`assets/img/${p.slug}-og.jpg`);
-      imgMeta[p.slug] = { w: meta.width, h: meta.height };
+      await sharp(src).resize({ width: 1200, withoutEnlargement: false }).webp({ quality: 76 }).toFile(`assets/img/${p.slug}-1200.webp`);
+      await sharp(src).resize({ width: 800 }).webp({ quality: 66 }).toFile(`assets/img/${p.slug}-800.webp`);
+      await sharp(src).resize(1200, 630, { fit: 'cover', position: 'right' }).jpeg({ quality: 80 }).toFile(`assets/img/${p.slug}-og.jpg`);
+      const outW = 1200;
+      const outH = Math.round(meta.height * (outW / meta.width));
+      imgMeta[p.slug] = { w: meta.width, h: meta.height, outW, outH };
       console.log(`  ✓ ${p.slug} ${meta.width}x${meta.height}`);
     } catch (e) {
       imgMeta[p.slug] = { missing: true };
@@ -135,7 +137,7 @@ async function processImages() {
 }
 
 /* ---------- 页面片段 ---------- */
-function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false } = {}) {
+function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null } = {}) {
   const cols = toColumns(p.body);
   const linesJson = ESC(JSON.stringify(cols));
   const srcset = fs.existsSync(`assets/img/${p.slug}-800.webp`)
@@ -144,6 +146,8 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
   const src = fs.existsSync(`assets/img/${p.slug}-1200.webp`)
     ? `${root}assets/img/${p.slug}-1200.webp`
     : `${root}img/${p.slug}.png`;
+  const dim = imgMeta[p.slug] || {};
+  const dimAttr = dim.outW ? ` width="${dim.outW}" height="${dim.outH}"` : '';
 
   const T = headingLevel;
   let delay = 1;
@@ -161,14 +165,16 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
   // 起首干支签（tagged 才加）
   const tagHtml = L.tag ? `<div class="tag" style="--i:${delay}">${ganZhi(new Date(p.ts * 1000).getFullYear())}</div>` : '';
 
-  const titleHtml = `<h${T} class="title" style="--i:0">${ESC(p.title)}</h${T}>`;
+  const titleHtml = titleLink
+    ? `<h${T} class="title" style="--i:0"><a href="${titleLink}">${ESC(p.title)}</a></h${T}>`
+    : `<h${T} class="title" style="--i:0">${ESC(p.title)}</h${T}>`;
   const verseInner = `${titleHtml}\n        ${colHtml}`;
 
   return `
     <section class="${classes.join(' ')}" id="${p.slug}" data-index="${i}" data-total="${total}"
       data-slug="${p.slug}" data-title="${ESC(p.title)}" data-date="${ESC(p.date)}"
       data-lines="${linesJson}">
-      ${noImg ? '<div class="bg plain-bg"></div>' : `<div class="bg"><img src="${src}"${srcset ? ` srcset="${srcset}" sizes="100vw"` : ''}
+      ${noImg ? '<div class="bg plain-bg"></div>' : `<div class="bg"><img src="${src}"${srcset ? ` srcset="${srcset}" sizes="100vw"` : ''}${dimAttr}
         alt="${ESC(p.title)} — 据诗意生成的 AI 水墨插画"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div>`}
       <div class="veil"></div>
       <div class="verse">
@@ -195,8 +201,8 @@ function bottomBar({ withNav = false, prev = null, next = null, noShare = false 
       <a class="btn nav" href="${prev ? prev.slug + '.html' : 'javascript:void 0'}" ${prev ? '' : 'aria-disabled="true" style="opacity:.35"'}>上一首</a>
       <a class="btn nav" href="${next ? next.slug + '.html' : 'javascript:void 0'}" ${next ? '' : 'aria-disabled="true" style="opacity:.35"'}>下一首</a>` : '';
   const shareBtns = noShare ? '' : `
-      <button class="btn primary" data-action="share">分享到微信</button>
-      <button class="btn" data-action="poster">存为图片</button>`;
+      <button class="btn primary" data-action="share">分享</button>
+      <button class="btn" data-action="poster">保存</button>`;
   return `
   <div class="bottombar${withNav ? ' compact' : ''}">
     <span class="counter"></span>
@@ -208,7 +214,7 @@ function bottomBar({ withNav = false, prev = null, next = null, noShare = false 
   </div>`;
 }
 
-function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, head = '', root = '' }) {
+function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, head = '', root = '', preloadImg = '' }) {
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -227,12 +233,18 @@ function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, 
 <meta property="og:description" content="${ESC(desc)}">
 <meta property="og:url" content="${ESC(canonical)}">
 <meta property="og:image" content="${ESC(ogImage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${ESC(title)}">
+<meta name="twitter:description" content="${ESC(desc)}">
+<meta name="twitter:image" content="${ESC(ogImage)}">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${root}assets/img/icon-192.png">
 <link rel="manifest" href="${root}manifest.webmanifest">
 <link rel="stylesheet" href="${root}assets/style.css">
+${preloadImg ? `<link rel="preload" as="image" href="${root}${preloadImg}" fetchpriority="high">` : ''}
 ${head}
 </head>
 <body class="${bodyClass}" data-site="${ESC(cfg.siteUrl)}" data-seal="${ESC(cfg.sealText)}"${root ? ` data-root="${root}"` : ''}>
@@ -250,9 +262,12 @@ const total = poems.length;
 const firstPoem = poems[0];
 
 // index.html
-const indexInner = `${topbar()}
+const introText = '这是我妈妈严美珠写的诗。她这些年陆续写在日记和说说里，我把它们整理成了这个小站，想让更多人读到她笔下的四季、乡愁与心事。';
+const introBlock = `
+  <div class="intro-note">${ESC(introText)}</div>`;
+const indexInner = `${topbar()}${introBlock}
 <main class="stage">
-${poems.map((p, i) => poemSection(p, i, total, { eager: i === 0, headingLevel: 2 })).join('\n')}
+${poems.map((p, i) => poemSection(p, i, total, { eager: i === 0, headingLevel: 2, titleLink: `${p.slug}.html` })).join('\n')}
 </main>`;
 
 fs.writeFileSync('index.html', html({
@@ -260,6 +275,7 @@ fs.writeFileSync('index.html', html({
   desc: cfg.description,
   canonical: `${cfg.siteUrl}/`,
   ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
+  preloadImg: `assets/img/${firstPoem.slug}-1200.webp`,
   inner: indexInner,
   bottom: bottomBar(),
   head: `<script type="application/ld+json">${JSON.stringify({
@@ -294,6 +310,7 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
     desc,
     canonical: `${cfg.siteUrl}/${p.slug}.html`,
     ogImage: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
+    preloadImg: `assets/img/${p.slug}-1200.webp`,
     inner,
     bottom: bottomBar({ withNav: true, prev, next }),
     head: `<script type="application/ld+json">${JSON.stringify({
@@ -321,7 +338,7 @@ for (const p of poemsAll) {
   if (!byYear.has(y)) byYear.set(y, []);
   byYear.get(y).push(p);
 }
-const years = [...byYear.keys()].sort((a, b) => a - b);
+const years = [...byYear.keys()].sort((a, b) => b - a);
 
 // 每一项：竖排条目
 function muluItem(p) {
@@ -362,7 +379,7 @@ fs.writeFileSync('mulu.html', html({
   title: `全诗目录 · ${cfg.title}`,
   desc: `${cfg.title}，${cfg.author} 全诗 ${poemsAll.length} 首，${dayDate(firstAll)} — ${dayDate(lastAll)} 按时间排列。`,
   canonical: `${cfg.siteUrl}/mulu.html`,
-  ogImage: `${cfg.siteUrl}/assets/img/${firstAll.slug}-og.jpg`,
+  ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   inner: muluInner,
   bottom: bottomBar({ noShare: true }),
 }), 'utf8');
@@ -430,22 +447,25 @@ fs.writeFileSync('manifest.webmanifest', JSON.stringify({
   ],
 }, null, 2), 'utf8');
 
-// 图标 / favicon 统一用「珠」
-const sealChar = '珠';
-fs.writeFileSync('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" rx="6" fill="#a63a2f"/>
-<text x="32" y="46" font-family="songti,serif" font-size="40" fill="#f7f3e9" text-anchor="middle">${sealChar}</text>
-</svg>`, 'utf8');
+// 图标 / favicon：红印章「美珠」，手机主屏一眼可认
+const sealChars = ['美', '珠'];
+const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect width="64" height="64" rx="10" fill="#a63a2f"/>
+<text x="32" y="29" font-family="Songti SC,SimSun,serif" font-size="26" fill="#f7f3e9" text-anchor="middle" dominant-baseline="middle">${sealChars[0]}</text>
+<text x="32" y="53" font-family="Songti SC,SimSun,serif" font-size="26" fill="#f7f3e9" text-anchor="middle" dominant-baseline="middle">${sealChars[1]}</text>
+</svg>`;
+fs.writeFileSync('favicon.svg', faviconSvg, 'utf8');
 
-const iconSvg = (t) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+const iconSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <rect width="512" height="512" fill="#f7f3e9"/>
-<rect x="96" y="96" width="320" height="320" rx="14" fill="#a63a2f"/>
-<text x="256" y="338" font-family="songti,SimSun,serif" font-size="204" fill="#f7f3e9" text-anchor="middle">${t}</text>
+<rect x="72" y="40" width="368" height="432" rx="26" fill="#a63a2f"/>
+<text x="256" y="238" font-family="Songti SC,SimSun,serif" font-size="176" fill="#f7f3e9" text-anchor="middle" dominant-baseline="middle">${sealChars[0]}</text>
+<text x="256" y="430" font-family="Songti SC,SimSun,serif" font-size="176" fill="#f7f3e9" text-anchor="middle" dominant-baseline="middle">${sealChars[1]}</text>
 </svg>`;
 if (sharp) {
-  await sharp(Buffer.from(iconSvg(sealChar))).resize(192, 192).png().toFile('assets/img/icon-192.png');
-  await sharp(Buffer.from(iconSvg(sealChar))).resize(512, 512).png().toFile('assets/img/icon-512.png');
-  console.log('✓ icons (' + sealChar + ')');
+  await sharp(Buffer.from(iconSvg())).resize(192, 192).png().toFile('assets/img/icon-192.png');
+  await sharp(Buffer.from(iconSvg())).resize(512, 512).png().toFile('assets/img/icon-512.png');
+  console.log('✓ icons (美珠)');
 } else {
   fs.writeFileSync('assets/img/icon-192.png', Buffer.alloc(0));
   fs.writeFileSync('assets/img/icon-512.png', Buffer.alloc(0));
@@ -459,7 +479,11 @@ fs.writeFileSync('404.html', html({
   ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   inner: `${topbar()}<main class="stage"><section class="poem in" style="justify-content:center">
     <div class="veil" style="background:#f7f3e9"></div>
-    <div class="verse" style="padding:0"><h1 class="title">没有这一页</h1></div>
+    <div class="verse" style="writing-mode:horizontal-tb;padding:0 24px;text-align:center;max-width:480px;flex-direction:column;align-items:center;gap:14px">
+      <h1 class="title" style="writing-mode:horizontal-tb">没有这一页</h1>
+      <p style="font-size:14px;line-height:1.8;color:var(--dim);letter-spacing:.04em;margin:0">这条链接可能已经失效。点右上角「目录」看全部诗，或回首页重新翻阅。</p>
+      <a class="btn primary" href="index.html" style="margin-top:6px">回首页</a>
+    </div>
   </section></main>`,
   bottom: bottomBar(),
 }), 'utf8');

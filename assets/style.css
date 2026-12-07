@@ -61,7 +61,7 @@ body{
 }
 
 /* 图 */
-.bg{position:absolute; inset:0; z-index:0; overflow:hidden}
+.bg{position:absolute; inset:0; z-index:0; overflow:hidden; background:#c7c0ab}
 .bg img{
   width:100%; height:100%;
   object-fit:cover;
@@ -582,3 +582,27 @@ body{
 .poem.plain .bg{display:none}
 .poem.plain .verse{max-height:86svh; overflow-y:auto}
 .poem.plain .ai-mark{display:none}
+
+/* ---------- 追加样式：悬浮底栏自动隐藏 / 目录入口强化 / 印章去下划线 / 首页简介 / 标题可点 ---------- */
+.bottombar{ transition:opacity .4s ease, transform .4s ease; }
+.bottombar.hide{ opacity:0; transform:translateY(14px); pointer-events:none; }
+
+.topbar .mulu-link{
+  font-size:12px; letter-spacing:.14em; opacity:1;
+  padding:6px 14px; border:1px solid var(--red); border-radius:999px;
+  color:var(--red); background:rgba(var(--paper-rgb),.55);
+}
+.topbar .mulu-link:active{ background:var(--red); color:var(--paper); }
+
+.verse .seal{ box-shadow:none; }
+
+.verse .title a{ color:inherit; text-decoration:none; }
+
+.intro-note{
+  position:relative; z-index:15;
+  background:var(--paper);
+  padding:calc(50px + env(safe-area-inset-top)) clamp(20px,6vw,56px) 16px;
+  max-width:640px; margin:0 auto;
+  font-size:13.5px; line-height:1.9; letter-spacing:.03em;
+  color:var(--ink-2); text-align:center;
+}
