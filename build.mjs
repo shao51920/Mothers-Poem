@@ -76,26 +76,26 @@ const LAYOUT = {
   'xianshi-aishushi':       { v: 'left',  rules: 0, sink: 1 },// 五言短句，标准竖排，与其他诗一致
   'chongyang-xiangqiuguang':{ v: 'right', rules: 1 },                    // 右亮左下重
 
-  // —— 2026 年 19 首新配图：全部「上半留白、下半实景」，诗压上部最亮区 ——
-  'p-e2ce1622d97d5669cb3c0a00': { v: 'top',  rules: 1 },  // 庆祝元旦   中上/右上亮
-  'p-e2ce16227bc15c698af80000': { v: 'top',  rules: 1 },  // 小寒天     右上/中上亮
-  'p-e2ce16222f176e69e04f0a00': { v: 'top',  rules: 1 },  // 大寒       中上/右上亮
-  'p-e2ce1622fff5916984a90100': { v: 'top',  rules: 1 },  // 岁末随想   中上/左中亮
-  'p-e2ce1622dcb49569ace70000': { v: 'top',  rules: 1 },  // 丙午新岁寄语 中上/左上亮
-  'p-e2ce162229b59569430f0800': { v: 'top',  rules: 1 },  // 雨水       中上/左上亮
-  'p-e2ce1622b6a29d69a1e30100': { v: 'top',  rules: 1 },  // 初八喜雨   中上/右上亮
-  'p-e2ce16226253a66974790d00': { v: 'top',  rules: 1 },  // 丙午第一轮明月 右中/右下亮（明月在右上？中上偏暗）
-  'p-e2ce1622219ca969ff780500': { v: 'top',  rules: 1 },  // 丙午惊蛰   中上/左上亮
-  'p-e2ce1622edb7bb694e3d0800': { v: 'top',  rules: 1 },  // 丙午春分   右上/中上亮
-  'p-e2ce16227b27e669ef330b00': { v: 'top',  rules: 1 },  // 今日谷雨   右上/右中亮（左上纹理重，靠右）
-  'p-e2ce1622baabec69f4860000': { v: 'top',  rules: 1 },  // 乡间春深   中上/右上亮
-  'p-e2ce1622e55af969eb040c00': { v: 'top',  rules: 1 },  // 丙午立夏   中上/右上亮
-  'p-e2ce1622bc0e1b6a3f040e00': { v: 'top',  rules: 1 },  // 丙午快乐六一 中上/右上亮
-  'p-e2ce16229ce8336a57450500': { v: 'top',  rules: 1 },  // 端午祝福   中上/左上亮（左右中纹理重）
-  'p-e2ce1622dd39376a0afd0500': { v: 'top',  rules: 1 },  // 今日夏至   左上/右上亮
-  'p-e2ce162273dd8e6a6d130d00': { v: 'top',  rules: 1 },  // 秋日安康   中上/右上亮
-  'p-e2ce162205eebd6a33840300': { v: 'top',  rules: 1 },  // 国庆怀英烈 中上/左上亮
-  'p-e2ce162225c8d16af9490100': { v: 'top',  rules: 1 },  // 重阳享秋光（已有精选图，此条备用）
+  // —— 2026 年 19 首新配图：grid 分析出每张图的留白重心，blank 决定诗块水平位置 ——
+  'p-e2ce1622d97d5669cb3c0a00': { v: 'top', rules: 1, blank: 'left' },   // 庆祝元旦：整片顶部留白，主体梅花右下
+  'p-e2ce16227bc15c698af80000': { v: 'top', rules: 1, blank: 'right' },  // 小寒天：右侧亮（右上223），左下深
+  'p-e2ce16222f176e69e04f0a00': { v: 'top', rules: 1, blank: 'right' },  // 大寒：中上/右上亮，中下暗
+  'p-e2ce1622fff5916984a90100': { v: 'top', rules: 1, blank: 'left' },   // 岁末随想：上中/左上亮，右下深
+  'p-e2ce1622dcb49569ace70000': { v: 'top', rules: 1, blank: 'right' },  // 丙午新岁寄语：上排全亮，左下深
+  'p-e2ce162229b59569430f0800': { v: 'top', rules: 1, blank: 'left' },   // 雨水：左上最亮232
+  'p-e2ce1622b6a29d69a1e30100': { v: 'top', rules: 1, blank: 'left' },   // 初八喜雨：左上/中上亮，下排深
+  'p-e2ce16226253a66974790d00': { v: 'top', rules: 1, blank: 'right', drop: 'mid' }, // 明月：右上暗(168)右中最亮，主体灯笼左下
+  'p-e2ce1622219ca969ff780500': { v: 'top', rules: 1, blank: 'left' },   // 惊蛰：左上232全亮
+  'p-e2ce1622edb7bb694e3d0800': { v: 'top', rules: 1, blank: 'left' },   // 春分：上排全亮，右下深
+  'p-e2ce16227b27e669ef330b00': { v: 'top', rules: 1, blank: 'right', drop: 'mid' }, // 谷雨：左上暗(144)右上亮227，主体左下
+  'p-e2ce1622baabec69f4860000': { v: 'top', rules: 1, blank: 'mid' },    // 乡间春深：上排均匀226
+  'p-e2ce1622e55af969eb040c00': { v: 'top', rules: 1, blank: 'left' },   // 立夏：上排全亮，右下深
+  'p-e2ce1622bc0e1b6a3f040e00': { v: 'top', rules: 1, blank: 'left' },   // 六一：上排最亮233
+  'p-e2ce16229ce8336a57450500': { v: 'top', rules: 1, blank: 'right' },  // 端午：右上229，左中深(158)
+  'p-e2ce1622dd39376a0afd0500': { v: 'top', rules: 1, blank: 'mid' },    // 夏至：上排均匀227
+  'p-e2ce162273dd8e6a6d130d00': { v: 'top', rules: 1, blank: 'left' },   // 秋日安康：上排亮，右下深
+  'p-e2ce162205eebd6a33840300': { v: 'top', rules: 1, blank: 'left' },   // 国庆：上排亮，下方深
+  'p-e2ce162225c8d16af9490100': { v: 'top', rules: 1, blank: 'right' },  // 重阳享秋光（备用）
 };
 
 /* 干支 */
@@ -208,6 +208,8 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
   if (L.tag) classes.push('tagged');
   if (L.sink) classes.push('sink');
   if (L.sky) classes.push('sky');
+  // 留白重心（按图分析结论）：left/mid/right 决定诗块水平位置
+  if (L.blank) classes.push('blank-' + L.blank);
 
   // 起首干支签（tagged 才加）
   const tagHtml = L.tag ? `<div class="tag" style="--i:${delay}">${ganZhi(new Date(p.ts * 1000).getFullYear())}</div>` : '';
@@ -246,11 +248,14 @@ const topbar = (root = '', { withSearch = false } = {}) => `
     </span>
   </div>`;
 
-function bottomBar({ withNav = false, prev = null, next = null, noShare = false } = {}) {
+function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false } = {}) {
+  // prevHref/nextHref 优先（p/ 子目录页需要同目录相对链接）；否则按 slug 生成根目录链接
+  const pHref = prevHref !== null ? prevHref : (prev ? prev.slug + '.html' : null);
+  const nHref = nextHref !== null ? nextHref : (next ? next.slug + '.html' : null);
   const nav = withNav ? `
       <div class="nav-left">
-        <a class="btn nav" href="${prev ? prev.slug + '.html' : 'javascript:void 0'}" ${prev ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>上一首</a>
-        <a class="btn nav" href="${next ? next.slug + '.html' : 'javascript:void 0'}" ${next ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>下一首</a>
+        <a class="btn nav" href="${pHref || 'javascript:void 0'}" ${pHref ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>上一首</a>
+        <a class="btn nav" href="${nHref || 'javascript:void 0'}" ${nHref ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>下一首</a>
       </div>` : '';
   const shareBtns = noShare ? '' : `
       <button class="btn primary" data-action="share">分享</button>
@@ -452,9 +457,10 @@ console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份�
 // 全量诗单页：有配图的诗生成带图精排页，无配图生成纯纸色竖排轻量页（p/<slug>.html）
 fs.mkdirSync('p', { recursive: true });
 let plainCount = 0, imgCount = 0;
-// 上一首/下一首：按 poemsAll 时间序邻居（精选页在根目录 <slug>.html，其余在 p/<slug>.html）
+// 上一首/下一首：按 poemsAll 时间序邻居
+// 注意：本页在 p/ 子目录下，所以同目录内用 <slug>.html，跳到精选页要用 ../<slug>.html
 const allIndex = new Map(poemsAll.map((x, i) => [x.slug, i]));
-const neighborHref = (x) => (featuredSlugs.has(x.slug) ? `${x.slug}.html` : `p/${x.slug}.html`);
+const neighborHref = (x) => (featuredSlugs.has(x.slug) ? `../${x.slug}.html` : `${x.slug}.html`);
 for (const p of poemsAll) {
   if (featuredSlugs.has(p.slug)) continue;
   const cols = toColumns(p.body);
@@ -471,8 +477,8 @@ ${sectionHtml}
   const next = idx < poemsAll.length - 1 ? poemsAll[idx + 1] : null;
   const navBottom = bottomBar({
     withNav: true,
-    prev: prev ? { slug: neighborHref(prev).replace(/\.html$/, '') } : null,
-    next: next ? { slug: neighborHref(next).replace(/\.html$/, '') } : null,
+    prevHref: prev ? neighborHref(prev) : null,
+    nextHref: next ? neighborHref(next) : null,
   });
   fs.writeFileSync(`p/${p.slug}.html`, html({
     title: `${p.title} · 严美珠｜${cfg.title}`,

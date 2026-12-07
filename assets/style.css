@@ -238,20 +238,60 @@ body{
 }
 .poem.v-mid .veil::after{display:none}
 
-/* v-top：字贴顶部居中，压上部留白区（2026 新配图：上半留白、下半实景）
-   标题 + 诗句整体从顶部偏下开始排，底部自然露画 */
-.poem.v-top{justify-content:flex-start}
+/* v-top：字压上部留白区（2026 新配图：上半留白、下半实景）
+   整块水平居中收进画面内，落款跟随诗块末端，不贴屏幕左边缘
+   --vx 由 build 按每张图留白重心写入（默认 50%） */
+.poem.v-top{justify-content:center}
 .poem.v-top .verse{
-  justify-content:flex-start;
-  padding-top:calc(9vh + env(safe-area-inset-top));
+  justify-content:center;
+  align-items:flex-start;
+  padding-top:calc(8vh + env(safe-area-inset-top));
+  padding-left:clamp(20px,6vw,48px);
+  padding-right:clamp(20px,6vw,48px);
+  margin-left:auto;
+  margin-right:auto;
   max-height:78svh;
+}
+/* 落款：跟随诗块（最左一列）但留出内边距，不顶屏边 */
+.poem.v-top .verse .siggroup{
+  align-self:flex-end;
+  margin-left:.2em;
+  margin-right:auto;
 }
 .poem.v-top .veil{
   background:
-    radial-gradient(110% 62% at 50% 30%, rgba(var(--paper-rgb),.985) 0%, rgba(var(--paper-rgb),.75) 56%, rgba(var(--paper-rgb),0) 100%);
+    radial-gradient(115% 64% at 50% 28%, rgba(var(--paper-rgb),.985) 0%, rgba(var(--paper-rgb),.72) 58%, rgba(var(--paper-rgb),0) 100%);
 }
 .poem.v-top .veil::after{display:none}
 .poem.v-top .footnote{top:auto; bottom:calc(14vh)}
+
+/* 留白重心微调：诗块整体水平位置（不改变竖向顶齐）
+   blank-left  → 诗块整体略偏左（左侧留白宽）
+   blank-mid   → 居中（上排均匀留白）
+   blank-right → 诗块整体略偏右（右侧留白宽） */
+.poem.v-top.blank-left .verse{
+  justify-content:flex-end;         /* row-reverse 下 flex-end = 靠左 */
+  margin-left:clamp(14px,4vw,26px);
+  margin-right:auto;
+}
+.poem.v-top.blank-mid .verse{
+  justify-content:center;
+  margin-left:auto;
+  margin-right:auto;
+}
+.poem.v-top.blank-right .verse{
+  justify-content:flex-start;       /* row-reverse 下 flex-start = 靠右 */
+  margin-left:auto;
+  margin-right:clamp(14px,4vw,26px);
+}
+/* drop-mid：留白在画面中上部（不能贴最顶），整体下移 */
+.poem.v-top.drop-mid .verse{
+  padding-top:calc(20vh + env(safe-area-inset-top));
+}
+.poem.v-top.drop-mid .veil{
+  background:
+    radial-gradient(115% 56% at 50% 38%, rgba(var(--paper-rgb),.985) 0%, rgba(var(--paper-rgb),.7) 60%, rgba(var(--paper-rgb),0) 100%);
+}
 
 /* xiwang-jinqiu 专属定位：空白只在最上方天空一截，字块贴顶居中，
    避免列延伸到右侧果树枝叶的深色复杂纹理区 */
@@ -564,14 +604,15 @@ body{
 .mulu-arrow{
   flex:0 0 auto;
   display:flex; align-items:center;
-  padding-left:8px;
+  padding-left:4px;
+  padding-right:6px;      /* 内缩，避免箭头贴边出框 */
   color:var(--red);
   font-size:clamp(18px,4.6vw,26px);
   line-height:1;
 }
 .mulu-arrow::before{
   content:"";
-  width:9px; height:9px;
+  width:8px; height:8px;
   border-top:2.5px solid var(--red);
   border-right:2.5px solid var(--red);
   transform:rotate(45deg);   /* 朝右 */
@@ -579,7 +620,7 @@ body{
 }
 @keyframes muluArrow{
   0%,100%{transform:rotate(45deg) translate(0,0); opacity:.3}
-  50%{transform:rotate(45deg) translate(4px,-4px); opacity:1}
+  50%{transform:rotate(45deg) translate(3px,-3px); opacity:1}
 }
 /* 横向不换行、可滚动的一排诗 */
 .mulu-track{
