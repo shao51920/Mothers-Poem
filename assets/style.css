@@ -239,18 +239,22 @@ body{
 .poem.v-mid .veil::after{display:none}
 
 /* v-top：字压上部留白区（2026 新配图：上半留白、下半实景）
-   整块水平居中收进画面内，落款跟随诗块末端，不贴屏幕左边缘
-   --vx 由 build 按每张图留白重心写入（默认 50%） */
-.poem.v-top{justify-content:center}
+   诗块顶对齐后从画面顶往下留一段呼吸空间，整体落在上部约 1/3 处 */
+.poem.v-top{
+  justify-content:center;
+  align-items:flex-start;      /* 关键：不再垂直居中 */
+}
 .poem.v-top .verse{
   justify-content:center;
   align-items:flex-start;
-  padding-top:calc(8vh + env(safe-area-inset-top));
+  padding-top:0;
   padding-left:clamp(20px,6vw,48px);
   padding-right:clamp(20px,6vw,48px);
+  margin-top:calc(8vh + env(safe-area-inset-top));   /* 用 margin 保证顶距不被压缩 */
   margin-left:auto;
   margin-right:auto;
-  max-height:78svh;
+  max-height:62svh;
+  overflow:visible;
 }
 /* 落款：跟随诗块（最左一列）但留出内边距，不顶屏边 */
 .poem.v-top .verse .siggroup{
@@ -284,9 +288,9 @@ body{
   margin-left:auto;
   margin-right:clamp(14px,4vw,26px);
 }
-/* drop-mid：留白在画面中上部（不能贴最顶），整体下移 */
+/* drop-mid：留白在画面中上部（不能贴最顶），诗块从上部略下起排 */
 .poem.v-top.drop-mid .verse{
-  padding-top:calc(20vh + env(safe-area-inset-top));
+  margin-top:calc(15vh + env(safe-area-inset-top));
 }
 .poem.v-top.drop-mid .veil{
   background:
