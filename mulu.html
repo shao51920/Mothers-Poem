@@ -36,6 +36,7 @@
     <a class="brand" href="index.html">美珠诗钞</a>
     <a class="mulu-link" href="mulu.html">目录</a>
   </div>
+<button class="search-btn" data-search aria-label="搜索诗">🔍</button>
 <main class="stage mulu-stage">
     <section class="poem in mulu-page" style="justify-content:center">
       <div class="veil" style="background:#f7f3e9"></div>
@@ -1855,10 +1856,16 @@
     <span class="counter"></span>
     <div class="actions">
       
+      
       <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
       
     </div>
   </div>
 <script src="assets/app.js" defer></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
 </body>
 </html>

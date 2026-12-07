@@ -48,6 +48,7 @@
     <span class="counter"></span>
     <div class="actions">
       
+      
       <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
       
       <button class="btn primary" data-action="share">分享</button>
@@ -55,5 +56,10 @@
     </div>
   </div>
 <script src="assets/app.js" defer></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
 </body>
 </html>

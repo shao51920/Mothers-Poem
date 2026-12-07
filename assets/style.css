@@ -606,3 +606,68 @@ body{
   font-size:13.5px; line-height:1.9; letter-spacing:.03em;
   color:var(--ink-2); text-align:center;
 }
+
+/* ---------- 目录页搜索 ---------- */
+.search-btn{
+  position:fixed; z-index:21;
+  top:calc(10px + env(safe-area-inset-top));
+  right:calc(74px + env(safe-area-inset-right));   /* 避开右上角「目录」链接 */
+  width:34px; height:34px;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(247,243,233,.85); border:1px solid var(--line);
+  border-radius:50%;
+  font-size:14px; color:var(--ink-2);
+}
+.search-btn:active{transform:scale(.92)}
+
+.search-layer{
+  position:fixed; inset:0; z-index:60;
+  background:var(--paper);
+  display:none; flex-direction:column;
+  padding:calc(14px + env(safe-area-inset-top)) clamp(16px,5vw,40px) calc(20px + env(safe-area-inset-bottom));
+}
+.search-layer.open{display:flex}
+.search-layer.hidden{display:none}
+.search-head{
+  display:flex; align-items:center; gap:10px;
+  padding-bottom:12px; border-bottom:1px solid var(--line);
+}
+.search-head input{
+  flex:1; min-width:0;
+  background:transparent; border:none; outline:none;
+  font-size:17px; letter-spacing:.04em; color:var(--ink);
+  padding:8px 4px;
+}
+.search-head input::placeholder{color:var(--dim)}
+.search-close{
+  border:1px solid var(--line); background:transparent;
+  border-radius:6px; padding:8px 12px;
+  font-size:13px; color:var(--ink-2);
+}
+.search-list{
+  flex:1; overflow-y:auto; margin-top:6px;
+  display:flex; flex-direction:column;
+}
+.search-item{
+  display:flex; align-items:baseline; gap:10px;
+  padding:10px 4px;
+  border-bottom:1px dashed var(--line);
+  text-decoration:none; color:var(--ink);
+}
+.search-item .si-title{
+  font-family:var(--title-font);
+  font-size:15px; letter-spacing:.08em;
+}
+.search-item .si-first{
+  font-size:12px; color:var(--ink-2);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  flex:1;
+}
+.search-item .si-date{
+  font-size:11px; color:var(--dim);
+  flex:0 0 auto;
+}
+.search-empty{
+  text-align:center; color:var(--dim);
+  font-size:13px; padding:30px 0;
+}

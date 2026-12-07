@@ -196,10 +196,11 @@ const topbar = (root = '') => `
     <a class="mulu-link" href="${root}mulu.html">目录</a>
   </div>`;
 
-function bottomBar({ withNav = false, prev = null, next = null, noShare = false } = {}) {
+function bottomBar({ withNav = false, prev = null, next = null, noShare = false, showMulu = false } = {}) {
   const nav = withNav ? `
       <a class="btn nav" href="${prev ? prev.slug + '.html' : 'javascript:void 0'}" ${prev ? '' : 'aria-disabled="true" style="opacity:.35"'}>上一首</a>
       <a class="btn nav" href="${next ? next.slug + '.html' : 'javascript:void 0'}" ${next ? '' : 'aria-disabled="true" style="opacity:.35"'}>下一首</a>` : '';
+  const muluLink = showMulu ? '<a class="btn nav" href="../mulu.html">目录</a>' : '';
   const shareBtns = noShare ? '' : `
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn" data-action="poster">保存</button>`;
@@ -208,6 +209,7 @@ function bottomBar({ withNav = false, prev = null, next = null, noShare = false 
     <span class="counter"></span>
     <div class="actions">
       ${nav}
+      ${muluLink}
       <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
       ${shareBtns}
     </div>
@@ -251,6 +253,11 @@ ${head}
 ${inner}
 ${bottom}
 <script src="${root}assets/app.js" defer></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('${root}sw.js').catch(() => {});
+  }
+</script>
 </body>
 </html>`;
 }
@@ -363,6 +370,7 @@ const yearRows = years.map(y => {
 }).join('');
 
 const muluInner = `${topbar()}
+<button class="search-btn" data-search aria-label="搜索诗">🔍</button>
 <main class="stage mulu-stage">
     <section class="poem in mulu-page" style="justify-content:center">
       <div class="veil" style="background:#f7f3e9"></div>
@@ -399,9 +407,11 @@ ${poemSection({ ...p, body: p.body }, 0, 1, { eager: true, headingLevel: 1, root
     title: `${p.title} · 严美珠｜${cfg.title}`,
     desc: `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`,
     canonical: `${cfg.siteUrl}/p/${p.slug}.html`,
-    ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
+    ogImage: fs.existsSync(`assets/og/${p.slug}.jpg`)
+      ? `${cfg.siteUrl}/assets/og/${p.slug}.jpg`
+      : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
     inner,
-    bottom: bottomBar({ withNav: false }),
+    bottom: bottomBar({ withNav: false, showMulu: true }),
     root: '../',
     head: `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
@@ -418,11 +428,13 @@ ${poemSection({ ...p, body: p.body }, 0, 1, { eager: true, headingLevel: 1, root
 }
 console.log(`✓ 全量单页 ${plainCount} 首（p/ 目录）`);
 
-// sitemap
+// sitemap（全量收录：首页 + mulu + 精选10首 + 全量425首单页）
 const urls = [
   `<url><loc>${cfg.siteUrl}/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>`,
   `<url><loc>${cfg.siteUrl}/mulu.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
   ...poems.map(p => `<url><loc>${cfg.siteUrl}/${p.slug}.html</loc><lastmod>${isoDate(p)}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`),
+  ...poemsAll.filter(p => !featuredSlugs.has(p.slug))
+    .map(p => `<url><loc>${cfg.siteUrl}/p/${p.slug}.html</loc><lastmod>${isoDate(p)}</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>`),
 ].join('\n');
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -446,6 +458,19 @@ fs.writeFileSync('manifest.webmanifest', JSON.stringify({
     { src: 'assets/img/icon-512.png', sizes: '512x512', type: 'image/png' },
   ],
 }, null, 2), 'utf8');
+
+// 搜索索引：标题/正文关键词 → 页面（供目录页搜索框用）
+const searchIndex = poemsAll.map(p => ({
+  slug: p.slug,
+  title: p.title,
+  firstLine: (p.body || '').split('\n')[0] || '',
+  body: (p.body || '').replace(/\n/g, '').slice(0, 60),
+  date: dayDate(p),
+  year: new Date(p.ts * 1000).getFullYear(),
+  featured: featuredSlugs.has(p.slug),
+}));
+fs.writeFileSync('assets/search-index.json', JSON.stringify(searchIndex), 'utf8');
+console.log(`✓ search-index.json（${searchIndex.length} 首）`);
 
 // 图标 / favicon：红印章「美珠」，手机主屏一眼可认
 const sealChars = ['美', '珠'];

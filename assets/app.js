@@ -405,6 +405,70 @@
   tryAutoplay();
 })();
 
+/* ---------- 目录页搜索 ---------- */
+(() => {
+  const sBtn = document.querySelector('[data-search]');
+  if (!sBtn) return;
+  const ROOT = document.body.dataset.root || '';
+
+  // 构建搜索层
+  const layer = document.createElement('div');
+  layer.className = 'search-layer';
+  layer.innerHTML = `
+    <div class="search-head">
+      <input type="search" placeholder="搜诗名或诗句…" autocomplete="off">
+      <button class="search-close">关闭</button>
+    </div>
+    <div class="search-list"></div>`;
+  document.body.appendChild(layer);
+  const input = layer.querySelector('input');
+  const listEl = layer.querySelector('.search-list');
+
+  let index = null;
+  const loadIndex = () => fetch(`${ROOT}assets/search-index.json`)
+    .then(r => r.json())
+    .then(d => { index = d; })
+    .catch(() => {});
+
+  function render(q) {
+    listEl.innerHTML = '';
+    const t = (q || '').trim();
+    if (!t) { listEl.innerHTML = '<div class="search-empty">输入诗名或诗句查找</div>'; return; }
+    const hits = (index || []).filter(p =>
+      p.title.includes(t) || p.firstLine.includes(t) || p.body.includes(t)
+    ).slice(0, 60);
+    if (!hits.length) { listEl.innerHTML = '<div class="search-empty">没有找到，换个词试试</div>'; return; }
+    for (const h of hits) {
+      const a = document.createElement('a');
+      a.className = 'search-item';
+      a.href = h.featured ? `${h.slug}.html` : `p/${h.slug}.html`;
+      a.innerHTML = `<span class="si-title">${h.title}</span>
+        <span class="si-first">${h.featured ? '' : ''}${h.firstLine}</span>
+        <span class="si-date">${h.date}</span>`;
+      listEl.appendChild(a);
+    }
+  }
+
+  let deb;
+  input.addEventListener('input', () => {
+    clearTimeout(deb);
+    deb = setTimeout(() => render(input.value), 180);
+  });
+
+  sBtn.addEventListener('click', () => {
+    layer.classList.remove('hidden');
+    layer.classList.add('open');
+    setTimeout(() => input.focus(), 60);
+    if (!index) loadIndex().then(() => render(input.value));
+    else render(input.value);
+  });
+  layer.querySelector('.search-close').addEventListener('click', () => {
+    layer.classList.remove('open');
+    layer.classList.add('hidden');
+  });
+  layer.addEventListener('click', (e) => { if (e.target === layer) { layer.classList.remove('open'); layer.classList.add('hidden'); } });
+})();
+
 /* ---------- 追加脚本：悬浮底栏，3 秒无操作自动隐藏 ---------- */
 (() => {
   const bar = document.querySelector('.bottombar');
