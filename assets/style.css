@@ -230,46 +230,6 @@ body{
   background:linear-gradient(180deg, rgba(var(--paper-rgb),.34) 0%, rgba(var(--paper-rgb),0) 30%, rgba(var(--paper-rgb),0) 64%, rgba(var(--paper-rgb),.34) 100%);
 }
 
-/* narrow：诗句列包进 col-wrap，水平方向自动换行，限制每行宽度，
-   列数多时自然叠成两行，宁可叠行也别压过安全边界到图片主体/深色复杂纹理上。
-   （贴左/贴右由 .poem 父容器的 justify-content 决定，这里不用再管对齐） */
-.poem.narrow .verse{
-  flex-direction:column;
-  gap:.5em;
-}
-/* xianshi-aishushi 专属定位：这张图左上墙面留白范围较窄且不贴边，
-   用绝对定位把整段诗钉在安全范围内，不依赖 flex 自动布局（避免跟顶栏/底栏重叠出界） */
-#xianshi-aishushi .verse{
-  position:absolute;
-  left:clamp(20px,6vw,34px);
-  top:9vh;
-  bottom:84px;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:.35em;
-  padding:0;
-  max-width:58vw;
-  justify-content:flex-start;
-  overflow:visible;
-}
-#xianshi-aishushi .col-wrap{
-  display:flex;
-  flex-direction:row;
-  flex-wrap:wrap;
-  gap:.35em .5em;
-}
-#xianshi-aishushi .verse .siggroup{margin-top:.2em}
-.poem.narrow.v-right .verse{align-items:flex-end}
-.poem.narrow.v-right .verse .title{align-self:flex-end}
-.poem.narrow .col-wrap{
-  display:flex;
-  flex-direction:row;
-  flex-wrap:wrap;
-  gap:.5em .62em;
-  max-width:56vw;
-}
-.poem.narrow.v-right .col-wrap{justify-content:flex-end}
-
 /* v-mid：字在横向中上部，上下露画 */
 .poem.v-mid .verse{justify-content:center; padding-top:14vh}
 .poem.v-mid .veil{
@@ -566,4 +526,45 @@ body{
 .mulu-item:active .mulu-title{color:var(--red)}
 @media (min-width:820px){
   .mulu-list{max-height:72svh}
+}
+
+/* 目录页年份分隔 */
+.mulu-year{
+  writing-mode:horizontal-tb;
+  flex-basis:100%;
+  font-family:var(--title-font);
+  font-size:clamp(15px,3.6vw,20px);
+  letter-spacing:.3em;
+  color:var(--red);
+  margin:.5em 0 .1em;
+  padding-left:.2em;
+}
+
+/* 大数量目录（>60 条）关闭逐条动画，避免等太久 */
+.mulu-list.bulk .mulu-item{
+  opacity:1; transform:none; filter:none;
+  animation:none;
+}
+
+/* ---------- 全量诗集单页（无配图，纯纸色竖排） ---------- */
+.poem.plain .veil{background:#f7f3e9}
+.poem.plain .bg{display:none}
+.poem.plain .verse{max-height:86svh; overflow-y:auto}
+.poem.plain .ai-mark{display:none}
+
+/* ---------- 全量诗集单页（无配图，纯纸色竖排） ---------- */
+.poem.plain .veil{background:#f7f3e9}
+.poem.plain{
+  justify-content:center;
+}
+.poem.plain .verse{
+  align-items:center;
+  max-height:86svh;
+  overflow-y:auto;
+}
+
+/* ---------- 大数量目录（>60 条）关闭逐条动画，避免等太久 ---------- */
+.mulu-list.bulk .mulu-item{
+  opacity:1; transform:none; filter:none;
+  animation:none;
 }

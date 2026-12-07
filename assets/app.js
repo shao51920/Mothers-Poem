@@ -271,7 +271,8 @@
 
   /* ---------- 轻音乐（三曲随机，切诗随机换曲，打开即播放） ---------- */
   const musicBtn = $('[data-action="music"]');
-  const TRACKS = ['assets/music-canon.mp3', 'assets/music-liuguang.mp3', 'assets/music-qingjing.mp3'];
+  const ROOT = document.body.dataset.root || '';
+  const TRACKS = ['music-canon.mp3', 'music-liuguang.mp3', 'music-qingjing.mp3'].map(t => ROOT + 'assets/' + t);
   let musicAudio = null, musicOn = false, curTrack = -1;
 
   function pickTrack(excludeCurrent = true) {
