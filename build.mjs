@@ -24,6 +24,31 @@ const poems = JSON.parse(fs.readFileSync('content/poems.json', 'utf8'));
 const NUM = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾'];
 const ESC = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+/* ---------- 按图明暗决定版式 ----------
+ * 配图九宫亮度分析结果 → 每首诗的布局
+ * v: right=字在右(压亮区) / left=字在左上 / mid=字中上
+ * rules=乌丝栏(列间竖线) / air=加宽行距 / tag=起首干支签 / sink=落款下沉
+ */
+const LAYOUT = {
+  'lijiang-changwan':       { v: 'right', rules: 1 },                    // 右亮左下重
+  'yuhou-lantian':          { v: 'mid',   rules: 1 },                    // 上方亮下重
+  'mumianhua':              { v: 'left',  rules: 0, tag: 1 },            // 右下亮中下重
+  'xiwang-jinqiu':          { v: 'left',  rules: 1 },                    // 左上亮左下重
+  'ren-zai-taxiang':        { v: 'right', rules: 0, air: 1 },            // 全图淡
+  'chongyang-siqin':        { v: 'left',  rules: 1, tag: 1 },            // 左上亮左下重
+  'hanlu':                  { v: 'right', rules: 1 },                    // 右侧亮左下重
+  'dongzhi-23':             { v: 'mid',   rules: 0 },                    // 上方亮下方平
+  'xianshi-aishushi':       { v: 'left',  rules: 0, sink: 1 },           // 左上亮右下重
+  'chongyang-xiangqiuguang':{ v: 'right', rules: 1 },                    // 右亮左下重
+};
+
+/* 干支 */
+function ganZhi(year) {
+  const g = '甲乙丙丁戊己庚辛壬癸', z = '子丑寅卯辰巳午未申酉戌亥';
+  const n = year - 4;
+  return g[((n % 10) + 10) % 10] + z[((n % 12) + 12) % 12];
+}
+
 /* ---------- 断句成竖排列 ---------- */
 function toColumns(body) {
   const out = [];
@@ -82,8 +107,19 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2 } = {}) {
   let delay = 1;
   const colHtml = cols.map(c => `<p class="col" style="--i:${delay++}">${ESC(c)}</p>`).join('\n        ');
 
+  // 布局
+  const L = LAYOUT[p.slug] || { v: 'right' };
+  const classes = ['poem', 'v-' + L.v];
+  if (L.rules) classes.push('rules');
+  if (L.air) classes.push('air');
+  if (L.tag) classes.push('tagged');
+  if (L.sink) classes.push('sink');
+
+  // 起首干支签（tagged 才加）
+  const tagHtml = L.tag ? `<div class="tag" style="--i:${delay}">${ganZhi(new Date(p.ts * 1000).getFullYear())}</div>` : '';
+
   return `
-    <section class="poem" id="${p.slug}" data-index="${i}" data-total="${total}"
+    <section class="${classes.join(' ')}" id="${p.slug}" data-index="${i}" data-total="${total}"
       data-slug="${p.slug}" data-title="${ESC(p.title)}" data-date="${ESC(p.date)}"
       data-lines="${linesJson}">
       <div class="bg"><img src="${src}"${srcset ? ` srcset="${srcset}" sizes="100vw"` : ''}
@@ -92,6 +128,7 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2 } = {}) {
       <div class="verse">
         <h${T} class="title" style="--i:0">${ESC(p.title)}</h${T}>
         ${colHtml}
+        ${tagHtml}
         <div class="siggroup" style="--i:${delay}">
           <span class="sig">${ESC(cfg.author)}</span>
           <span class="seal"><i>${ESC(cfg.sealText[0])}</i><i>${ESC(cfg.sealText[1] || '')}</i></span>
@@ -105,7 +142,6 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2 } = {}) {
 const topbar = `
   <div class="topbar">
     <a class="brand" href="index.html">${ESC(cfg.title)}</a>
-    <span>${ESC(cfg.author)}</span>
   </div>`;
 
 function bottomBar({ withNav = false, prev = null, next = null } = {}) {
@@ -118,7 +154,7 @@ function bottomBar({ withNav = false, prev = null, next = null } = {}) {
     <div class="actions">
       ${nav}
       <button class="btn primary" data-action="share">分享到微信</button>
-      <button class="btn" data-action="poster">存图发群</button>
+      <button class="btn" data-action="poster">存为图片</button>
     </div>
   </div>`;
 }
@@ -253,20 +289,22 @@ fs.writeFileSync('manifest.webmanifest', JSON.stringify({
   ],
 }, null, 2), 'utf8');
 
+// 图标 / favicon 统一用「珠」
+const sealChar = '珠';
 fs.writeFileSync('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <rect width="64" height="64" rx="6" fill="#a63a2f"/>
-<text x="32" y="44" font-family="songti,serif" font-size="38" fill="#f7f3e9" text-anchor="middle">美</text>
+<text x="32" y="46" font-family="songti,serif" font-size="40" fill="#f7f3e9" text-anchor="middle">${sealChar}</text>
 </svg>`, 'utf8');
 
 const iconSvg = (t) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <rect width="512" height="512" fill="#f7f3e9"/>
 <rect x="96" y="96" width="320" height="320" rx="14" fill="#a63a2f"/>
-<text x="256" y="330" font-family="songti,SimSun,serif" font-size="196" fill="#f7f3e9" text-anchor="middle">${t}</text>
+<text x="256" y="338" font-family="songti,SimSun,serif" font-size="204" fill="#f7f3e9" text-anchor="middle">${t}</text>
 </svg>`;
 if (sharp) {
-  await sharp(Buffer.from(iconSvg('美'))).resize(192, 192).png().toFile('assets/img/icon-192.png');
-  await sharp(Buffer.from(iconSvg('美'))).resize(512, 512).png().toFile('assets/img/icon-512.png');
-  console.log('✓ icons');
+  await sharp(Buffer.from(iconSvg(sealChar))).resize(192, 192).png().toFile('assets/img/icon-192.png');
+  await sharp(Buffer.from(iconSvg(sealChar))).resize(512, 512).png().toFile('assets/img/icon-512.png');
+  console.log('✓ icons (' + sealChar + ')');
 } else {
   fs.writeFileSync('assets/img/icon-192.png', Buffer.alloc(0));
   fs.writeFileSync('assets/img/icon-512.png', Buffer.alloc(0));

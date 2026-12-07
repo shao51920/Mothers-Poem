@@ -183,6 +183,82 @@ body{
 }
 .poem.in .footnote{opacity:.85}
 
+/* ---------- 按图布局 ---------- */
+/* 默认：字在右侧（v-right），底部有纸雾 */
+.verse{justify-content:flex-end}
+.veil{
+  background:linear-gradient(270deg,
+    rgba(var(--paper-rgb),.965) 0%,
+    rgba(var(--paper-rgb),.93) 26%,
+    rgba(var(--paper-rgb),.66) 52%,
+    rgba(var(--paper-rgb),.12) 76%,
+    rgba(var(--paper-rgb),0) 100%);
+}
+
+/* v-left：字在左上，右侧留空给画 */
+.poem.v-left .verse{justify-content:flex-start}
+.poem.v-left .veil{
+  background:linear-gradient(90deg,
+    rgba(var(--paper-rgb),.965) 0%,
+    rgba(var(--paper-rgb),.93) 26%,
+    rgba(var(--paper-rgb),.66) 52%,
+    rgba(var(--paper-rgb),.12) 76%,
+    rgba(var(--paper-rgb),0) 100%);
+}
+.poem.v-left .veil::after{
+  background:linear-gradient(180deg, rgba(var(--paper-rgb),.34) 0%, rgba(var(--paper-rgb),0) 30%, rgba(var(--paper-rgb),0) 64%, rgba(var(--paper-rgb),.34) 100%);
+}
+
+/* v-mid：字在横向中上部，上下露画 */
+.poem.v-mid .verse{justify-content:center; padding-top:14vh}
+.poem.v-mid .veil{
+  background:
+    radial-gradient(100% 58% at 50% 42%, rgba(var(--paper-rgb),.97) 0%, rgba(var(--paper-rgb),.55) 52%, rgba(var(--paper-rgb),0) 100%);
+}
+.poem.v-mid .veil::after{display:none}
+
+/* rules：乌丝栏（列间竖线） */
+.poem.rules .verse{
+  background-image:linear-gradient(90deg, transparent calc(100% - 1px), rgba(30,29,26,.10) calc(100% - 1px));
+  background-size:0 0;
+}
+.poem.rules .verse > *:not(:first-child){
+  border-left:1px solid var(--line);
+}
+.poem.rules .verse > *{padding-left:.45em}
+.poem.rules .verse .title{border-left:none}
+
+/* air：加宽行距 */
+.poem.air .verse{gap:1.05em}
+.poem.air .verse .col{letter-spacing:.2em}
+
+/* tagged：起首干支签（小竖牌在标题上方） */
+.poem.tagged .verse .tag{
+  font-size:clamp(12px,3vw,15px);
+  color:var(--red);
+  letter-spacing:.28em;
+  writing-mode:vertical-rl;
+  padding-top:.6em;
+  align-self:flex-start;
+  opacity:0;
+  filter:blur(4px);
+}
+.poem.tagged.in .verse .tag{
+  animation:colIn .8s var(--ease) forwards;
+  animation-delay:calc(var(--i)*95ms + 380ms);
+}
+
+/* sink：落款下沉（向左下挪） */
+.poem.sink .verse .siggroup{
+  align-self:flex-end;
+  margin-top:auto;
+  padding-bottom:1.6vh;
+}
+
+/* 底注位置随布局 */
+.poem.v-left .footnote{left:auto; right:clamp(16px,5vw,40px)}
+.poem.v-mid .footnote{bottom:calc(10vh)}
+
 /* ---------- 顶栏 ---------- */
 .topbar{
   position:fixed; z-index:20; top:0; left:0; right:0;
