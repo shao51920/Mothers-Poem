@@ -154,7 +154,7 @@ function bottomBar({ withNav = false, prev = null, next = null } = {}) {
     <span class="counter"></span>
     <div class="actions">
       ${nav}
-      <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i><span>轻音乐</span></button>
+      <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
       <button class="btn primary" data-action="share">分享到微信</button>
       <button class="btn" data-action="poster">存为图片</button>
     </div>
