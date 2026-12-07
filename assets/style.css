@@ -11,10 +11,19 @@
   --red:#a63a2f;
   --line:rgba(30,29,26,.14);
   --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,"SimSun","Noto Serif CJK SC",serif;
+  --title-font:"LXGWWenKaiTitle","Noto Serif SC","Songti SC",STSong,"SimSun",serif;
   --ease:cubic-bezier(.16,.84,.3,1);
 }
 
 *{box-sizing:border-box}
+
+/* 标题书法字体（霞鹜文楷 Medium，只嵌了标题用字） */
+@font-face{
+  font-family:"LXGWWenKaiTitle";
+  src:url("LXGWWenKaiTitle.woff2") format("woff2");
+  font-weight:400 700;
+  font-display:swap;
+}
 html{
   background:#0f0e0c;
   -webkit-text-size-adjust:100%;
@@ -109,8 +118,9 @@ body{
 }
 
 .verse .title{
+  font-family:var(--title-font);
   font-size:clamp(25px,6.8vw,38px);
-  font-weight:500;
+  font-weight:700;
   letter-spacing:.16em;
   line-height:1.02;
   color:var(--ink);
@@ -302,6 +312,23 @@ body{
   transition:background .2s ease, color .2s ease, transform .12s ease;
 }
 .btn.nav{font-size:12px; padding:9px 10px; color:var(--ink-2)}
+/* 轻音乐按钮 */
+.music-btn{display:inline-flex; align-items:center; gap:5px}
+.music-btn .music-ico{
+  font-style:normal;
+  color:var(--dim);
+  font-size:13px;
+  transform-origin:50% 80%;
+  display:inline-block;
+}
+.music-btn.on{background:var(--red); color:var(--paper); border-color:var(--red)}
+.music-btn.on .music-ico{color:var(--paper)}
+.music-btn.on .music-ico{animation:musicSpin 2.2s linear infinite}
+@keyframes musicSpin{0%{transform:rotate(0)}25%{transform:rotate(18deg)}50%{transform:rotate(0)}75%{transform:rotate(-18deg)}100%{transform:rotate(0)}}
+@media (max-width:430px){
+  .music-btn span{display:none}
+  .music-btn .music-ico{font-size:15px}
+}
 @media (max-width:430px){
   .bottombar.compact .counter{display:none}
   .bottombar.compact{padding-left:12px; padding-right:12px}

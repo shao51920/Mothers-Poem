@@ -251,7 +251,7 @@
       sheet.className = 'sheet';
       sheet.innerHTML = `
         <img alt="分享卡">
-        <div class="hint">长按图片 <b>保存</b> 或 <b>发送给朋友</b><br>直接发到亲戚群就好</div>
+        <div class="hint">长按图片 <b>保存</b> 或 <b>发送给朋友</b><br>分享给想给的人</div>
         <div class="row"><button class="btn back">返回</button></div>`;
       document.body.appendChild(sheet);
       sheet.addEventListener('click', (e) => {
@@ -270,12 +270,50 @@
     }
   }
 
+  /* ---------- 轻音乐 ---------- */
+  const musicBtn = $('[data-action="music"]');
+  let musicAudio = null, musicOn = false;
+  function ensureMusic() {
+    if (musicAudio) return musicAudio;
+    musicAudio = new Audio('assets/poem-music.mp3');
+    musicAudio.loop = true;
+    musicAudio.volume = 0.0;   // 先静音加载，用户点了再渐入
+    musicAudio.preload = 'none';
+    return musicAudio;
+  }
+
+  function setMusic(flag) {
+    if (flag === musicOn) return;
+    musicOn = flag;
+    if (musicOn) {
+      const a = ensureMusic();
+      a.volume = 0;
+      a.play().catch(() => { musicOn = false; toast('无法播放音乐'); return; });
+      const ramp = setInterval(() => {
+        if (!musicOn) { clearInterval(ramp); return; }
+        a.volume = Math.min(1, a.volume + 0.05);
+        if (a.volume >= 1) clearInterval(ramp);
+      }, 120);
+      if (musicBtn) musicBtn.classList.add('on');
+    } else {
+      if (musicAudio) {
+        const a = musicAudio;
+        const ramp = setInterval(() => {
+          a.volume = Math.max(0, a.volume - 0.05);
+          if (a.volume <= 0) { clearInterval(ramp); a.pause(); }
+        }, 80);
+      }
+      if (musicBtn) musicBtn.classList.remove('on');
+    }
+  }
+
   /* ---------- 绑定 ---------- */
   $$('[data-action]').forEach(btn => {
     btn.addEventListener('click', () => {
       const a = btn.dataset.action;
       if (a === 'share') doShare();
       else if (a === 'poster') showPoster();
+      else if (a === 'music') setMusic(!musicOn);
       else if (a === 'copy') {
         navigator.clipboard?.writeText(shareUrl(currentPoem()))
           .then(() => toast('链接已复制'))
