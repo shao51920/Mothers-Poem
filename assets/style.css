@@ -1,0 +1,337 @@
+/* 美珠诗钞 — 竖排手卷
+   三色封顶：纸 #f7f3e9 / 墨 #1b1a17 / 朱 #a63a2f
+   ------------------------------------------------------------ */
+
+:root{
+  --paper:#f7f3e9;
+  --paper-rgb:247,243,233;
+  --ink:#1b1a17;
+  --ink-2:#3d3a34;
+  --dim:#6f6a5e;
+  --red:#a63a2f;
+  --line:rgba(30,29,26,.14);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,"SimSun","Noto Serif CJK SC",serif;
+  --ease:cubic-bezier(.16,.84,.3,1);
+}
+
+*{box-sizing:border-box}
+html{
+  background:#0f0e0c;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;
+  font-family:var(--serif);
+  color:var(--ink);
+  background:#0f0e0c;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:contain;
+}
+
+/* ---------- 舞台 ---------- */
+.stage{
+  scroll-snap-type:y mandatory;
+  height:100svh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.stage::-webkit-scrollbar{display:none}
+
+.poem{
+  position:relative;
+  height:100svh;
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  overflow:hidden;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+}
+
+/* 图 */
+.bg{position:absolute; inset:0; z-index:0; overflow:hidden}
+.bg img{
+  width:100%; height:100%;
+  object-fit:cover;
+  object-position:38% 50%;
+  transform:scale(1.12);
+  opacity:0;
+  transition:opacity .8s ease;
+}
+.poem.in .bg img{opacity:1; animation:bgIn 2.6s var(--ease) forwards}
+@keyframes bgIn{to{transform:scale(1)}}
+
+/* 纸雾：右浓左透，保证对比又不糊死画 */
+.veil{
+  position:absolute; inset:0; z-index:1;
+  background:
+    linear-gradient(270deg,
+      rgba(var(--paper-rgb),.965) 0%,
+      rgba(var(--paper-rgb),.93) 26%,
+      rgba(var(--paper-rgb),.66) 52%,
+      rgba(var(--paper-rgb),.12) 76%,
+      rgba(var(--paper-rgb),0) 100%);
+}
+.veil::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(var(--paper-rgb),.34) 0%, rgba(var(--paper-rgb),0) 22%, rgba(var(--paper-rgb),0) 74%, rgba(var(--paper-rgb),.42) 100%);
+}
+
+/* ---------- 竖排诗块 ---------- */
+.verse{
+  position:relative; z-index:2;
+  display:flex;
+  flex-direction:row-reverse;   /* 先出现的最右 */
+  align-items:flex-start;
+  gap:.62em;
+  padding:0 clamp(18px,6.2vw,54px) 0 0;
+  max-width:100%;
+  font-feature-settings:"vert" 1;
+}
+.verse > *{
+  writing-mode:vertical-rl;
+  text-orientation:upright;
+  margin:0;
+  opacity:0;
+  transform:translateY(16px);
+  filter:blur(6px);
+  animation:none;
+}
+.poem.in .verse > *{
+  animation:colIn .92s var(--ease) forwards;
+  animation-delay:calc(var(--i,0)*95ms + 260ms);
+}
+@keyframes colIn{
+  to{opacity:1; transform:translateY(0); filter:blur(0)}
+}
+
+.verse .title{
+  font-size:clamp(25px,6.8vw,38px);
+  font-weight:500;
+  letter-spacing:.16em;
+  line-height:1.02;
+  color:var(--ink);
+}
+.verse .col{
+  font-size:clamp(21px,5.9vw,31px);
+  font-weight:400;
+  letter-spacing:.13em;
+  line-height:1.04;
+  color:var(--ink-2);
+}
+.verse .siggroup{
+  position:relative; z-index:1;
+  writing-mode:horizontal-tb;
+  display:flex; flex-direction:column;
+  align-items:center;
+  gap:.55em;
+  align-self:flex-end;
+  padding-bottom:2px;
+}
+/* 落款背后一层极淡的纸气，保证压在任何画面上都读得清 */
+.verse .siggroup::before{
+  content:""; position:absolute; z-index:-1;
+  inset:-18px -12px -16px;
+  background:radial-gradient(closest-side, rgba(var(--paper-rgb),.88), rgba(var(--paper-rgb),.5) 62%, rgba(var(--paper-rgb),0));
+  border-radius:50%;
+  pointer-events:none;
+}
+.verse .sig{
+  writing-mode:vertical-rl;
+  text-orientation:upright;
+  font-size:clamp(13px,3.3vw,17px);
+  letter-spacing:.24em;
+  color:var(--dim);
+  margin:0;
+}
+.verse .seal{
+  writing-mode:horizontal-tb;
+  width:1.55em; height:1.55em;
+  font-size:clamp(15px,3.9vw,19px);
+  background:var(--red);
+  color:var(--paper);
+  border-radius:2px;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  letter-spacing:0;
+  line-height:1;
+  box-shadow:0 1px 0 rgba(0,0,0,.18) inset;
+  transform:scale(1.5) rotate(-7deg);
+  opacity:0;
+  filter:blur(6px);
+}
+.poem.in .verse .seal{
+  animation:sealIn .9s var(--ease) forwards;
+  animation-delay:.95s;
+}
+@keyframes sealIn{
+  to{transform:scale(1) rotate(0); opacity:1; filter:blur(0)}
+}
+.seal i{font-style:normal; display:block; font-size:.62em; line-height:1.05}
+
+/* 底注 */
+.footnote{
+  position:absolute; left:clamp(16px,5vw,40px); bottom:clamp(64px,11vh,96px);
+  z-index:3;
+  font-size:12px; letter-spacing:.2em; color:var(--dim);
+  writing-mode:vertical-rl;
+  opacity:0;
+  transition:opacity .8s ease .5s;
+}
+.poem.in .footnote{opacity:.85}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:fixed; z-index:20; top:0; left:0; right:0;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
+  pointer-events:none;
+  mix-blend-mode:multiply;
+}
+.topbar a, .topbar span{
+  pointer-events:auto;
+  font-size:13px; letter-spacing:.34em; color:var(--ink);
+  text-decoration:none; opacity:.8;
+}
+.topbar .brand i{font-style:normal; color:var(--red); margin:0 .1em}
+
+/* ---------- 底栏 ---------- */
+.bottombar{
+  position:fixed; z-index:20; left:0; right:0; bottom:0;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg, rgba(var(--paper-rgb),.92), rgba(var(--paper-rgb),0));
+}
+.counter{font-size:12px; letter-spacing:.28em; color:var(--dim); padding-left:6px; white-space:nowrap; flex:0 0 auto}
+.actions{display:flex; gap:8px; flex:0 0 auto}
+.btn{
+  font-family:inherit;
+  font-size:12.5px; letter-spacing:.1em;
+  color:var(--ink);
+  background:rgba(var(--paper-rgb),.72);
+  border:1px solid var(--line);
+  border-radius:3px;
+  padding:9px 12px;
+  cursor:pointer;
+  white-space:nowrap;
+  flex:0 0 auto;
+  text-decoration:none;
+  display:inline-flex; align-items:center;
+  backdrop-filter:blur(6px);
+  -webkit-tap-highlight-color:transparent;
+  transition:background .2s ease, color .2s ease, transform .12s ease;
+}
+.btn.nav{font-size:12px; padding:9px 10px; color:var(--ink-2)}
+@media (max-width:430px){
+  .bottombar.compact .counter{display:none}
+  .bottombar.compact{padding-left:12px; padding-right:12px}
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--red); color:var(--paper); border-color:var(--red)}
+
+/* AI 配图标注 */
+.ai-mark{
+  position:absolute; z-index:3;
+  right:clamp(12px,4vw,26px); bottom:calc(62px + env(safe-area-inset-bottom));
+  font-size:10px; letter-spacing:.2em;
+  color:var(--dim); opacity:.72;
+  writing-mode:vertical-rl;
+  user-select:none;
+}
+
+/* ---------- 微信引导浮层 ---------- */
+.wx-tip{
+  position:fixed; inset:0; z-index:60;
+  background:rgba(15,14,12,.84);
+  display:none;
+  color:var(--paper);
+}
+.wx-tip.on{display:block}
+.wx-tip .arrow{
+  position:absolute; top:52px; right:22px;
+  font-size:46px; line-height:1;
+  animation:bounce 1.4s ease-in-out infinite;
+}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.wx-tip .txt{
+  position:absolute; top:118px; right:24px;
+  font-size:15px; letter-spacing:.1em; line-height:2.05;
+  text-align:right;
+}
+.wx-tip .txt b{color:#f0c9a0; font-weight:500}
+.wx-tip .close{
+  position:absolute; left:50%; bottom:13%; transform:translateX(-50%);
+  border:1px solid rgba(247,243,233,.4); background:transparent; color:var(--paper);
+  padding:11px 24px; border-radius:3px; font-family:inherit; font-size:13px; letter-spacing:.2em;
+}
+
+/* ---------- 海报弹层 ---------- */
+.sheet{
+  position:fixed; inset:0; z-index:70;
+  background:rgba(15,14,12,.9);
+  display:none;
+  flex-direction:column; align-items:center; justify-content:center;
+  padding:calc(20px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+}
+.sheet.on{display:flex}
+.sheet img{
+  max-width:100%; max-height:78vh;
+  border-radius:3px;
+  box-shadow:0 18px 50px rgba(0,0,0,.5);
+  -webkit-touch-callout:default;
+  touch-action:manipulation;
+}
+.sheet .hint{color:#e6dfd0; font-size:13px; letter-spacing:.16em; margin-top:14px; text-align:center; line-height:1.8}
+.sheet .hint b{color:#f0c9a0}
+.sheet .row{display:flex; gap:10px; margin-top:12px}
+.sheet .btn{background:rgba(247,243,233,.12); color:#efe9db; border-color:rgba(247,243,233,.28)}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(10px);
+  z-index:80;
+  background:rgba(27,26,23,.92); color:var(--paper);
+  font-size:13px; letter-spacing:.14em;
+  padding:10px 18px; border-radius:3px;
+  opacity:0; pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;
+  white-space:nowrap;
+}
+.toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+
+/* ---------- 桌面：一幅手卷挂在墙上 ---------- */
+@media (min-width:820px){
+  body{background:radial-gradient(120% 100% at 50% 0%, #1a1916 0%, #0d0c0b 70%)}
+  .stage{scroll-snap-type:y mandatory}
+  .poem{
+    width:min(620px,100%);
+    margin:0 auto;
+    height:100svh;
+    box-shadow:0 0 0 1px rgba(247,243,233,.07), 0 0 120px rgba(0,0,0,.75);
+  }
+  .poem::after{
+    content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+    box-shadow:inset 0 0 90px rgba(40,30,18,.10);
+  }
+  .verse{gap:.7em; padding-right:52px}
+  .veil{
+    background:linear-gradient(270deg, rgba(var(--paper-rgb),.96) 0%, rgba(var(--paper-rgb),.92) 30%, rgba(var(--paper-rgb),.6) 56%, rgba(var(--paper-rgb),.1) 80%, rgba(var(--paper-rgb),0) 100%);
+  }
+  .topbar{width:min(620px,100%); margin:0 auto; left:0; right:0}
+  .bottombar{
+    width:min(620px,100%); margin:0 auto;
+  }
+  .footnote{bottom:78px}
+}
+
+/* ---------- 无障碍 ---------- */
+@media (prefers-reduced-motion:reduce){
+  .bg img{transform:none; animation:none !important; opacity:1 !important}
+  .verse > *, .verse .seal{animation:none !important; opacity:1 !important; transform:none !important; filter:none !important}
+  .wx-tip .arrow{animation:none}
+}

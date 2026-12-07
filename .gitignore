@@ -1,0 +1,15 @@
+# 本机临时物 / 不该进仓库的东西
+node_modules/
+.browser-profile/
+agnes-out/
+qx/
+shots/
+shots2/
+shots3/
+send/
+send2/
+video/
+/img/
+*.log
+.DS_Store
+Thumbs.db
