@@ -327,7 +327,7 @@ body{
 /* ---------- 底栏 ---------- */
 .bottombar{
   position:fixed; z-index:20; left:0; right:0; bottom:0;
-  display:flex; align-items:center; justify-content:center;
+  display:flex; align-items:center; justify-content:flex-end;
   gap:10px;
   padding:12px 16px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(0deg, rgba(var(--paper-rgb),.92), rgba(var(--paper-rgb),0));
@@ -489,21 +489,38 @@ body{
 }
 .mulu-heading{
   writing-mode:horizontal-tb !important;
+  display:flex; flex-direction:column; align-items:center;
+  gap:6px;
   font-family:var(--title-font);
-  font-size:clamp(26px,6.6vw,40px);   /* 加大，更大气 */
-  font-weight:700;
-  letter-spacing:.22em;
-  margin:.5vh 0 clamp(14px,2.6vh,22px);  /* 降低与顶栏的间距，不再挡右上角按钮 */
-  padding-top:calc(6px + env(safe-area-inset-top)/3);
+  margin:1vh 0 clamp(16px,3vh,26px);
+  padding-top:calc(10px + env(safe-area-inset-top)/3);
   color:var(--ink);
   text-align:center;
 }
+.mulu-title-main{
+  font-size:clamp(28px,7vw,44px);   /* 主标题更大气 */
+  font-weight:700;
+  letter-spacing:.3em;
+  line-height:1.15;
+  text-indent:.3em;  /* 平衡 letter-spacing 末尾 */
+  position:relative;
+}
+.mulu-title-main::after{
+  content:"";
+  display:block;
+  width:.8em; height:2px;
+  background:var(--red);
+  margin:10px auto 2px;
+  opacity:.55;
+}
 .mulu-count{
-  font-size:.55em;
-  letter-spacing:.14em;
+  display:block;
+  font-size:clamp(12px,3.2vw,16px);
+  font-weight:500;
+  letter-spacing:.34em;
+  text-indent:.34em;
   color:var(--red);
-  margin-left:.6em;
-  vertical-align:middle;
+  opacity:.9;
 }
 .mulu-list{
   display:flex; flex-direction:column;
@@ -619,10 +636,9 @@ body{
 .verse .title a{ color:inherit; text-decoration:none; }
 
 .intro-note{
-  position:absolute; z-index:15;
-  left:0; right:0; top:0;
+  position:relative; z-index:5;
   background:var(--paper);
-  padding:calc(52px + env(safe-area-inset-top)) clamp(24px,8vw,72px) 20px;
+  padding:calc(58px + env(safe-area-inset-top)) clamp(24px,8vw,72px) 22px;
   max-width:720px; margin:0 auto;
   color:var(--ink-2); text-align:center;
 }

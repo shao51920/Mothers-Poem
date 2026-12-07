@@ -195,7 +195,7 @@ const topbar = (root = '', { withSearch = false } = {}) => `
   <div class="topbar">
     <a class="brand" href="${root}index.html">${ESC(cfg.title)}</a>
     <span class="top-right">
-      ${withSearch ? '<button class="search-btn-inbar" data-search aria-label="搜索诗">🔍</button>' : ''}
+      ${withSearch ? `<button class="search-btn-inbar" data-search aria-label="搜索诗"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button>` : ''}
       <a class="mulu-link" href="${root}mulu.html">目录</a>
     </span>
   </div>`;
@@ -270,14 +270,15 @@ const total = poems.length;
 const firstPoem = poems[0];
 
 // index.html
-const introHeading = `读我妈妈的诗`;
+const introHeading = `读妈妈的诗`;
 const introText = `这里收录了我妈妈严美珠写的诗，一共 435 首。四季流转、乡愁牵挂、日常感怀，都在她的笔下。愿这份心意，也能温暖读到它的你。`;
 const introBlock = `
   <div class="intro-note">
     <h2 class="intro-head">${ESC(introHeading)}</h2>
     <p class="intro-body">${ESC(introText)}</p>
   </div>`;
-const indexInner = `${topbar()}${introBlock}
+const indexInner = `${topbar()}
+${introBlock}
 <main class="stage">
 ${poems.map((p, i) => poemSection(p, i, total, { eager: i === 0, headingLevel: 2, titleLink: `${p.slug}.html`, scrollHint: i < total - 1 })).join('\n')}
 </main>`;
@@ -379,7 +380,10 @@ const muluInner = `${topbar('', { withSearch: true })}
     <section class="poem in mulu-page" style="justify-content:center">
       <div class="veil" style="background:#f7f3e9"></div>
       <div class="verse mulu-verse" style="padding:0">
-        <h1 class="title mulu-heading" style="--i:0">${ESC(cfg.title)}<span class="mulu-count">全${NUM[poemsAll.length] || poemsAll.length}首</span></h1>
+        <div class="mulu-heading">
+          <span class="mulu-title-main">${ESC(cfg.title)}</span>
+          <span class="mulu-count">全 ${NUM[poemsAll.length] || poemsAll.length} 首</span>
+        </div>
         <div class="mulu-list bulk">${yearRows}</div>
       </div>
     </section>
