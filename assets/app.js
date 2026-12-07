@@ -273,6 +273,7 @@
   const musicBtn = $('[data-action="music"]');
   const ROOT = document.body.dataset.root || '';
   const TRACKS = ['music-canon.mp3', 'music-liuguang.mp3', 'music-qingjing.mp3'].map(t => ROOT + 'assets/' + t);
+  const TARGET_VOL = 0.3;   // 打开即播，音量 30%
   let musicAudio = null, musicOn = false, curTrack = -1;
 
   function pickTrack(excludeCurrent = true) {
@@ -309,8 +310,8 @@
     curTrack = idx;
     a.src = TRACKS[curTrack];
     a.currentTime = 0;
-    a.volume = fade ? 0 : 1;
-    a.play().then(() => { if (fade) fadeTo(a, 1); }).catch(() => { musicOn = false; if (musicBtn) musicBtn.classList.remove('on'); });
+    a.volume = fade ? 0 : TARGET_VOL;
+    a.play().then(() => { if (fade) fadeTo(a, TARGET_VOL); }).catch(() => { musicOn = false; if (musicBtn) musicBtn.classList.remove('on'); });
   }
 
   function setMusic(flag) {
@@ -326,20 +327,20 @@
   }
 
   // 打开页面即尝试播放；浏览器策略会拦截无交互的有声自动播放，
-  // 于是先静音自动播放，首次触摸/点击/滚动后升为有声。
+  // 于是先静音自动播放，首次触摸/点击/滚动后渐入到 0.3（30% 音量）。
   function tryAutoplay() {
     const a = ensureMusic();
     curTrack = pickTrack(false);
     a.src = TRACKS[curTrack];
     a.muted = true;
-    a.volume = 1;
+    a.volume = TARGET_VOL;
     a.play().then(() => {
       musicOn = true;
       if (musicBtn) musicBtn.classList.add('on');
       const unmute = () => {
         a.muted = false;
         a.volume = 0;
-        fadeTo(a, 1);
+        fadeTo(a, TARGET_VOL);
         window.removeEventListener('pointerdown', unmute);
         window.removeEventListener('keydown', unmute);
         window.removeEventListener('touchstart', unmute);

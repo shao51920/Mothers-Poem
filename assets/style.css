@@ -468,82 +468,113 @@ body{
   .wx-tip .arrow{animation:none}
 }
 
-/* ---------- 全诗目录页 ---------- */
+/* ---------- 全诗目录页（每一年份一行横向滚动） ---------- */
 .mulu-page .verse{max-width:100%}
 .mulu-verse{
   writing-mode:horizontal-tb !important;
   display:flex; flex-direction:column; align-items:center;
-  gap:0; padding:0 clamp(18px,6vw,48px);
+  gap:0; padding:0 clamp(12px,4vw,32px);
   max-height:88svh; width:100%;
 }
 .mulu-heading{
   writing-mode:horizontal-tb !important;
   font-family:var(--title-font);
-  font-size:clamp(22px,5.4vw,30px);
-  letter-spacing:.3em;
-  margin:0 0 clamp(18px,4vh,34px);
+  font-size:clamp(20px,5vw,28px);
+  letter-spacing:.28em;
+  margin:0 0 clamp(16px,3.4vh,28px);
   color:var(--ink);
   text-align:center;
 }
 .mulu-list{
-  display:flex;
-  flex-direction:row-reverse;    /* 手卷从右往左展开 */
-  flex-wrap:wrap;
-  justify-content:center;
-  gap:clamp(10px,2.4vw,22px) clamp(14px,3vw,28px);
+  display:flex; flex-direction:column;
+  gap:clamp(12px,2.6vh,22px);
   writing-mode:horizontal-tb;
-  max-width:100%;
+  max-width:100%; width:100%;
   overflow-y:auto;
+  padding:2px;
 }
+/* 每一年份一行 */
+.mulu-row{
+  position:relative;
+  display:flex;
+  align-items:stretch;
+  gap:10px;
+}
+/* 行首年份（横排）+ 动态箭头 */
+.mulu-year{
+  flex:0 0 auto;
+  writing-mode:horizontal-tb;
+  font-family:var(--title-font);
+  font-size:clamp(21px,5.2vw,28px);
+  font-weight:500;
+  letter-spacing:.08em;
+  color:var(--red);
+  display:flex; align-items:center;
+  padding:0 6px 0 2px;
+  border-right:1px solid var(--line);
+}
+.mulu-year i{font-style:normal; font-size:.6em; margin-left:2px; color:var(--dim)}
+.mulu-year::after{
+  content:"";
+  width:7px; height:7px;
+  border-left:2px solid var(--red);
+  border-bottom:2px solid var(--red);
+  transform:rotate(45deg);   /* 指向右边 */
+  margin-left:8px;
+  animation:muluArrow 1.6s ease-in-out infinite;
+}
+@keyframes muluArrow{
+  0%,100%{transform:rotate(45deg) translate(0,0); opacity:.35}
+  50%{transform:rotate(45deg) translate(3px,-3px); opacity:1}
+}
+/* 横向不换行、可滚动的一排诗 */
+.mulu-track{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  flex-direction:row;          /* 横向：一条年份从左到右 */
+  align-items:stretch;
+  overflow-x:auto;
+  overflow-y:visible;
+  gap:2px;
+  scroll-snap-type:x proximity;
+  padding:2px 0 4px;
+  scrollbar-width:thin;
+}
+.mulu-track::-webkit-scrollbar{height:4px}
+.mulu-track::-webkit-scrollbar-thumb{background:rgba(166,58,47,.35); border-radius:2px}
+.mulu-track::-webkit-scrollbar-track{background:transparent}
 .mulu-item{
   writing-mode:vertical-rl;
   text-orientation:upright;
   display:flex;
   flex-direction:row;
   align-items:flex-start;
-  gap:.5em;
-  padding:.3em .1em;
+  gap:.4em;
+  padding:.35em .55em .35em .3em;
   text-decoration:none;
   color:var(--ink-2);
   border-left:1px solid var(--line);
-  padding-left:.5em;
-  opacity:0;
-  transform:translateY(10px);
-  filter:blur(4px);
-  animation:colIn .8s var(--ease) forwards;
-  animation-delay:calc(var(--i,0)*70ms + 160ms);
+  flex:0 0 auto;                 /* 不挤压缩小 */
+  scroll-snap-align:start;
+  opacity:1; transform:none; filter:none;
+  animation:none;
 }
 .mulu-item .mulu-title{
-  font-size:clamp(17px,4vw,21px);
-  letter-spacing:.14em;
+  font-size:clamp(13px,3.2vw,16px);   /* 缩小标题字号 */
+  letter-spacing:.12em;
   color:var(--ink);
+  white-space:nowrap;
 }
 .mulu-item .mulu-date{
-  font-size:11px;
-  letter-spacing:.2em;
+  font-size:10px;
+  letter-spacing:.14em;
   color:var(--dim);
+  white-space:nowrap;
 }
 .mulu-item:active .mulu-title{color:var(--red)}
 @media (min-width:820px){
-  .mulu-list{max-height:72svh}
-}
-
-/* 目录页年份分隔 */
-.mulu-year{
-  writing-mode:horizontal-tb;
-  flex-basis:100%;
-  font-family:var(--title-font);
-  font-size:clamp(15px,3.6vw,20px);
-  letter-spacing:.3em;
-  color:var(--red);
-  margin:.5em 0 .1em;
-  padding-left:.2em;
-}
-
-/* 大数量目录（>60 条）关闭逐条动画，避免等太久 */
-.mulu-list.bulk .mulu-item{
-  opacity:1; transform:none; filter:none;
-  animation:none;
+  .mulu-list{max-height:76svh}
 }
 
 /* ---------- 全量诗集单页（无配图，纯纸色竖排） ---------- */
@@ -551,20 +582,3 @@ body{
 .poem.plain .bg{display:none}
 .poem.plain .verse{max-height:86svh; overflow-y:auto}
 .poem.plain .ai-mark{display:none}
-
-/* ---------- 全量诗集单页（无配图，纯纸色竖排） ---------- */
-.poem.plain .veil{background:#f7f3e9}
-.poem.plain{
-  justify-content:center;
-}
-.poem.plain .verse{
-  align-items:center;
-  max-height:86svh;
-  overflow-y:auto;
-}
-
-/* ---------- 大数量目录（>60 条）关闭逐条动画，避免等太久 ---------- */
-.mulu-list.bulk .mulu-item{
-  opacity:1; transform:none; filter:none;
-  animation:none;
-}

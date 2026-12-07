@@ -37,6 +37,23 @@ for (const p of poemsAll) {
 const NUM = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾'];
 const ESC = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// 无题按时间编号：无题之一、无题之二……（不写"(无题)"，直接"无题之X"）
+const CN_NUM = (n) => {
+  const d = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  if (n <= 10) return n === 10 ? '十' : d[n];
+  if (n < 20) return '十' + (d[n % 10] === '零' ? '' : d[n % 10]);
+  const t = Math.floor(n / 10), o = n % 10;
+  return d[t] + '十' + (o === 0 ? '' : d[o]);
+};
+let noTitleN = 0;
+for (const p of poemsAll) {
+  const t = (p.title || '').trim();
+  if (t && t !== '(无题)' && t !== '无题') continue;
+  noTitleN++;
+  p.title = `无题之${CN_NUM(noTitleN)}`;
+  p._noTitle = true;
+}
+
 /* ---------- 按图明暗决定版式 ----------
  * 配图九宫亮度分析结果 → 每首诗的布局
  * v: right=字在右(压亮区) / left=字在左上 / mid=字中上
@@ -83,6 +100,13 @@ function toColumns(body) {
 function niceDate(p) {
   const m = /^(\d{4})年(\d{2})月/.exec(p.date || '');
   return m ? `${m[1]}.${m[2]}` : (p.date || '');
+}
+// 精确到日的短日期（目录用）：年月日 → 月.日
+function dayDate(p) {
+  const m = /^(\d{4})年(\d{2})月(\d{2})日/.exec(p.date || '');
+  if (m) return `${+m[2]}.${+m[3]}`;
+  const m2 = /^(\d{4})年(\d{2})月/.exec(p.date || '');
+  return m2 ? `${+m2[2]}.?` : (p.date || '');
 }
 function isoDate(p) { return new Date(p.ts * 1000).toISOString().slice(0, 10); }
 
@@ -166,18 +190,20 @@ const topbar = (root = '') => `
     <a class="mulu-link" href="${root}mulu.html">目录</a>
   </div>`;
 
-function bottomBar({ withNav = false, prev = null, next = null } = {}) {
+function bottomBar({ withNav = false, prev = null, next = null, noShare = false } = {}) {
   const nav = withNav ? `
       <a class="btn nav" href="${prev ? prev.slug + '.html' : 'javascript:void 0'}" ${prev ? '' : 'aria-disabled="true" style="opacity:.35"'}>上一首</a>
       <a class="btn nav" href="${next ? next.slug + '.html' : 'javascript:void 0'}" ${next ? '' : 'aria-disabled="true" style="opacity:.35"'}>下一首</a>` : '';
+  const shareBtns = noShare ? '' : `
+      <button class="btn primary" data-action="share">分享到微信</button>
+      <button class="btn" data-action="poster">存为图片</button>`;
   return `
   <div class="bottombar${withNav ? ' compact' : ''}">
     <span class="counter"></span>
     <div class="actions">
       ${nav}
       <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
-      <button class="btn primary" data-action="share">分享到微信</button>
-      <button class="btn" data-action="poster">存为图片</button>
+      ${shareBtns}
     </div>
   </div>`;
 }
@@ -285,25 +311,39 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
 console.log(`✓ ${total} 首诗页`);
 
 // mulu.html — 全诗目录页（竖排手卷风格）
-// mulu.html — 全诗目录页（竖排手卷风格，全量诗集按年份分栏）
+// mulu.html — 全诗目录页（按年份一排横向滚动，每排最左动态箭头）
 const featuredSlugs = new Set(poems.map(p => p.slug));
-const muluItems = [];
-let lastYear = '';
+
+// 按年份分组
+const byYear = new Map();
 for (const p of poemsAll) {
   const y = String(new Date(p.ts * 1000).getFullYear());
-  const isFeatured = fs.existsSync(`${p.slug}.html`) || featuredSlugs.has(p.slug);
-  const link = isFeatured ? `${p.slug}.html` : `p/${p.slug}.html`;
-  if (y !== lastYear) {
-    muluItems.push(`<div class="mulu-year">${y}年</div>`);
-    lastYear = y;
-  }
-  muluItems.push(`
-      <a class="mulu-item" href="${link}" style="--i:${muluItems.length + 1}">
-        <span class="mulu-title">${ESC(p.title)}</span>
-        <span class="mulu-date">${ESC(niceDate(p))}</span>
-      </a>`);
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y).push(p);
 }
-const muluCols = muluItems.join('');
+const years = [...byYear.keys()].sort((a, b) => a - b);
+
+// 每一项：竖排条目
+function muluItem(p) {
+  const isFeatured = featuredSlugs.has(p.slug);
+  const link = isFeatured ? `${p.slug}.html` : `p/${p.slug}.html`;
+  return `
+      <a class="mulu-item" href="${link}">
+        <span class="mulu-title">${ESC(p.title)}</span>
+        <span class="mulu-date">${ESC(dayDate(p))}</span>
+      </a>`;
+}
+
+// 每一年份一行：年份标签 + 横向排列的诗条
+const yearRows = years.map(y => {
+  const items = byYear.get(y).map(muluItem).join('');
+  return `
+    <div class="mulu-row" id="yr-${y}">
+      <span class="mulu-year">${y}<i>年</i></span>
+      <div class="mulu-track">${items}</div>
+      <span class="mulu-arrow" aria-hidden="true">➜</span>
+    </div>`;
+}).join('');
 
 const muluInner = `${topbar()}
 <main class="stage mulu-stage">
@@ -311,7 +351,7 @@ const muluInner = `${topbar()}
       <div class="veil" style="background:#f7f3e9"></div>
       <div class="verse mulu-verse" style="padding:0">
         <h1 class="title mulu-heading" style="--i:0">${ESC(cfg.title)} · 全${NUM[poemsAll.length] || poemsAll.length}首</h1>
-        <div class="mulu-list bulk">${muluCols}</div>
+        <div class="mulu-list bulk">${yearRows}</div>
       </div>
     </section>
 </main>`;
@@ -320,13 +360,13 @@ const firstAll = poemsAll[0] || firstPoem;
 const lastAll = poemsAll[poemsAll.length - 1] || firstPoem;
 fs.writeFileSync('mulu.html', html({
   title: `全诗目录 · ${cfg.title}`,
-  desc: `${cfg.title}，${cfg.author} 全诗 ${poemsAll.length} 首，${niceDate(firstAll)} — ${niceDate(lastAll)} 按时间排列。`,
+  desc: `${cfg.title}，${cfg.author} 全诗 ${poemsAll.length} 首，${dayDate(firstAll)} — ${dayDate(lastAll)} 按时间排列。`,
   canonical: `${cfg.siteUrl}/mulu.html`,
   ogImage: `${cfg.siteUrl}/assets/img/${firstAll.slug}-og.jpg`,
   inner: muluInner,
-  bottom: bottomBar(),
+  bottom: bottomBar({ noShare: true }),
 }), 'utf8');
-console.log(`✓ mulu.html（${poemsAll.length} 首）`);
+console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份行）`);
 
 // 全量诗单页：无精选配图页的诗，生成纯纸色竖排轻量页（p/<slug>.html）
 fs.mkdirSync('p', { recursive: true });
