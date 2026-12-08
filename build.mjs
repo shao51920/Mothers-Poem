@@ -459,29 +459,30 @@ function muluItem(p) {
       </a>`;
 }
 
-// 每一年份一行：年份标签 + 横向排列的诗条 + 行尾红色箭头（提示可横向滑动）
-const yearRows = years.map(y => {
+// 年份轮盘：每年一屏，纵向滑动切换（第一屏 2026，往下滑到 2025…）
+const yearPanels = years.map(y => {
   const items = byYear.get(y).map(muluItem).join('');
+  const span = `${byYear.get(y).length} 首`;
   return `
-    <div class="mulu-row" id="yr-${y}">
-      <span class="mulu-year">${y}<i>年</i></span>
+    <section class="mulu-panel" id="yr-${y}" data-year="${y}">
+      <div class="mulu-panel-head">
+        <span class="mulu-year"><b>${y}</b><i>年</i></span>
+        <span class="mulu-span">${span}</span>
+      </div>
       <div class="mulu-track">${items}</div>
       <span class="mulu-arrow" aria-hidden="true"></span>
-    </div>`;
+    </section>`;
 }).join('');
 
 const muluInner = `${topbar('', { withSearch: true })}
 <main class="stage mulu-stage">
-    <section class="poem in mulu-page" style="justify-content:center">
-      <div class="veil" style="background:#f7f3e9"></div>
-      <div class="verse mulu-verse" style="padding:0">
-        <div class="mulu-heading">
-          <span class="mulu-title-main">${ESC(cfg.title)}</span>
-          <span class="mulu-count">全 ${NUM[poemsAll.length] || poemsAll.length} 首</span>
-        </div>
-        <div class="mulu-list bulk">${yearRows}</div>
+    <div class="verse mulu-verse">
+      <div class="mulu-heading">
+        <span class="mulu-title-main">${ESC(cfg.title)}</span>
+        <span class="mulu-count">全 ${NUM[poemsAll.length] || poemsAll.length} 首</span>
       </div>
-    </section>
+      <div class="mulu-wheel" data-mulu-wheel>${yearPanels}</div>
+    </div>
 </main>`;
 
 const firstAll = poemsAll[0] || firstPoem;
@@ -493,6 +494,7 @@ fs.writeFileSync('mulu.html', html({
   ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   inner: muluInner,
   bottom: bottomBar({ noShare: true }),
+  bodyClass: 'is-mulu',
 }), 'utf8');
 console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份行）`);
 

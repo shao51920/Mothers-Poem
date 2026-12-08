@@ -645,112 +645,138 @@ body{
   .wx-tip .arrow{animation:none}
 }
 
-/* ---------- 全诗目录页（每一年份一行横向滚动） ---------- */
-.mulu-page .verse{max-width:100%}
+/* ---------- 全诗目录页（年份轮盘：一年一屏，纵向滑动切换） ---------- */
+body.is-mulu{background:#f7f3e9}
+body.is-mulu .stage{height:100svh; overflow:hidden}
+.mulu-stage{
+  display:flex; align-items:center; justify-content:center;
+  background:#f7f3e9;
+}
 .mulu-verse{
   writing-mode:horizontal-tb !important;
   display:flex; flex-direction:column; align-items:center;
-  gap:0; padding:0 clamp(12px,4vw,32px);
-  max-height:88svh; width:100%;
+  gap:0;
+  height:100svh; width:100%; max-width:100%;
+  padding:0;
 }
 .mulu-heading{
   writing-mode:horizontal-tb !important;
   display:flex; flex-direction:column; align-items:center;
-  gap:6px;
+  gap:2px;
   font-family:var(--title-font);
-  margin:1vh 0 clamp(16px,3vh,26px);
-  padding-top:calc(10px + env(safe-area-inset-top)/3);
+  margin:calc(52px + env(safe-area-inset-top)) 0 2px;   /* 避开固定顶栏 */
   color:var(--ink);
   text-align:center;
+  flex:0 0 auto;
+  /* 覆盖 .verse > * 的进场隐藏 */
+  opacity:1 !important;
+  transform:none !important;
+  filter:none !important;
+  animation:none !important;
 }
 .mulu-title-main{
-  font-size:clamp(28px,7vw,44px);   /* 主标题更大气 */
+  font-size:clamp(20px,5vw,30px);   /* 比之前收小，给轮盘腾空间 */
   font-weight:700;
-  letter-spacing:.3em;
+  letter-spacing:.28em;
   line-height:1.15;
-  text-indent:.3em;  /* 平衡 letter-spacing 末尾 */
-  position:relative;
-}
-.mulu-title-main::after{
-  content:"";
-  display:block;
-  width:.8em; height:2px;
-  background:var(--red);
-  margin:10px auto 2px;
-  opacity:.55;
+  text-indent:.28em;
 }
 .mulu-count{
   display:block;
-  font-size:clamp(12px,3.2vw,16px);
+  font-size:clamp(10px,2.6vw,13px);
   font-weight:500;
-  letter-spacing:.34em;
-  text-indent:.34em;
+  letter-spacing:.3em;
+  text-indent:.3em;
   color:var(--red);
   opacity:.9;
 }
-.mulu-list{
-  display:flex; flex-direction:column;
-  gap:clamp(12px,2.6vh,22px);
-  writing-mode:horizontal-tb;
-  max-width:100%; width:100%;
+
+/* 轮盘容器：纵向吸附，一屏一年 */
+.mulu-wheel{
+  width:100%;
+  height:calc(100svh - 132px - env(safe-area-inset-top));
   overflow-y:auto;
-  padding:2px;
-}
-/* 每一年份一行 */
-.mulu-row{
+  overflow-x:hidden;
+  scroll-snap-type:y mandatory;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  display:block;
+  margin-top:4px;
   position:relative;
-  display:flex;
-  align-items:stretch;
-  gap:10px;
+  /* 关键：overrides .verse > * （原规则是竖排 + 位移动画），否则 panel 会横向排开并被裁掉 */
+  writing-mode:horizontal-tb !important;
+  text-orientation:mixed !important;
+  animation:none !important;
+  transform:none !important;
+  opacity:1 !important;
+  filter:none !important;
 }
-/* 行首年份（横排，无箭头） */
-.mulu-year{
+/* panel 同样要覆盖 .verse > * 的竖排继承 */
+.mulu-panel{
+  writing-mode:horizontal-tb !important;
+  text-orientation:mixed !important;
+}
+.mulu-wheel::-webkit-scrollbar{display:none}
+
+/* 每年一屏：块级元素，固定高度，逐个纵向堆叠 */
+.mulu-panel{
+  display:block;
+  height:calc(100svh - 132px - env(safe-area-inset-top));
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  padding:0 clamp(10px,3vw,22px);
+  box-sizing:border-box;
+  overflow:hidden;
+}
+.mulu-panel .mulu-panel-head{
+  display:flex; align-items:baseline; gap:8px;
+  padding:0 4px 6px;
+  height:34px;
+}
+/* 年份头：变小、靠左上，不再抢戏 */
+.mulu-panel-head{
+  display:flex; align-items:baseline; gap:8px;
+  padding:0 4px 6px;
   flex:0 0 auto;
-  writing-mode:horizontal-tb;
-  font-family:var(--title-font);
-  font-size:clamp(21px,5.2vw,28px);
-  font-weight:500;
-  letter-spacing:.08em;
-  color:var(--red);
-  display:flex; align-items:center;
-  padding:0 10px 0 2px;
-  border-right:1px solid var(--line);
 }
-.mulu-year i{font-style:normal; font-size:.6em; margin-left:2px; color:var(--dim)}
+.mulu-year{
+  display:flex; align-items:baseline;
+  font-family:var(--title-font);
+  color:var(--red);
+  letter-spacing:.04em;
+}
+.mulu-year b{
+  font-size:clamp(15px,3.8vw,20px);   /* 年份缩小 */
+  font-weight:700;
+}
+.mulu-year i{
+  font-style:normal;
+  font-size:clamp(9px,2.2vw,11px);
+  margin-left:2px;
+  color:var(--dim);
+}
+.mulu-span{
+  font-size:clamp(9px,2.2vw,11px);
+  letter-spacing:.14em;
+  color:var(--dim);
+  opacity:.85;
+}
 /* 行尾红色箭头（朝右，提示可横向滑动） */
 .mulu-arrow{
   flex:0 0 auto;
-  display:flex; align-items:center;
-  padding-left:4px;
-  padding-right:6px;      /* 内缩，避免箭头贴边出框 */
-  color:var(--red);
-  font-size:clamp(18px,4.6vw,26px);
-  line-height:1;
-}
-.mulu-arrow::before{
-  content:"";
-  width:8px; height:8px;
-  border-top:2.5px solid var(--red);
-  border-right:2.5px solid var(--red);
-  transform:rotate(45deg);   /* 朝右 */
-  animation:muluArrow 1.4s ease-in-out infinite;
-}
-@keyframes muluArrow{
-  0%,100%{transform:rotate(45deg) translate(0,0); opacity:.3}
-  50%{transform:rotate(45deg) translate(3px,-3px); opacity:1}
+  display:none;                 /* 轮盘版只在年份头示意，不再单独占位 */
 }
 /* 横向不换行、可滚动的一排诗 */
 .mulu-track{
-  flex:1 1 auto;
-  min-width:0;
   display:flex;
-  flex-direction:row;          /* 横向：一条年份从左到右 */
+  flex-direction:row;
   align-items:stretch;
   overflow-x:auto;
-  overflow-y:visible;
+  overflow-y:hidden;
   gap:2px;
   scroll-snap-type:x proximity;
-  padding:2px 0 4px;
+  padding:0 0 8px;
+  height:calc(100svh - 216px);
   scrollbar-width:thin;
 }
 .mulu-track::-webkit-scrollbar{height:4px}
@@ -767,13 +793,13 @@ body{
   text-decoration:none;
   color:var(--ink-2);
   border-left:1px solid var(--line);
-  flex:0 0 auto;                 /* 不挤压缩小 */
+  flex:0 0 auto;
   scroll-snap-align:start;
   opacity:1; transform:none; filter:none;
   animation:none;
 }
 .mulu-item .mulu-title{
-  font-size:clamp(13px,3.2vw,16px);   /* 缩小标题字号 */
+  font-size:clamp(13px,3.2vw,16px);
   letter-spacing:.12em;
   color:var(--ink);
   white-space:nowrap;
@@ -785,8 +811,23 @@ body{
   white-space:nowrap;
 }
 .mulu-item:active .mulu-title{color:var(--red)}
-@media (min-width:820px){
-  .mulu-list{max-height:76svh}
+
+/* 轮盘页：右侧滚动指示点（当前年份） */
+.mulu-dots{
+  position:fixed; z-index:25;
+  right:calc(6px + env(safe-area-inset-right));
+  top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:7px;
+  pointer-events:none;
+}
+.mulu-dots span{
+  width:5px; height:5px; border-radius:50%;
+  background:rgba(166,58,47,.22);
+  transition:background .25s ease, transform .25s ease;
+}
+.mulu-dots span.on{
+  background:var(--red);
+  transform:scale(1.5);
 }
 
 /* ---------- 全量诗集单页（无配图，纯纸色竖排） ---------- */

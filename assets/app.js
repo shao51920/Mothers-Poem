@@ -509,6 +509,39 @@
   wake();
 })();
 
+/* ---------- 目录页：年份轮盘（右侧指示点随滚动高亮） ---------- */
+(() => {
+  const wheel = document.querySelector('[data-mulu-wheel]');
+  if (!wheel) return;
+  const panels = [...wheel.querySelectorAll('.mulu-panel')];
+  if (!panels.length) return;
+
+  // 生成右侧指示点
+  const dots = document.createElement('div');
+  dots.className = 'mulu-dots';
+  panels.forEach((_, i) => {
+    const s = document.createElement('span');
+    if (i === 0) s.className = 'on';
+    dots.appendChild(s);
+  });
+  document.body.appendChild(dots);
+  const dotEls = [...dots.children];
+
+  let raf = 0;
+  const sync = () => {
+    raf = 0;
+    const top = wheel.scrollTop;
+    let best = 0, bestD = Infinity;
+    panels.forEach((pn, i) => {
+      const d = Math.abs(pn.offsetTop - top);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    dotEls.forEach((d, i) => d.classList.toggle('on', i === best));
+  };
+  wheel.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+  sync();
+})();
+
 /* ---------- 追加脚本：悬浮底栏，3 秒无操作自动隐藏 ---------- */
 (() => {
   const bar = document.querySelector('.bottombar');
