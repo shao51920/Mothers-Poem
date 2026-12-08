@@ -273,13 +273,11 @@ function homeBar(todayHref = '') {
 }
 
 /* 简介弹窗（首页）：函数形式，避免与 introHeading/introText 的定义顺序冲突 */
-const musicCredit = `背景音乐：Serene Guzheng Melody、Flowing Guzheng Elegance、Fading Spring Lament，by BudgetPixel AI（budgetpixel.com），CC BY 4.0，已压缩转码。`;
 const introDialog = () => `
   <div class="intro-modal" data-intro-modal>
     <div class="intro-card">
       <h2 class="intro-head">${ESC(introHeading)}</h2>
       <p class="intro-body">${ESC(introText)}</p>
-      <p class="intro-credit">${ESC(musicCredit)}</p>
       <button class="btn intro-close" data-action="intro-close">知道了</button>
     </div>
   </div>`;
@@ -441,7 +439,7 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
   const featuredNext = (fIdx != null && fIdx < poemsAll.length - 1) ? poemsAll[fIdx + 1] : null;
 
   fs.writeFileSync(`${p.slug}.html`, html({
-    title: `${p.title} · 严美珠｜${cfg.title}`,
+    title: `${p.title}｜${cfg.title}`,
     desc,
     canonical: `${cfg.siteUrl}/${p.slug}.html`,
     ogImage: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
@@ -561,7 +559,7 @@ ${sectionHtml}
     showIntro: false,
   });
   fs.writeFileSync(`p/${p.slug}.html`, html({
-    title: `${p.title} · 严美珠｜${cfg.title}`,
+    title: `${p.title}｜${cfg.title}`,
     desc: `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`,
     canonical: `${cfg.siteUrl}/p/${p.slug}.html`,
     ogImage: fs.existsSync(`assets/og/${p.slug}.jpg`)
