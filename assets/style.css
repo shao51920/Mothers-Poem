@@ -250,7 +250,8 @@ body{
   padding-top:0;
   padding-left:clamp(20px,6vw,48px);
   padding-right:clamp(20px,6vw,48px);
-  margin-top:calc(8vh + env(safe-area-inset-top));   /* 用 margin 保证顶距不被压缩 */
+  /* 顶距：8vh + 约1cm(38px)，让诗文整体下移到画面更舒服的位置 */
+  margin-top:calc(8vh + 38px + env(safe-area-inset-top));
   margin-left:auto;
   margin-right:auto;
   max-height:62svh;
@@ -963,4 +964,81 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   0%{opacity:0; transform:rotate(45deg) translate(0,0)}
   35%{opacity:.85}
   100%{opacity:0; transform:rotate(45deg) translate(4px,4px)}
+}
+
+/* ---------- 底部三区按钮：左目录 / 中上一首下一首 / 右随机·查找·简介 ---------- */
+.nav-mid{
+  position:fixed; z-index:30;
+  left:50%; transform:translateX(-50%);
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  display:flex; gap:8px;
+  align-items:center;
+}
+.nav-mid .btn.nav{
+  padding:10px 18px;
+  border:1.5px solid var(--line);
+  border-radius:999px;
+  background:rgba(var(--paper-rgb),.8);
+  backdrop-filter:blur(8px);
+  color:var(--ink-2);
+  font-family:var(--title-font);
+  font-size:13.5px; letter-spacing:.2em; text-indent:.2em;
+  text-decoration:none;
+}
+.nav-mid .btn.nav:active{background:var(--red); color:var(--paper); border-color:var(--red)}
+
+/* 随机赏诗：位于目录与简介之间，红框胶囊 */
+.home-random{
+  position:fixed; z-index:30;
+  left:50%; transform:translateX(-50%);
+  bottom:calc(74px + env(safe-area-inset-bottom));
+  padding:9px 18px;
+  border:1.5px solid var(--red);
+  border-radius:999px;
+  background:rgba(var(--paper-rgb),.8);
+  backdrop-filter:blur(8px);
+  color:var(--red);
+  font-family:var(--title-font);
+  font-size:13px; letter-spacing:.22em; text-indent:.22em;
+  cursor:pointer;
+  transition:background .2s ease, color .2s ease;
+}
+.home-random:active{background:var(--red); color:var(--paper)}
+
+/* 查找：目录页底部右侧，与简介平行 */
+.home-find{
+  position:fixed; z-index:30;
+  right:calc(104px + env(safe-area-inset-right));
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  padding:10px 18px;
+  border:1.5px solid var(--red);
+  border-radius:999px;
+  background:rgba(var(--paper-rgb),.8);
+  backdrop-filter:blur(8px);
+  color:var(--red);
+  font-family:var(--title-font);
+  font-size:13.5px; letter-spacing:.22em; text-indent:.22em;
+  cursor:pointer;
+  transition:background .2s ease, color .2s ease;
+}
+.home-find:active{background:var(--red); color:var(--paper)}
+
+/* 查找层分类 chip */
+.search-cats{
+  display:flex; gap:8px; flex-wrap:wrap;
+  padding:2px 2px 10px;
+}
+.cat-chip{
+  padding:6px 14px;
+  border:1px solid rgba(166,58,47,.4);
+  border-radius:999px;
+  background:transparent;
+  color:var(--red);
+  font-family:var(--title-font);
+  font-size:12.5px; letter-spacing:.14em;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.cat-chip.on{
+  background:var(--red); color:var(--paper); border-color:var(--red);
 }

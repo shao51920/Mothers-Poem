@@ -393,6 +393,20 @@
         const m = document.querySelector('[data-intro-modal]');
         if (m) m.classList.remove('on');
       }
+      else if (a === 'random') {
+        const ROOT = document.body.dataset.root || '';
+        fetch(ROOT + 'assets/search-index.json').then(r => r.json()).then(list => {
+          const pool = list.filter(x => x.year === 2026);
+          const src = pool.length ? pool : list;
+          const pick = src[Math.floor(Math.random() * src.length)];
+          if (pick) location.href = ROOT + (pick.featured ? pick.slug + '.html' : 'p/' + pick.slug + '.html');
+        }).catch(() => toast('随机失败'));
+      }
+      else if (a === 'find') {
+        const f = document.querySelector('[data-search]');
+        if (f) f.click();
+        else document.dispatchEvent(new CustomEvent('open-find'));
+      }
       else if (a === 'copy') {
         navigator.clipboard?.writeText(shareUrl(currentPoem()))
           .then(() => toast('链接已复制'))
@@ -421,69 +435,125 @@
   tryAutoplay();
 })();
 
-/* ---------- 目录页搜索 ---------- */
+/* ---------- 查找层：搜索 + 分类 ---------- */
 (() => {
-  const sBtn = document.querySelector('[data-search]');
-  if (!sBtn) return;
   const ROOT = document.body.dataset.root || '';
+  let layer = null, input = null, listEl = null, catsEl = null;
+  let index = null, activeCat = '';
 
-  // 构建搜索层
-  const layer = document.createElement('div');
-  layer.className = 'search-layer';
-  layer.innerHTML = `
-    <div class="search-head">
-      <input type="search" placeholder="搜诗名或诗句…" autocomplete="off">
-      <button class="search-close">关闭</button>
-    </div>
-    <div class="search-list"></div>`;
-  document.body.appendChild(layer);
-  const input = layer.querySelector('input');
-  const listEl = layer.querySelector('.search-list');
+  const CATS = [
+    { key: 'year2026', label: '2026年', test: p => p.year === 2026 },
+    { key: 'jieqi', label: '节气', test: p => /立春|雨水|惊蛰|春分|清明|谷雨|立夏|小满|芒种|夏至|小暑|大暑|立秋|处暑|白露|秋分|寒露|霜降|立冬|小雪|大雪|冬至|小寒|大寒/.test(p.title || '') },
+    { key: 'nianjie', label: '年节', test: p => /元旦|春节|新年|除夕|元宵|端午|七夕|中秋|重阳|国庆|六一|母亲节|父亲节/.test(p.title || '') },
+    { key: 'siqin', label: '思亲', test: p => /思亲|思念|怀念|忆|想念|故里|他乡|乡愁|母亲|父亲/.test(p.title || '') },
+    { key: 'yongwu', label: '咏物', test: p => /花|草|树|木|茶|竹|梅|菊|兰|荷|雨|雪|风|月|云|山|水/.test(p.title || '') },
+    { key: 'cangtou', label: '藏头诗', test: p => /藏头/.test(p.title || '') },
+  ];
 
-  let index = null;
-  const loadIndex = () => fetch(`${ROOT}assets/search-index.json`)
-    .then(r => r.json())
-    .then(d => { index = d; })
-    .catch(() => {});
+  const loadIndex = () => fetch(ROOT + 'assets/search-index.json')
+    .then(r => r.json()).then(d => { index = d; }).catch(() => {});
 
-  function render(q) {
+  const hrefOf = (h) => ROOT + (h.featured ? h.slug + '.html' : 'p/' + h.slug + '.html');
+
+  function renderList(items, emptyMsg) {
     listEl.innerHTML = '';
-    const t = (q || '').trim();
-    if (!t) { listEl.innerHTML = '<div class="search-empty">输入诗名或诗句查找</div>'; return; }
-    const hits = (index || []).filter(p =>
-      p.title.includes(t) || p.firstLine.includes(t) || p.body.includes(t)
-    ).slice(0, 60);
-    if (!hits.length) { listEl.innerHTML = '<div class="search-empty">没有找到，换个词试试</div>'; return; }
-    for (const h of hits) {
-      const a = document.createElement('a');
-      a.className = 'search-item';
-      a.href = h.featured ? `${h.slug}.html` : `p/${h.slug}.html`;
-      a.innerHTML = `<span class="si-title">${h.title}</span>
-        <span class="si-first">${h.featured ? '' : ''}${h.firstLine}</span>
-        <span class="si-date">${h.date}</span>`;
-      listEl.appendChild(a);
+    if (!items.length) {
+      listEl.innerHTML = '<div class="search-empty">' + (emptyMsg || '没有找到，换个词试试') + '</div>';
+      return;
+    }
+    for (const h of items.slice(0, 80)) {
+      const el = document.createElement('a');
+      el.className = 'search-item';
+      el.href = hrefOf(h);
+      el.innerHTML = '<span class="si-title">' + h.title + '</span>' +
+        '<span class="si-first">' + (h.firstLine || '') + '</span>' +
+        '<span class="si-date">' + (h.date || '') + '</span>';
+      listEl.appendChild(el);
     }
   }
 
-  let deb;
-  input.addEventListener('input', () => {
-    clearTimeout(deb);
-    deb = setTimeout(() => render(input.value), 180);
-  });
+  function render(q) {
+    const t = (q || '').trim();
+    if (!index) { listEl.innerHTML = '<div class="search-empty">载入中…</div>'; return; }
+    if (activeCat) {
+      const c = CATS.find(x => x.key === activeCat);
+      renderList(index.filter(p => c ? c.test(p) : true), '这个分类下暂时没有诗');
+      return;
+    }
+    if (!t) { listEl.innerHTML = '<div class="search-empty">输入诗名或诗句查找，或点上面的分类</div>'; return; }
+    renderList(index.filter(p =>
+      (p.title || '').includes(t) || (p.firstLine || '').includes(t) || (p.body || '').includes(t)
+    ));
+  }
 
-  sBtn.addEventListener('click', () => {
-    layer.classList.remove('hidden');
+  function ensureLayer() {
+    if (layer) return layer;
+    layer = document.createElement('div');
+    layer.className = 'search-layer';
+    layer.innerHTML = '<div class="search-head">' +
+      '<input type="search" placeholder="搜诗名或诗句…" autocomplete="off">' +
+      '<button class="search-close">关闭</button></div>' +
+      '<div class="search-cats"></div>' +
+      '<div class="search-list"></div>';
+    document.body.appendChild(layer);
+    input = layer.querySelector('input');
+    listEl = layer.querySelector('.search-list');
+    catsEl = layer.querySelector('.search-cats');
+
+    const allBtn = document.createElement('button');
+    allBtn.className = 'cat-chip on';
+    allBtn.textContent = '全部';
+    allBtn.dataset.cat = '';
+    catsEl.appendChild(allBtn);
+    for (const c of CATS) {
+      const b = document.createElement('button');
+      b.className = 'cat-chip';
+      b.textContent = c.label;
+      b.dataset.cat = c.key;
+      catsEl.appendChild(b);
+    }
+    catsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-chip');
+      if (!btn) return;
+      activeCat = btn.dataset.cat || '';
+      [...catsEl.children].forEach(x => x.classList.toggle('on', x === btn));
+      input.value = '';
+      render('');
+    });
+
+    let deb;
+    input.addEventListener('input', () => {
+      clearTimeout(deb);
+      deb = setTimeout(() => {
+        activeCat = '';
+        [...catsEl.children].forEach((x, i) => x.classList.toggle('on', i === 0));
+        render(input.value);
+      }, 150);
+    });
+    layer.querySelector('.search-close').addEventListener('click', () => layer.classList.remove('open'));
+    layer.addEventListener('click', (e) => { if (e.target === layer) layer.classList.remove('open'); });
+    return layer;
+  }
+
+  function openFind() {
+    ensureLayer();
     layer.classList.add('open');
-    setTimeout(() => input.focus(), 60);
-    if (!index) loadIndex().then(() => render(input.value));
-    else render(input.value);
+    setTimeout(() => input && input.focus(), 60);
+    if (!index) loadIndex().then(() => render(''));
+    else render('');
+  }
+
+  // 暴露给外部（查找按钮）
+  window.__openFind = openFind;
+  // 兼容：顶栏搜索图标若存在也可触发
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-action="find"], [data-search]')) {
+      e.preventDefault();
+      openFind();
+    }
   });
-  layer.querySelector('.search-close').addEventListener('click', () => {
-    layer.classList.remove('open');
-    layer.classList.add('hidden');
-  });
-  layer.addEventListener('click', (e) => { if (e.target === layer) { layer.classList.remove('open'); layer.classList.add('hidden'); } });
 })();
+
 
 /* ---------- 首页：简介弹窗点击遮罩关闭 + 右上角操作栏自动隐藏 ---------- */
 (() => {
@@ -562,13 +632,13 @@
 
 /* ---------- 上下滑动切换上下首（p/ 单页） ---------- */
 (() => {
-  const navLeft = document.querySelector('.nav-left');
+  const navLeft = document.querySelector('.nav-mid') || document.querySelector('.nav-left');
   if (!navLeft) return;
   const links = [...navLeft.querySelectorAll('a')];
-  if (!links.length) return;
+  if (links.length < 2) return;
   const href = (l) => l && !l.hasAttribute('aria-disabled') ? l.getAttribute('href') : null;
   let y0 = null, t0 = 0;
-  const THRESHOLD = 70;   // 滑动 70px 触发
+  const THRESHOLD = 60;   // 滑动 70px 触发
   const MS = 700;         // 700ms 内完成
   document.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) return;
@@ -580,7 +650,7 @@
     const dy = e.changedTouches[0].clientY - y0;
     const dt = Date.now() - t0;
     y0 = null;
-    if (Math.abs(dy) < THRESHOLD || dt > MS * 2) return;
+    if (Math.abs(dy) < THRESHOLD || dt > 900) return;
     // 向上滑 = 下一首，向下滑 = 上一首（dy<0 向上）
     const target = dy < 0 ? links[1] : links[0];
     const url = href(target);

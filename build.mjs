@@ -270,26 +270,31 @@ const introDialog = () => `
     </div>
   </div>`;
 
-function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false } = {}) {
+function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false, root = '', showIntro = false, showRandom = false, showFind = false } = {}) {
   // prevHref/nextHref 优先（p/ 子目录页需要同目录相对链接）；否则按 slug 生成根目录链接
   const pHref = prevHref !== null ? prevHref : (prev ? prev.slug + '.html' : null);
   const nHref = nextHref !== null ? nextHref : (next ? next.slug + '.html' : null);
   const nav = withNav ? `
-      <div class="nav-left">
+      <div class="nav-mid">
         <a class="btn nav" href="${pHref || 'javascript:void 0'}" ${pHref ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>上一首</a>
         <a class="btn nav" href="${nHref || 'javascript:void 0'}" ${nHref ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>下一首</a>
       </div>` : '';
+  const randomBtn = showRandom ? '<button class="home-random" data-action="random">随机赏诗</button>' : '';
+  const findBtn = showFind ? '<button class="home-find" data-action="find">查找</button>' : '';
+  const introBtn = showIntro ? '<button class="home-intro" data-action="intro">简介</button>' : '';
   const shareBtns = noShare ? '' : `
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>`;
   return `
-  <div class="bottombar${withNav ? ' compact' : ''}">
-    ${nav}
-    <div class="actions">
-      <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
-      ${shareBtns}
-    </div>
-  </div>`;
+  <div class="home-actions">
+    <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
+    ${shareBtns}
+  </div>
+  <a class="home-mulu" href="${root}mulu.html">目录</a>
+  ${randomBtn}
+  ${findBtn}
+  ${introBtn}
+  ${nav}`;
 }
 
 function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, head = '', root = '', preloadImg = '' }) {
@@ -372,7 +377,7 @@ const todaySection = poemSection(
 
 const indexInner = `${topbar('', { hideMulu: true })}
 <main class="stage">
-  <div class="today-badge">今日推荐 · ${ESC(dayDate(todayPoem))}</div>
+  <div class="today-badge">今日推荐</div>
 ${todaySection}
 </main>
 ${introDialog()}`;
@@ -386,7 +391,7 @@ fs.writeFileSync('index.html', html({
     : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   preloadImg: todayHasImg ? `assets/img/${todayPoem.slug}-1200.webp` : '',
   inner: indexInner,
-  bottom: homeBar(todayHref),
+  bottom: bottomBar({ showIntro: true, showRandom: true }),
   head: `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -421,7 +426,7 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
     ogImage: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
     preloadImg: `assets/img/${p.slug}-1200.webp`,
     inner,
-    bottom: bottomBar({ withNav: false }),
+    bottom: bottomBar({ withNav: false, showIntro: true }),
     head: `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
@@ -474,7 +479,7 @@ const yearPanels = years.map(y => {
     </section>`;
 }).join('');
 
-const muluInner = `${topbar('', { withSearch: true })}
+const muluInner = `${topbar('', { hideMulu: true })}
 <main class="stage mulu-stage">
     <div class="verse mulu-verse">
       <div class="mulu-heading">
@@ -493,7 +498,7 @@ fs.writeFileSync('mulu.html', html({
   canonical: `${cfg.siteUrl}/mulu.html`,
   ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   inner: muluInner,
-  bottom: bottomBar({ noShare: true }),
+  bottom: bottomBar({ noShare: true, showIntro: true, showFind: true }),
   bodyClass: 'is-mulu',
 }), 'utf8');
 console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份行）`);
@@ -523,6 +528,8 @@ ${sectionHtml}
     withNav: true,
     prevHref: prev ? neighborHref(prev) : null,
     nextHref: next ? neighborHref(next) : null,
+    root: '../',
+    showIntro: true,
   });
   fs.writeFileSync(`p/${p.slug}.html`, html({
     title: `${p.title} · 严美珠｜${cfg.title}`,

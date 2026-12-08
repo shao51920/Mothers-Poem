@@ -35,8 +35,8 @@
   <div class="topbar">
     <a class="brand" href="index.html">美珠诗集</a>
     <span class="top-right">
-      <button class="search-btn-inbar" data-search aria-label="搜索诗"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button>
-      <a class="mulu-link" href="mulu.html">目录</a>
+      
+      
     </span>
   </div>
 <main class="stage mulu-stage">
@@ -1893,13 +1893,15 @@
     </div>
 </main>
 
-  <div class="bottombar">
+  <div class="home-actions">
+    <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
     
-    <div class="actions">
-      <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
-      
-    </div>
   </div>
+  <a class="home-mulu" href="mulu.html">目录</a>
+  
+  <button class="home-find" data-action="find">查找</button>
+  <button class="home-intro" data-action="intro">简介</button>
+  
 <script src="assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {
