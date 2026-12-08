@@ -337,6 +337,20 @@ body{
 .poem.rules .verse > *{padding-left:.45em}
 .poem.rules .verse .title{border-left:none}
 
+/* 长标题：限高后竖排会自动折成第二列，不会一路垂到画面中部压住主体
+   （《大雪（2026.12.5）》《贺26年APEC峰会》《小宝贝上小学啦》这类） */
+.poem.v-top .verse .title{
+  max-height:min(46svh, 420px);
+  overflow-wrap:break-word;
+}
+/* 标题折列后，乌丝栏会给新列补竖线，标题本身不要 */
+.poem.v-top.rules .verse .title{border-left:none}
+
+/* 竖排里数字/括号不要逐字直立，避免「2026.12.5」被拆成竖条 */
+.poem.v-top .verse .title{
+  text-orientation:mixed;
+}
+
 /* air：加宽行距 */
 .poem.air .verse{gap:1.05em}
 .poem.air .verse .col{letter-spacing:.2em}

@@ -96,6 +96,17 @@ const LAYOUT = {
   'p-e2ce162273dd8e6a6d130d00': { v: 'top', rules: 1, blank: 'left' },   // 秋日安康：上排亮，右下深
   'p-e2ce162205eebd6a33840300': { v: 'top', rules: 1, blank: 'left' },   // 国庆：上排亮，下方深
   'p-e2ce162225c8d16af9490100': { v: 'top', rules: 1, blank: 'right' },  // 重阳享秋光（备用）
+
+  // —— 2026 年 8 首新配图（2026-12-08 入站）：全部按「上方三分之一留白」出图，统一 v-top ——
+  // 实测留白区左/中/右亮度差仅 1–4 阶，基本均匀，一律 blank-mid
+  'p-sns_20261207212500': { v: 'top', rules: 1, blank: 'mid' },  // 大雪安康：主体 61.9% 起
+  'p-sns_20261207065200': { v: 'top', rules: 1, blank: 'mid' },  // 南北大雪：主体 59.8% 起
+  'p-sns_20261205223000': { v: 'top', rules: 1, blank: 'mid' },  // 大雪（12.5）：主体 38.7% 起
+  'p-sns_20261129104000': { v: 'top', rules: 1, blank: 'mid' },  // 人生有个好心态：主体 60.9% 起
+  'p-sns_20261121230400': { v: 'top', rules: 1, blank: 'mid' },  // 小雪：主体 61.0% 起
+  'p-sns_20261119224500': { v: 'top', rules: 1, blank: 'mid' },  // 贺26年APEC峰会：主体 60.8% 起
+  'p-sns_20261002132500': { v: 'top', rules: 1, blank: 'mid' },  // 国庆节怀英烈：主体 48.7% 起
+  'p-sns_20260901170800': { v: 'top', rules: 1, blank: 'mid' },  // 小宝贝上小学啦：主体 39.4% 起
 };
 
 /* 干支 */
@@ -553,7 +564,9 @@ ${sectionHtml}
     canonical: `${cfg.siteUrl}/p/${p.slug}.html`,
     ogImage: fs.existsSync(`assets/og/${p.slug}.jpg`)
       ? `${cfg.siteUrl}/assets/og/${p.slug}.jpg`
-      : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
+      : (fs.existsSync(`assets/img/${p.slug}-og.jpg`)
+          ? `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`
+          : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`),
     inner,
     bottom: navBottom,
     root: '../',
