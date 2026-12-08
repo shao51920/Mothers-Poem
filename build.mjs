@@ -332,8 +332,10 @@ function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, 
 <meta name="twitter:title" content="${ESC(title)}">
 <meta name="twitter:description" content="${ESC(desc)}">
 <meta name="twitter:image" content="${ESC(ogImage)}">
-<link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="${root}assets/img/icon-192.png">
+<link rel="icon" href="${root}assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="${root}assets/img/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="${root}assets/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" sizes="180x180" href="${root}assets/img/apple-touch-icon.png">
 <link rel="manifest" href="${root}manifest.webmanifest">
 <link rel="preload" as="font" type="font/woff2" href="${root}assets/KaiShu.woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/style.css">
@@ -640,28 +642,11 @@ const searchIndex = poemsAll.map(p => ({
 fs.writeFileSync('assets/search-index.json', JSON.stringify(searchIndex), 'utf8');
 console.log(`✓ search-index.json（${searchIndex.length} 首）`);
 
-// 图标 / favicon：红印章「美珠」，手机主屏一眼可认
-const sealChars = ['美', '珠'];
-const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<rect width="64" height="64" rx="10" fill="#a63a2f"/>
-<text x="32" y="29" font-family="Songti SC,SimSun,serif" font-size="26" fill="#f7f3e9" text-anchor="middle" dominant-baseline="middle">${sealChars[0]}</text>
-<text x="32" y="53" font-family="Songti SC,SimSun,serif" font-size="26" fill="#f7f3e9" text-anchor="middle" dominant-baseline="middle">${sealChars[1]}</text>
-</svg>`;
-fs.writeFileSync('favicon.svg', faviconSvg, 'utf8');
-
-const iconSvg = () => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#f7f3e9"/>
-<rect x="72" y="40" width="368" height="432" rx="26" fill="#a63a2f"/>
-<text x="256" y="238" font-family="Songti SC,SimSun,serif" font-size="176" fill="#f7f3e9" text-anchor="middle" dominant-baseline="middle">${sealChars[0]}</text>
-<text x="256" y="430" font-family="Songti SC,SimSun,serif" font-size="176" fill="#f7f3e9" text-anchor="middle" dominant-baseline="middle">${sealChars[1]}</text>
-</svg>`;
-if (sharp) {
-  await sharp(Buffer.from(iconSvg())).resize(192, 192).png().toFile('assets/img/icon-192.png');
-  await sharp(Buffer.from(iconSvg())).resize(512, 512).png().toFile('assets/img/icon-512.png');
-  console.log('✓ icons (美珠)');
+// 图标：用朱红「严美珠印」实物图（qx/make_icons.mjs 生成 icon-192/512、apple-touch-icon、favicon-32）
+if (!fs.existsSync('assets/img/icon-192.png')) {
+  console.log('  ! 图标缺失，先跑 node qx/make_icons.mjs');
 } else {
-  fs.writeFileSync('assets/img/icon-192.png', Buffer.alloc(0));
-  fs.writeFileSync('assets/img/icon-512.png', Buffer.alloc(0));
+  console.log('✓ icons (严美珠印)');
 }
 
 // 404
