@@ -44,7 +44,7 @@ body{
   background:#0f0e0c;
   -webkit-font-smoothing:antialiased;
   overscroll-behavior-y:contain;
-  scroll-snap-type:y mandatory;   /* body 滚动吸附 */
+  scroll-snap-type:y proximity;   /* body 滚动吸附 */
 }
 
 /* ---------- 舞台：流式滚动 + 每首吸附 ---------- */
@@ -61,7 +61,6 @@ body{
   position:relative;
   height:100svh;
   scroll-snap-align:start;
-  scroll-snap-stop:always;
   overflow:hidden;
   isolation:isolate;
   display:flex;
@@ -730,7 +729,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   height:calc(100svh - 132px - env(safe-area-inset-top));
   overflow-y:auto;
   overflow-x:hidden;
-  scroll-snap-type:y mandatory;
+  scroll-snap-type:y proximity;
   -webkit-overflow-scrolling:touch;
   scrollbar-width:none;
   display:block;
@@ -756,7 +755,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   display:block;
   height:calc(100svh - 132px - env(safe-area-inset-top));
   scroll-snap-align:start;
-  scroll-snap-stop:always;
+  scroll-snap-stop:normal;
   padding:0 clamp(10px,3vw,22px);
   box-sizing:border-box;
   overflow:hidden;
@@ -1160,13 +1159,13 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 }
 .mulu-half + .mulu-half{
   border-top:1px solid rgba(166,58,47,.14);
-  margin-top:2px;
-  padding-top:6px;
+  margin-top:10px;
+  padding-top:12px;
 }
 .mulu-half .mulu-panel-head{
   flex:0 0 auto;
-  height:26px;
-  padding:0 4px 2px;
+  height:32px;
+  padding:2px 6px 8px;
 }
 .mulu-half .mulu-year b{ font-size:22px; }
 .mulu-half .mulu-year i{ font-size:11px; }
@@ -1178,7 +1177,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   overflow-x:auto !important;
   overflow-y:hidden !important;
   -webkit-overflow-scrolling:touch;
-  touch-action:pan-x;
+  touch-action:pan-x pan-y;
 }
 
 /* 半屏内：诗文竖排撑满整个半屏高度，不浪费下方空间 */
@@ -1196,7 +1195,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 }
 /* 年份头更紧凑 */
 .mulu-half .mulu-panel-head{
-  height:22px;
-  padding:0 4px 0;
+  height:30px;
+  padding:2px 6px 6px;
 }
 .mulu-half .mulu-year b{font-size:20px;}
