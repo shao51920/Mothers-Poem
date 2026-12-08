@@ -87,15 +87,15 @@ body{
   position:absolute; inset:0; z-index:1;
   background:
     linear-gradient(270deg,
-      rgba(var(--paper-rgb),.965) 0%,
-      rgba(var(--paper-rgb),.93) 26%,
-      rgba(var(--paper-rgb),.66) 52%,
-      rgba(var(--paper-rgb),.12) 76%,
+      rgba(var(--paper-rgb),.87) 0%,
+      rgba(var(--paper-rgb),.80) 26%,
+      rgba(var(--paper-rgb),.48) 52%,
+      rgba(var(--paper-rgb),.08) 76%,
       rgba(var(--paper-rgb),0) 100%);
 }
 .veil::after{
   content:""; position:absolute; inset:0;
-  background:linear-gradient(180deg, rgba(var(--paper-rgb),.34) 0%, rgba(var(--paper-rgb),0) 22%, rgba(var(--paper-rgb),0) 74%, rgba(var(--paper-rgb),.42) 100%);
+  background:linear-gradient(180deg, rgba(var(--paper-rgb),.20) 0%, rgba(var(--paper-rgb),0) 22%, rgba(var(--paper-rgb),0) 74%, rgba(var(--paper-rgb),.26) 100%);
 }
 
 /* ---------- 竖排诗块 ---------- */
@@ -221,10 +221,10 @@ body{
 .verse{justify-content:flex-end}
 .veil{
   background:linear-gradient(270deg,
-    rgba(var(--paper-rgb),.965) 0%,
-    rgba(var(--paper-rgb),.93) 26%,
-    rgba(var(--paper-rgb),.66) 52%,
-    rgba(var(--paper-rgb),.12) 76%,
+    rgba(var(--paper-rgb),.87) 0%,
+    rgba(var(--paper-rgb),.80) 26%,
+    rgba(var(--paper-rgb),.48) 52%,
+    rgba(var(--paper-rgb),.08) 76%,
     rgba(var(--paper-rgb),0) 100%);
 }
 
@@ -232,21 +232,21 @@ body{
 .poem.v-left{justify-content:flex-start}
 .poem.v-left .veil{
   background:linear-gradient(90deg,
-    rgba(var(--paper-rgb),.965) 0%,
-    rgba(var(--paper-rgb),.93) 26%,
-    rgba(var(--paper-rgb),.66) 52%,
-    rgba(var(--paper-rgb),.12) 76%,
+    rgba(var(--paper-rgb),.87) 0%,
+    rgba(var(--paper-rgb),.80) 26%,
+    rgba(var(--paper-rgb),.48) 52%,
+    rgba(var(--paper-rgb),.08) 76%,
     rgba(var(--paper-rgb),0) 100%);
 }
 .poem.v-left .veil::after{
-  background:linear-gradient(180deg, rgba(var(--paper-rgb),.34) 0%, rgba(var(--paper-rgb),0) 30%, rgba(var(--paper-rgb),0) 64%, rgba(var(--paper-rgb),.34) 100%);
+  background:linear-gradient(180deg, rgba(var(--paper-rgb),.20) 0%, rgba(var(--paper-rgb),0) 30%, rgba(var(--paper-rgb),0) 64%, rgba(var(--paper-rgb),.22) 100%);
 }
 
 /* v-mid：字在横向中上部，上下露画 */
 .poem.v-mid .verse{justify-content:center; padding-top:14vh}
 .poem.v-mid .veil{
   background:
-    radial-gradient(100% 58% at 50% 42%, rgba(var(--paper-rgb),.97) 0%, rgba(var(--paper-rgb),.55) 52%, rgba(var(--paper-rgb),0) 100%);
+    radial-gradient(100% 58% at 50% 42%, rgba(var(--paper-rgb),.88) 0%, rgba(var(--paper-rgb),.42) 52%, rgba(var(--paper-rgb),0) 100%);
 }
 .poem.v-mid .veil::after{display:none}
 
@@ -277,7 +277,7 @@ body{
 }
 .poem.v-top .veil{
   background:
-    radial-gradient(115% 64% at 50% 28%, rgba(var(--paper-rgb),.985) 0%, rgba(var(--paper-rgb),.72) 58%, rgba(var(--paper-rgb),0) 100%);
+    radial-gradient(115% 64% at 50% 28%, rgba(var(--paper-rgb),.90) 0%, rgba(var(--paper-rgb),.52) 58%, rgba(var(--paper-rgb),0) 100%);
 }
 .poem.v-top .veil::after{display:none}
 .poem.v-top .footnote{top:auto; bottom:calc(14vh)}
@@ -1081,7 +1081,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 }
 .poem.defaultbg .veil{
   background:
-    radial-gradient(115% 62% at 50% 30%, rgba(var(--paper-rgb),.97) 0%, rgba(var(--paper-rgb),.6) 58%, rgba(var(--paper-rgb),0) 100%);
+    radial-gradient(115% 62% at 50% 30%, rgba(var(--paper-rgb),.90) 0%, rgba(var(--paper-rgb),.50) 58%, rgba(var(--paper-rgb),0) 100%);
 }
 .poem.defaultbg .veil::after{display:none}
 .poem.defaultbg .verse .siggroup{align-self:flex-end; margin-left:.2em; margin-right:auto}
@@ -1127,7 +1127,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 .poem.defaultbg.v-left .veil,
 .poem.defaultbg.v-mid .veil,
 .poem.defaultbg.v-top .veil{
-  background:radial-gradient(115% 62% at 50% 30%, rgba(var(--paper-rgb),.97) 0%, rgba(var(--paper-rgb),.6) 58%, rgba(var(--paper-rgb),0) 100%) !important;
+  background:radial-gradient(115% 62% at 50% 30%, rgba(var(--paper-rgb),.90) 0%, rgba(var(--paper-rgb),.50) 58%, rgba(var(--paper-rgb),0) 100%) !important;
 }
 
 /* 无配图诗：容器本身顶对齐（否则 .poem 的 align-items:center 会把诗块拉回中间） */
