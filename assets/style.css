@@ -1043,3 +1043,66 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 .bottombar-nav .bbtn{flex:0 1 auto; min-width:86px;}
 
 /* 右上角操作栏同步 3 秒自动隐藏（已在 app.js 里控制 .hide） */
+
+/* ---------- 无配图诗：统一背景图，诗文压上部留白 ---------- */
+.poem.defaultbg .verse{
+  justify-content:center;
+  align-items:flex-start;
+  padding-top:0;
+  padding-left:clamp(20px,6vw,48px);
+  padding-right:clamp(20px,6vw,48px);
+  margin-top:calc(10vh + 38px + env(safe-area-inset-top));
+  margin-left:auto;
+  margin-right:auto;
+  max-height:58svh;
+  overflow:visible;
+}
+.poem.defaultbg .veil{
+  background:
+    radial-gradient(115% 62% at 50% 30%, rgba(var(--paper-rgb),.97) 0%, rgba(var(--paper-rgb),.6) 58%, rgba(var(--paper-rgb),0) 100%);
+}
+.poem.defaultbg .veil::after{display:none}
+.poem.defaultbg .verse .siggroup{align-self:flex-end; margin-left:.2em; margin-right:auto}
+.poem.defaultbg .footnote{top:auto; bottom:calc(13vh)}
+
+/* ---------- 日期：更醒目 ---------- */
+.footnote{
+  font-size:13px !important;
+  letter-spacing:.22em;
+  color:var(--ink-2) !important;
+  opacity:1 !important;
+  font-weight:500;
+  padding:3px 8px;
+  border-left:2px solid rgba(166,58,47,.5);
+  background:rgba(var(--paper-rgb),.55);
+  backdrop-filter:blur(2px);
+  border-radius:2px;
+}
+
+/* 无配图诗：强制覆盖 LAYOUT 带来的 v-right/v-left 定位 */
+.poem.defaultbg.v-right .verse,
+.poem.defaultbg.v-left .verse,
+.poem.defaultbg.v-mid .verse,
+.poem.defaultbg.v-top .verse{
+  justify-content:center !important;
+  align-items:flex-start !important;
+  padding-top:0 !important;
+  padding-left:clamp(20px,6vw,48px) !important;
+  padding-right:clamp(20px,6vw,48px) !important;
+  margin-top:calc(10vh + 38px + env(safe-area-inset-top)) !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  max-height:58svh !important;
+}
+.poem.defaultbg.v-right .veil,
+.poem.defaultbg.v-left .veil,
+.poem.defaultbg.v-mid .veil,
+.poem.defaultbg.v-top .veil{
+  background:radial-gradient(115% 62% at 50% 30%, rgba(var(--paper-rgb),.97) 0%, rgba(var(--paper-rgb),.6) 58%, rgba(var(--paper-rgb),0) 100%) !important;
+}
+
+/* 无配图诗：容器本身顶对齐（否则 .poem 的 align-items:center 会把诗块拉回中间） */
+.poem.defaultbg{
+  align-items:flex-start !important;
+  justify-content:center !important;
+}

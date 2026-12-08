@@ -190,18 +190,18 @@
     const date = el.dataset.date || '';
     const seal = document.body.dataset.seal || '美珠';
 
-    // ---- 竖排正文：从右起排，同时记录每一列的最低点，供落款避让 ----
+    // ---- 竖排正文：从右起排，记录每列最低点与最左列 x ----
     let titleSize = 88, colSize = 68, gap = 40;
     const topY = 168;
     // 标题过长（>7字）自动缩字号，保证标题 + 诗句 + 落款都能排在画布内
     const titleChars = [...(title || '')].length;
-    const maxTitleH = H * 0.42;                       // 标题最多占画布 42% 高
+    const maxTitleH = H * 0.42;
     if (titleChars * titleSize * 1.16 > maxTitleH) {
       titleSize = Math.floor(maxTitleH / (titleChars * 1.16));
       titleSize = Math.max(titleSize, 44);
     }
-    let maxBottom = topY;                 // 诗块（标题+诗句）最底部 y
-    let minX = W - 128;                   // 诗块最左列的 x（用于落款换列）
+    let maxBottom = topY;      // 诗块最底部 y
+    let minX = W - 128;        // 诗句最左列 x（最后一行所在列）
 
     let x = W - 128;
     const titleBottom = drawVertical(g, title, x, topY, titleSize, '#1b1a17', .16, '500');
@@ -214,24 +214,16 @@
       x -= colSize + gap;
     }
 
-    // 底部纸带：给落款留出干净的底
-    const band = g.createLinearGradient(0, H * 0.56, 0, H);
-    band.addColorStop(0, 'rgba(247,243,233,0)');
-    band.addColorStop(.26, 'rgba(247,243,233,.58)');
-    band.addColorStop(.55, 'rgba(247,243,233,.92)');
-    band.addColorStop(1, 'rgba(247,243,233,.985)');
-    g.fillStyle = band;
-    g.fillRect(0, H * 0.56, W, H * 0.44);
-
-    // ---- 落款：与标题同列（不换列，保持版式统一），永远放在诗块下方 ----
+    // ---- 落款：与诗文同一列（跟在最后一列诗句下方），不另起一列 ----
     const sigSize = 38;
     const sealBox = 72;
-    const sigGapY = 56;                                   // 与诗块底部的间距
-    const sigNeed = sigSize * 3 * 1.30 + 16 + sealBox;    // 落款+印 的总高
-    const sigX = W - 128;                                 // 与标题同列
+    const sigGapY = 34;                                   // 与诗句末字的间距
+    const sigNeed = sigSize * 3 * 1.30 + 14 + sealBox;    // 落款+印 的总高
+    // 落款 x：跟最后一句诗同一列（minX 是诗句最左列，也就是最后一行所在列）
+    const sigX = minX;
     let sigTop = maxBottom + sigGapY;
-    // 兜底：若下方放不下，收到画布底部之上（仍在诗块下方）
-    if (sigTop + sigNeed > H - 110) sigTop = H - 110 - sigNeed;
+    // 兜底：底部放不下时上收，但仍在诗块下方、同列
+    if (sigTop + sigNeed > H - 108) sigTop = H - 108 - sigNeed;
     drawVertical(g, '严美珠', sigX, sigTop, sigSize, '#3d3a34', .34);
 
     // 朱印：落在落款正下方

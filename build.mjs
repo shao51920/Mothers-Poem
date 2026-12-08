@@ -181,19 +181,20 @@ async function processImages() {
 }
 
 /* ---------- 页面片段 ---------- */
-function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false } = {}) {
+function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false, bgSlug = null } = {}) {
   // 过滤：body 首行若与标题相同（重复标题行），不当作诗句列
   const rawCols = toColumns(p.body);
   const titleNorm = (p.title || '').replace(/[，。；！？、\s]/g, '');
   const cols = rawCols.filter(c => c.replace(/[，。；！？、\s]/g, '') !== titleNorm);
   const linesJson = ESC(JSON.stringify(cols));
-  const srcset = fs.existsSync(`assets/img/${p.slug}-800.webp`)
-    ? `${root}assets/img/${p.slug}-800.webp 800w, ${root}assets/img/${p.slug}-1200.webp 1200w`
+  const imgSlug = bgSlug || p.slug;
+  const srcset = fs.existsSync(`assets/img/${imgSlug}-800.webp`)
+    ? `${root}assets/img/${imgSlug}-800.webp 800w, ${root}assets/img/${imgSlug}-1200.webp 1200w`
     : '';
-  const src = fs.existsSync(`assets/img/${p.slug}-1200.webp`)
-    ? `${root}assets/img/${p.slug}-1200.webp`
-    : `${root}img/${p.slug}.png`;
-  const dim = imgMeta[p.slug] || {};
+  const src = fs.existsSync(`assets/img/${imgSlug}-1200.webp`)
+    ? `${root}assets/img/${imgSlug}-1200.webp`
+    : `${root}img/${imgSlug}.png`;
+  const dim = imgMeta[imgSlug] || {};
   const dimAttr = dim.outW ? ` width="${dim.outW}" height="${dim.outH}"` : '';
 
   const T = headingLevel;
@@ -503,6 +504,7 @@ fs.mkdirSync('p', { recursive: true });
 let plainCount = 0, imgCount = 0;
 // 上一首/下一首：按 poemsAll 时间序邻居
 // 注意：本页在 p/ 子目录下，所以同目录内用 <slug>.html，跳到精选页要用 ../<slug>.html
+const DEFAULT_BG = 'ren-zai-taxiang';   // 无配图诗的通用背景
 const allIndex = new Map(poemsAll.map((x, i) => [x.slug, i]));
 const neighborHref = (x) => (featuredSlugs.has(x.slug) ? `../${x.slug}.html` : `${x.slug}.html`);
 for (const p of poemsAll) {
@@ -511,7 +513,7 @@ for (const p of poemsAll) {
   const hasImg = fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`);
   const sectionHtml = hasImg
     ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../' })
-    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', noImg: true }).replace('class="poem ', 'class="poem plain ');
+    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG }).replace('class="poem ', 'class="poem defaultbg ');
   const inner = `${topbar('../')}
 <main class="stage">
 ${sectionHtml}
