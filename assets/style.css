@@ -1174,5 +1174,29 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 .mulu-half .mulu-track{
   flex:1 1 auto;
   min-height:0;
-  overflow:hidden;
+  height:auto !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-x;
 }
+
+/* 半屏内：诗文竖排撑满整个半屏高度，不浪费下方空间 */
+.mulu-half .mulu-track{
+  align-items:stretch;
+}
+.mulu-half .mulu-item{
+  align-items:flex-start;
+  max-height:100%;
+}
+.mulu-half .mulu-item .mulu-title{
+  white-space:normal;
+  word-break:break-all;
+  line-height:1.15;
+}
+/* 年份头更紧凑 */
+.mulu-half .mulu-panel-head{
+  height:22px;
+  padding:0 4px 0;
+}
+.mulu-half .mulu-year b{font-size:20px;}
