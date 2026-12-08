@@ -1,4 +1,4 @@
-/* 美珠诗钞 — 交互：进场、分享到微信、生成分享卡 */
+/* 美珠诗集 — 交互：进场、分享到微信、生成分享卡 */
 (() => {
   const UA = navigator.userAgent;
   const isWeChat = /MicroMessenger/i.test(UA);
@@ -190,40 +190,35 @@
     const date = el.dataset.date || '';
     const seal = document.body.dataset.seal || '美珠';
 
-    // ---- 竖排诗块：水平居中 + 上部起排，落款跟随诗块末端（不贴右/左边缘）----
+    // ---- 竖排正文（恢复原版排版：从右边缘起排，落款固定右下角）----
     const titleSize = 88, colSize = 68, gap = 40;
-    const colCount = lines.length + 1;              // 标题也算一列
-    const blockW = colCount * (colSize + gap);      // 诗块总宽（估算）
-    const startX = Math.round((W + blockW) / 2 - colSize / 2);   // 从右往左第一列的 x
-    const topY = 190;
-
-    let x = startX;
-    drawVertical(g, title, x, topY - 22, titleSize, '#1b1a17', .16, '500');
+    let x = W - 128;
+    drawVertical(g, title, x, 168, titleSize, '#1b1a17', .16, '500');
     x -= titleSize + gap + 26;
     for (const line of lines) {
-      drawVertical(g, line, x, topY, colSize, '#2f2c27', .14);
+      drawVertical(g, line, x, 192, colSize, '#2f2c27', .14);
       x -= colSize + gap;
     }
 
     // 底部纸带：给落款留出干净的底
-    const band = g.createLinearGradient(0, H * 0.56, 0, H);
+    const band = g.createLinearGradient(0, H * 0.58, 0, H);
     band.addColorStop(0, 'rgba(247,243,233,0)');
     band.addColorStop(.26, 'rgba(247,243,233,.58)');
     band.addColorStop(.55, 'rgba(247,243,233,.92)');
     band.addColorStop(1, 'rgba(247,243,233,.985)');
     g.fillStyle = band;
-    g.fillRect(0, H * 0.56, W, H * 0.44);
+    g.fillRect(0, H * 0.58, W, H * 0.42);
 
-    // 落款：紧接诗句末列（诗块左下方向），不固定右边缘
+    // 落款：右下竖排
     const sigSize = 38;
-    const sigX = Math.max(x + colSize + gap * 0.9, 120);
-    const sigTop = topY + (colSize * 3.4);          // 诗句下方一段距离
+    const sigX = W - 128;
+    const sigTop = H - 392;
     drawVertical(g, '严美珠', sigX, sigTop, sigSize, '#3d3a34', .34);
 
-    // 朱印：落在落款下方
-    const boxSize = 72;
+    // 朱印
+    const boxSize = 80;
     const bx = sigX - boxSize / 2;
-    const by = sigTop + sigSize * 3 * 1.34 + 16;
+    const by = sigTop + sigSize * 3 * 1.34 + 22;
     g.fillStyle = '#a63a2f';
     g.beginPath();
     if (g.roundRect) g.roundRect(bx, by, boxSize, boxSize, 4); else g.rect(bx, by, boxSize, boxSize);
@@ -238,7 +233,7 @@
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = 'rgba(27,26,23,.66)';
     g.font = '400 28px "Noto Serif SC","Songti SC",serif';
-    g.fillText(`${date}　·　美珠诗钞`, 76, H - 96);
+    g.fillText(`${date}　·　美珠诗集`, 76, H - 96);
     g.fillStyle = 'rgba(27,26,23,.42)';
     g.font = '400 22px "Noto Serif SC","Songti SC",serif';
     if (siteReady) {

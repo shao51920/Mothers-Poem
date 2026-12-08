@@ -692,6 +692,15 @@ body{
 }
 .topbar .mulu-link:active{ background:var(--red); color:var(--paper); }
 
+/* 品牌「美珠诗集」：与目录按钮同款描边胶囊 */
+.topbar .brand{
+  font-size:12px; letter-spacing:.14em; opacity:1;
+  padding:6px 14px; border:1px solid var(--red); border-radius:999px;
+  color:var(--red); background:rgba(var(--paper-rgb),.55);
+  pointer-events:auto;
+}
+.topbar .brand:active{ background:var(--red); color:var(--paper); }
+
 .verse .seal{ box-shadow:none; }
 
 .verse .title a{ color:inherit; text-decoration:none; }
