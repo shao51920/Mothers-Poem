@@ -367,7 +367,7 @@ const allIndexFeatured = new Map(poemsAll.map((x, i) => [x.slug, i]));
 
 // index.html —— 今日推荐（每天从 2026 年的诗里挑一首，按日期序号轮换）
 const introHeading = `读妈妈的诗`;
-const introText = `这里收录了我妈妈严美珠写的诗，一共 ${poemsAll.length} 首。
+const introText = `这里是梅州诗人严美珠的诗文小站，一共 ${poemsAll.length} 首。
 
 她把日子写成了诗。`;
 

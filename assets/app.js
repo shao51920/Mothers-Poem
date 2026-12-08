@@ -405,11 +405,25 @@
     } else {
       if (musicAudio) fadeTo(musicAudio, 0);
       if (musicBtn) musicBtn.classList.remove('on');
+      // 记住「用户主动暂停」，切页后不自动恢复
+      try { sessionStorage.setItem('music:state', JSON.stringify({ on: false })); } catch (e) {}
     }
   }
 
   // 打开页面即尝试播放；浏览器策略会拦截无交互的有声自动播放，
   // 于是先静音自动播放，首次触摸/点击/滚动后渐入到 0.3（30% 音量）。
+  // ---------- 跨页续播：切诗/切目录时音乐不换曲、不从头开始 ----------
+  const MK = 'music:state';          // sessionStorage 键
+  const readState = () => {
+    try { return JSON.parse(sessionStorage.getItem(MK) || 'null'); } catch (e) { return null; }
+  };
+  const writeState = (patch) => {
+    try {
+      const cur = readState() || {};
+      sessionStorage.setItem(MK, JSON.stringify({ ...cur, ...patch }));
+    } catch (e) {}
+  };
+
   // 打开页面即静音自动播放（绕开浏览器策略），
   // 用户第一次任何交互（触摸/点击/滚动/按键）立刻解除静音并渐入音量。
   // 关键：监听器不 once、不提前移除，确保 scroll 不会把 unmute 机会消耗掉。
@@ -420,6 +434,7 @@
     musicAudio.muted = false;
     musicAudio.volume = 0;
     fadeTo(musicAudio, TARGET_VOL);
+    writeState({ unmuted: true });
   }
 
   function bindUnmute() {
@@ -428,41 +443,83 @@
       window.addEventListener(ev, unmuteNow, { passive: true, capture: true });
       document.addEventListener(ev, unmuteNow, { passive: true, capture: true });
     });
-    // 兜底：页面可见性变化时也试一次
     document.addEventListener('visibilitychange', () => { if (!document.hidden) unmuteNow(); });
   }
 
+  // 定期把播放进度写进 sessionStorage（每 2 秒 + 页面隐藏/卸载时）
+  let saveTimer = 0;
+  function startSaving() {
+    if (saveTimer) return;
+    saveTimer = setInterval(() => {
+      if (musicAudio && musicOn && !musicAudio.paused) {
+        writeState({ on: true, track: curTrack, time: musicAudio.currentTime, unmuted });
+      }
+    }, 2000);
+    const flush = () => {
+      if (musicAudio && musicOn) {
+        writeState({ on: true, track: curTrack, time: musicAudio.currentTime, unmuted });
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  }
+
   function tryAutoplay() {
+    const st = readState();
     const a2 = ensureMusic();
-    curTrack = Math.floor(Math.random() * TRACKS.length);
+
+    // 用户在别的页面已点过暂停 → 本页不自动播
+    if (st && st.on === false) {
+      musicOn = false;
+      if (musicBtn) musicBtn.classList.remove('on');
+      return;
+    }
+
+    // 续播：沿用上一页的曲目与进度
+    const resume = st && st.on && typeof st.track === 'number' && st.track >= 0;
+    curTrack = resume ? st.track : Math.floor(Math.random() * TRACKS.length);
     a2.src = TRACKS[curTrack];
-    a2.muted = true;
-    a2.volume = TARGET_VOL;
+    if (resume && st.time > 0) {
+      try { a2.currentTime = st.time; } catch (e) {}
+    }
+
+    // 上一页已解除静音 → 本页直接有声（浏览器可能仍要求一次交互，失败则回退静音）
+    const wasUnmuted = !!(resume && st.unmuted);
+    a2.muted = !wasUnmuted;
+    a2.volume = wasUnmuted ? 0 : TARGET_VOL;
+
     bindUnmute();
+    startSaving();
+
     a2.play().then(() => {
       musicOn = true;
       if (musicBtn) musicBtn.classList.add('on');
-      // 若浏览器允许有声自动播放（如桌面已交互过），立即解除静音
-      setTimeout(() => {
-        if (!a2.paused && a2.muted) {
-          // 试探：取消静音，若被拒绝会抛错，保持静音等待用户交互
-          try {
-            a2.muted = false;
-            if (a2.muted) { /* 仍静音，等交互 */ }
-            else { unmuted = true; a2.volume = 0; fadeTo(a2, TARGET_VOL); }
-          } catch (e) { a2.muted = true; }
-        }
-      }, 300);
+      if (wasUnmuted) {
+        unmuted = true;
+        a2.volume = 0;
+        fadeTo(a2, TARGET_VOL);
+      }
+      writeState({ on: true, track: curTrack, time: a2.currentTime, unmuted: wasUnmuted });
     }).catch(() => {
-      // 连静音自动播放都被拒：等用户交互后再播
-      const kick = () => {
-        musicOn = false;
-        setMusic(true);
-        window.removeEventListener('pointerdown', kick);
-        window.removeEventListener('touchstart', kick);
-      };
-      window.addEventListener('pointerdown', kick, { once: true });
-      window.addEventListener('touchstart', kick, { once: true });
+      // 有声播放被拒 → 退回静音播放
+      a2.muted = true;
+      a2.volume = TARGET_VOL;
+      a2.play().then(() => {
+        musicOn = true;
+        if (musicBtn) musicBtn.classList.add('on');
+        writeState({ on: true, track: curTrack, time: a2.currentTime, unmuted: false });
+      }).catch(() => {
+        // 连静音都拒：等交互
+        const kick = () => {
+          musicOn = false;
+          setMusic(true);
+          window.removeEventListener('pointerdown', kick);
+          window.removeEventListener('touchstart', kick);
+        };
+        window.addEventListener('pointerdown', kick, { once: true });
+        window.addEventListener('touchstart', kick, { once: true });
+      });
     });
   }
 
