@@ -239,13 +239,35 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
     </section>`;
 }
 
-const topbar = (root = '', { withSearch = false } = {}) => `
+const topbar = (root = '', { withSearch = false, hideMulu = false } = {}) => `
   <div class="topbar">
     <a class="brand" href="${root}index.html">${ESC(cfg.title)}</a>
     <span class="top-right">
       ${withSearch ? `<button class="search-btn-inbar" data-search aria-label="搜索诗"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button>` : ''}
-      <a class="mulu-link" href="${root}mulu.html">目录</a>
+      ${hideMulu ? '' : `<a class="mulu-link" href="${root}mulu.html">目录</a>`}
     </span>
+  </div>`;
+
+/* 首页专属栏：右上角悬浮（音乐/分享/保存） + 左下角目录 + 右下角简介 */
+function homeBar(todayHref = '') {
+  return `
+  <div class="home-actions">
+    <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
+    <button class="btn primary" data-action="share">分享</button>
+    <button class="btn primary" data-action="poster">保存</button>
+  </div>
+  <a class="home-mulu" href="mulu.html">目录</a>
+  <button class="home-intro" data-action="intro">简介</button>`;
+}
+
+/* 简介弹窗（首页）：函数形式，避免与 introHeading/introText 的定义顺序冲突 */
+const introDialog = () => `
+  <div class="intro-modal" data-intro-modal>
+    <div class="intro-card">
+      <h2 class="intro-head">${ESC(introHeading)}</h2>
+      <p class="intro-body">${ESC(introText)}</p>
+      <button class="btn intro-close" data-action="intro-close">知道了</button>
+    </div>
   </div>`;
 
 function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false } = {}) {
@@ -321,45 +343,66 @@ await processImages();
 
 const total = poems.length;
 const firstPoem = poems[0];
+// 精选 10 首的 slug 集合（多处要用，提前定义）
+const featuredSlugs = new Set(poems.map(p => p.slug));
 
-// index.html
+// index.html —— 今日推荐（每天从 2026 年的诗里挑一首，按日期序号轮换）
 const introHeading = `读妈妈的诗`;
 const introText = `这里收录了我妈妈严美珠写的诗，一共 435 首。四季流转、乡愁牵挂、日常感怀，都在她的笔下。愿这份心意，也能温暖读到它的你。`;
-const introBlock = `
-  <div class="intro-note">
-    <h2 class="intro-head">${ESC(introHeading)}</h2>
-    <p class="intro-body">${ESC(introText)}</p>
-  </div>`;
-const indexInner = `${topbar()}
-${introBlock}
+
+// 今日推荐候选：2026 年、有配图的诗（无图也可以，但优先有图）
+const recPool = poemsAll.filter(p => new Date(p.ts * 1000).getFullYear() === 2026);
+const poolFinal = recPool.length ? recPool : poemsAll;
+// 按「年内第几天」轮换，同一天所有人看到同一首
+const yearStart = new Date(new Date().getFullYear(), 0, 1);
+const dayOfYear = Math.floor((Date.now() - yearStart.getTime()) / 86400000);
+const todayPoem = poolFinal[((dayOfYear % poolFinal.length) + poolFinal.length) % poolFinal.length];
+const todayHref = featuredSlugs.has(todayPoem.slug) ? `${todayPoem.slug}.html` : `p/${todayPoem.slug}.html`;
+const todayHasImg = fs.existsSync(`img/${todayPoem.slug}.webp`) || fs.existsSync(`img/${todayPoem.slug}.png`);
+
+const todaySection = poemSection(
+  { ...todayPoem, body: todayPoem.body },
+  0, 1,
+  {
+    eager: true, headingLevel: 1, root: '',
+    noImg: !todayHasImg,
+    titleLink: null,
+  }
+).replace(/class="poem /, `class="poem ${todayHasImg ? '' : 'plain '}`);
+
+const indexInner = `${topbar('', { hideMulu: true })}
 <main class="stage">
-${poems.map((p, i) => poemSection(p, i, total, { eager: i === 0, headingLevel: 2, titleLink: `${p.slug}.html`, scrollHint: i < total - 1 })).join('\n')}
-</main>`;
+  <div class="today-badge">今日推荐 · ${ESC(dayDate(todayPoem))}</div>
+${todaySection}
+</main>
+${introDialog()}`;
 
 fs.writeFileSync('index.html', html({
   title: `${cfg.title} — ${cfg.subtitle}`,
   desc: cfg.description,
   canonical: `${cfg.siteUrl}/`,
-  ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
-  preloadImg: `assets/img/${firstPoem.slug}-1200.webp`,
+  ogImage: todayHasImg
+    ? `${cfg.siteUrl}/assets/img/${todayPoem.slug}-og.jpg`
+    : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
+  preloadImg: todayHasImg ? `assets/img/${todayPoem.slug}-1200.webp` : '',
   inner: indexInner,
-  bottom: bottomBar(),
+  bottom: homeBar(todayHref),
   head: `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: cfg.title,
     description: cfg.description,
     inLanguage: 'zh-CN',
-    hasPart: poems.map(p => ({
+    hasPart: poemsAll.map(p => ({
       '@type': 'CreativeWork',
       name: p.title,
       author: { '@type': 'Person', name: cfg.author },
       datePublished: isoDate(p),
-      url: `${cfg.siteUrl}/${p.slug}.html`,
+      url: `${cfg.siteUrl}/${featuredSlugs.has(p.slug) ? p.slug + '.html' : 'p/' + p.slug + '.html'}`,
     })),
   })}</script>`,
 }), 'utf8');
-console.log('✓ index.html');
+console.log(`✓ index.html（今日推荐：${todayPoem.title}）`);
 
 // 每首一页
 poems.forEach((p, i) => {
@@ -395,7 +438,6 @@ console.log(`✓ ${total} 首诗页`);
 
 // mulu.html — 全诗目录页（竖排手卷风格）
 // mulu.html — 全诗目录页（按年份一排横向滚动，每排最左动态箭头）
-const featuredSlugs = new Set(poems.map(p => p.slug));
 
 // 按年份分组
 const byYear = new Map();

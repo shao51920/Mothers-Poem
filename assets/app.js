@@ -223,16 +223,15 @@
     g.fillStyle = band;
     g.fillRect(0, H * 0.56, W, H * 0.44);
 
-    // ---- 落款：永远放在诗块下方，单独一列（不与任何诗句列重叠）----
+    // ---- 落款：与标题同列（不换列，保持版式统一），永远放在诗块下方 ----
     const sigSize = 38;
     const sealBox = 72;
     const sigGapY = 56;                                   // 与诗块底部的间距
     const sigNeed = sigSize * 3 * 1.30 + 16 + sealBox;    // 落款+印 的总高
-    // 优先放在诗块左下一列；若左侧没空间则放下方居中偏右
-    const sigX = Math.min(minX, W - 200);
+    const sigX = W - 128;                                 // 与标题同列
     let sigTop = maxBottom + sigGapY;
-    // 兜底：若下方放不下，收回诗块区域之上但避开最后一列
-    if (sigTop + sigNeed > H - 120) sigTop = Math.max(maxBottom + 20, H - 120 - sigNeed);
+    // 兜底：若下方放不下，收到画布底部之上（仍在诗块下方）
+    if (sigTop + sigNeed > H - 110) sigTop = H - 110 - sigNeed;
     drawVertical(g, '严美珠', sigX, sigTop, sigSize, '#3d3a34', .34);
 
     // 朱印：落在落款正下方
@@ -386,6 +385,14 @@
       if (a === 'share') doShare();
       else if (a === 'poster') showPoster();
       else if (a === 'music') setMusic(!musicOn);
+      else if (a === 'intro') {
+        const m = document.querySelector('[data-intro-modal]');
+        if (m) m.classList.add('on');
+      }
+      else if (a === 'intro-close') {
+        const m = document.querySelector('[data-intro-modal]');
+        if (m) m.classList.remove('on');
+      }
       else if (a === 'copy') {
         navigator.clipboard?.writeText(shareUrl(currentPoem()))
           .then(() => toast('链接已复制'))
@@ -476,6 +483,30 @@
     layer.classList.add('hidden');
   });
   layer.addEventListener('click', (e) => { if (e.target === layer) { layer.classList.remove('open'); layer.classList.add('hidden'); } });
+})();
+
+/* ---------- 首页：简介弹窗点击遮罩关闭 + 右上角操作栏自动隐藏 ---------- */
+(() => {
+  const modal = document.querySelector('[data-intro-modal]');
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('on');
+    });
+  }
+  const actions = document.querySelector('.home-actions');
+  if (!actions) return;
+  let hideTimer;
+  const scheduleHide = () => {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => actions.classList.add('hide'), 3000);
+  };
+  const wake = () => {
+    actions.classList.remove('hide');
+    scheduleHide();
+  };
+  ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown'].forEach(evt =>
+    window.addEventListener(evt, wake, { passive: true }));
+  wake();
 })();
 
 /* ---------- 追加脚本：悬浮底栏，3 秒无操作自动隐藏 ---------- */
