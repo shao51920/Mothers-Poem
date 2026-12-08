@@ -273,11 +273,13 @@ function homeBar(todayHref = '') {
 }
 
 /* 简介弹窗（首页）：函数形式，避免与 introHeading/introText 的定义顺序冲突 */
+const musicCredit = `背景音乐：Serene Guzheng Melody、Flowing Guzheng Elegance、Fading Spring Lament，by BudgetPixel AI（budgetpixel.com），CC BY 4.0，已压缩转码。`;
 const introDialog = () => `
   <div class="intro-modal" data-intro-modal>
     <div class="intro-card">
       <h2 class="intro-head">${ESC(introHeading)}</h2>
       <p class="intro-body">${ESC(introText)}</p>
+      <p class="intro-credit">${ESC(musicCredit)}</p>
       <button class="btn intro-close" data-action="intro-close">知道了</button>
     </div>
   </div>`;

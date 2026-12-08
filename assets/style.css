@@ -131,6 +131,7 @@ body{
   font-family:var(--kai);
   font-size:clamp(25px,6.8vw,38px);
   font-weight:900;
+  -webkit-text-stroke:.55px currentColor;   /* 楷体字重不足，描边加粗 */
   letter-spacing:.16em;
   line-height:1.02;
   color:var(--ink);
@@ -433,7 +434,7 @@ body{
   background:rgba(var(--paper-rgb),.55); color:var(--red); border-color:var(--red);
 }
 .home-actions .btn:active{background:var(--red); color:var(--paper)}
-.home-actions .music-btn{padding:5px 9px; font-size:13px}
+.home-actions .music-btn{padding:4px 7px; font-size:11px}
 .home-actions{gap:7px}
 
 /* 左下角：目录（红框胶囊） */
@@ -526,6 +527,16 @@ body{
 .intro-card .intro-close{
   background:var(--red); color:var(--paper); border-color:var(--red);
   padding:9px 22px; border-radius:999px;
+}
+/* 背景音乐署名（CC BY 4.0 要求）：小字、弱化，不抢简介正文 */
+.intro-card .intro-credit{
+  font-size:11px; line-height:1.75; letter-spacing:.02em;
+  color:var(--dim, #8d877a);
+  margin:0 0 16px;
+  padding-top:10px;
+  border-top:1px dashed rgba(30,29,26,.12);
+  text-align:left;
+  word-break:break-word;
 }
 
 /* ---------- 底栏 ---------- */

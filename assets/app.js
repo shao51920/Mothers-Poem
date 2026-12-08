@@ -340,7 +340,7 @@
   const OPUS_OK = !!(_probe.canPlayType && _probe.canPlayType('audio/ogg; codecs=opus'));
   const TRACKS = [
     OPUS_OK ? 'music-canon.ogg' : 'music-canon.mp3',
-    'music-liuguang.mp3',
+    OPUS_OK ? 'music-liuguang.ogg' : 'music-liuguang.mp3',
     OPUS_OK ? 'music-qingjing.ogg' : 'music-qingjing.mp3',
   ].map(t => ROOT + 'assets/' + t);
   const TARGET_VOL = 0.3;   // 打开即播，音量 30%
