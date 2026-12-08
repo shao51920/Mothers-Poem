@@ -542,8 +542,9 @@ for (const p of poemsAll) {
   if (featuredSlugs.has(p.slug)) continue;
   const cols = toColumns(p.body);
   const hasImg = fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`);
+  // 有配图：用 v-top 版式（上方留白压诗）+ rules 竖线，与 2026 年一致
   const sectionHtml = hasImg
-    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../' })
+    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../' }).replace('class="poem ', 'class="poem v-top rules ')
     : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG }).replace('class="poem ', 'class="poem defaultbg rules ');
   const inner = `${topbar('../')}
 <main class="stage">
