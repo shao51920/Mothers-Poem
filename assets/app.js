@@ -190,44 +190,63 @@
     const date = el.dataset.date || '';
     const seal = document.body.dataset.seal || '美珠';
 
-    // ---- 竖排正文（恢复原版排版：从右边缘起排，落款固定右下角）----
-    const titleSize = 88, colSize = 68, gap = 40;
+    // ---- 竖排正文：从右起排，同时记录每一列的最低点，供落款避让 ----
+    let titleSize = 88, colSize = 68, gap = 40;
+    const topY = 168;
+    // 标题过长（>7字）自动缩字号，保证标题 + 诗句 + 落款都能排在画布内
+    const titleChars = [...(title || '')].length;
+    const maxTitleH = H * 0.42;                       // 标题最多占画布 42% 高
+    if (titleChars * titleSize * 1.16 > maxTitleH) {
+      titleSize = Math.floor(maxTitleH / (titleChars * 1.16));
+      titleSize = Math.max(titleSize, 44);
+    }
+    let maxBottom = topY;                 // 诗块（标题+诗句）最底部 y
+    let minX = W - 128;                   // 诗块最左列的 x（用于落款换列）
+
     let x = W - 128;
-    drawVertical(g, title, x, 168, titleSize, '#1b1a17', .16, '500');
+    const titleBottom = drawVertical(g, title, x, topY, titleSize, '#1b1a17', .16, '500');
+    maxBottom = Math.max(maxBottom, titleBottom);
     x -= titleSize + gap + 26;
     for (const line of lines) {
-      drawVertical(g, line, x, 192, colSize, '#2f2c27', .14);
+      const btm = drawVertical(g, line, x, topY + 24, colSize, '#2f2c27', .14);
+      maxBottom = Math.max(maxBottom, btm);
+      minX = x;
       x -= colSize + gap;
     }
 
     // 底部纸带：给落款留出干净的底
-    const band = g.createLinearGradient(0, H * 0.58, 0, H);
+    const band = g.createLinearGradient(0, H * 0.56, 0, H);
     band.addColorStop(0, 'rgba(247,243,233,0)');
     band.addColorStop(.26, 'rgba(247,243,233,.58)');
     band.addColorStop(.55, 'rgba(247,243,233,.92)');
     band.addColorStop(1, 'rgba(247,243,233,.985)');
     g.fillStyle = band;
-    g.fillRect(0, H * 0.58, W, H * 0.42);
+    g.fillRect(0, H * 0.56, W, H * 0.44);
 
-    // 落款：右下竖排
+    // ---- 落款：永远放在诗块下方，单独一列（不与任何诗句列重叠）----
     const sigSize = 38;
-    const sigX = W - 128;
-    const sigTop = H - 392;
+    const sealBox = 72;
+    const sigGapY = 56;                                   // 与诗块底部的间距
+    const sigNeed = sigSize * 3 * 1.30 + 16 + sealBox;    // 落款+印 的总高
+    // 优先放在诗块左下一列；若左侧没空间则放下方居中偏右
+    const sigX = Math.min(minX, W - 200);
+    let sigTop = maxBottom + sigGapY;
+    // 兜底：若下方放不下，收回诗块区域之上但避开最后一列
+    if (sigTop + sigNeed > H - 120) sigTop = Math.max(maxBottom + 20, H - 120 - sigNeed);
     drawVertical(g, '严美珠', sigX, sigTop, sigSize, '#3d3a34', .34);
 
-    // 朱印
-    const boxSize = 80;
-    const bx = sigX - boxSize / 2;
-    const by = sigTop + sigSize * 3 * 1.34 + 22;
+    // 朱印：落在落款正下方
+    const bx = sigX - sealBox / 2;
+    const by = sigTop + sigSize * 3 * 1.30 + 16;
     g.fillStyle = '#a63a2f';
     g.beginPath();
-    if (g.roundRect) g.roundRect(bx, by, boxSize, boxSize, 4); else g.rect(bx, by, boxSize, boxSize);
+    if (g.roundRect) g.roundRect(bx, by, sealBox, sealBox, 4); else g.rect(bx, by, sealBox, sealBox);
     g.fill();
     g.fillStyle = '#f7f3e9';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `500 ${boxSize * .36}px "Noto Serif SC","Songti SC",serif`;
-    g.fillText(seal[0], bx + boxSize / 2, by + boxSize * .28);
-    g.fillText(seal[1] || '', bx + boxSize / 2, by + boxSize * .70);
+    g.font = `500 ${sealBox * .36}px "Noto Serif SC","Songti SC",serif`;
+    g.fillText(seal[0], bx + sealBox / 2, by + sealBox * .28);
+    g.fillText(seal[1] || '', bx + sealBox / 2, by + sealBox * .70);
 
     // 页脚（左下）
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
