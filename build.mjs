@@ -235,7 +235,7 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
         ${tagHtml}
         <div class="siggroup" style="--i:${delay}">
           <span class="sig">${ESC(cfg.author)}</span>
-          <span class="seal"><i>${ESC(cfg.sealText[0])}</i><i>${ESC(cfg.sealText[1] || '')}</i></span>
+          <span class="seal"><img src="${root}assets/img/seal.png" alt="严美珠印" width="256" height="256"></span>
         </div>
       </div>
       <div class="footnote">${ESC(niceDate(p))}</div>

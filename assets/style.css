@@ -130,7 +130,7 @@ body{
 .verse .title{
   font-family:var(--kai);
   font-size:clamp(25px,6.8vw,38px);
-  font-weight:700;
+  font-weight:900;
   letter-spacing:.16em;
   line-height:1.02;
   color:var(--ink);
@@ -181,19 +181,19 @@ body{
 }
 .verse .seal{
   writing-mode:horizontal-tb;
-  width:1.55em; height:1.55em;
-  font-size:clamp(15px,3.9vw,19px);
-  background:var(--red);
-  color:var(--paper);
-  border-radius:2px;
-  display:flex; flex-direction:column;
-  align-items:center; justify-content:center;
-  letter-spacing:0;
-  line-height:1;
-  box-shadow:0 1px 0 rgba(0,0,0,.18) inset;
+  width:1.9em; height:1.9em;
+  display:flex; align-items:center; justify-content:center;
   transform:scale(1.5) rotate(-7deg);
   opacity:0;
   filter:blur(6px);
+  transition:none;
+}
+.verse .seal img{
+  width:100%; height:100%;
+  display:block;
+  object-fit:contain;
+  /* 印章是白底红字，混合模式让白底透出纸色 */
+  mix-blend-mode:multiply;
 }
 .poem.in .verse .seal{
   animation:sealIn .9s var(--ease) forwards;
@@ -1113,4 +1113,10 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 .poem.defaultbg{
   align-items:flex-start !important;
   justify-content:center !important;
+}
+
+/* 木棉花落：诗文整体右移，避开左侧树影 */
+#mumianhua .verse{
+  margin-left:clamp(46px,13vw,86px) !important;
+  padding-left:0 !important;
 }
