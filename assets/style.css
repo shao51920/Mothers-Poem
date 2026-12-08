@@ -403,19 +403,24 @@ body{
   transition:opacity .4s ease, transform .4s ease;
 }
 .home-actions.hide{opacity:0; transform:translateY(-12px); pointer-events:none}
+/* 与「美珠诗集」「目录」同字号同视觉重量 */
 .home-actions .btn{
-  background:rgba(var(--paper-rgb),.86);
-  border:1px solid var(--line);
+  background:rgba(var(--paper-rgb),.55);
+  border:1px solid var(--red);
   border-radius:999px;
-  padding:8px 14px;
-  font-size:12.5px; letter-spacing:.1em;
-  color:var(--ink);
-  backdrop-filter:blur(8px);
+  padding:5px 12px;
+  font-size:12px;
+  letter-spacing:.14em;
+  line-height:1.4;
+  color:var(--red);
+  backdrop-filter:blur(6px);
 }
 .home-actions .btn.primary{
-  background:var(--red); color:var(--paper); border-color:var(--red);
+  background:rgba(var(--paper-rgb),.55); color:var(--red); border-color:var(--red);
 }
-.home-actions .music-btn{padding:8px 11px}
+.home-actions .btn:active{background:var(--red); color:var(--paper)}
+.home-actions .music-btn{padding:5px 9px; font-size:13px}
+.home-actions{gap:7px}
 
 /* 左下角：目录（红框胶囊） */
 .home-mulu{
@@ -500,6 +505,7 @@ body{
   font-size:14px; line-height:2; letter-spacing:.04em;
   color:var(--ink); text-align:left;
   margin:0 0 18px;
+  white-space:pre-line;
   padding-left:12px;
   border-left:2px solid rgba(166,58,47,.28);
 }

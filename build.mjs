@@ -349,10 +349,16 @@ const total = poems.length;
 const firstPoem = poems[0];
 // 精选 10 首的 slug 集合（多处要用，提前定义）
 const featuredSlugs = new Set(poems.map(p => p.slug));
+// 精选页在 poemsAll 里的时间序索引（用于上下首）
+const allIndexFeatured = new Map(poemsAll.map((x, i) => [x.slug, i]));
 
 // index.html —— 今日推荐（每天从 2026 年的诗里挑一首，按日期序号轮换）
 const introHeading = `读妈妈的诗`;
-const introText = `这里收录了我妈妈严美珠写的诗，一共 435 首。四季流转、乡愁牵挂、日常感怀，都在她的笔下。愿这份心意，也能温暖读到它的你。`;
+const introText = `这里收录了我妈妈严美珠写的诗，一共 ${poemsAll.length} 首。
+
+她把日子写成了诗——春天看花、夏夜听雨、秋天收果、冬日围炉，寻常的一粥一饭、一次散步、一场团聚，在她眼里都值得记下来。
+
+四季流转、乡愁牵挂、生活里那些说不出口的温柔，都在这几行字里。愿这份心意，也能温暖读到它的你。`;
 
 // 今日推荐候选：2026 年、有配图的诗（无图也可以，但优先有图）
 const recPool = poemsAll.filter(p => new Date(p.ts * 1000).getFullYear() === 2026);
@@ -418,6 +424,11 @@ poems.forEach((p, i) => {
 <main class="stage">
 ${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
 </main>`;
+  // 按 poemsAll 时间序找邻居
+  const fIdx = allIndexFeatured.get(p.slug);
+  const featuredPrev = (fIdx != null && fIdx > 0) ? poemsAll[fIdx - 1] : null;
+  const featuredNext = (fIdx != null && fIdx < poemsAll.length - 1) ? poemsAll[fIdx + 1] : null;
+
   fs.writeFileSync(`${p.slug}.html`, html({
     title: `${p.title} · 严美珠｜${cfg.title}`,
     desc,
@@ -425,7 +436,12 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
     ogImage: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
     preloadImg: `assets/img/${p.slug}-1200.webp`,
     inner,
-    bottom: bottomBar({ withNav: false, showIntro: false }),
+    bottom: bottomBar({
+      withNav: true,
+      prevHref: featuredPrev ? (featuredSlugs.has(featuredPrev.slug) ? `${featuredPrev.slug}.html` : `p/${featuredPrev.slug}.html`) : null,
+      nextHref: featuredNext ? (featuredSlugs.has(featuredNext.slug) ? `${featuredNext.slug}.html` : `p/${featuredNext.slug}.html`) : null,
+      showIntro: false,
+    }),
     head: `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
