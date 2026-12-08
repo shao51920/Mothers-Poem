@@ -807,7 +807,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   overflow-y:hidden;
   gap:2px;
   scroll-snap-type:x proximity;
-  padding:0 0 8px;
+  padding:0 0 2px;
   height:calc(100svh - 216px);
   scrollbar-width:thin;
 }
@@ -1158,9 +1158,20 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   padding-top:2px;
 }
 .mulu-half + .mulu-half{
-  border-top:1px solid rgba(166,58,47,.14);
-  margin-top:10px;
-  padding-top:12px;
+  position:relative;
+  border-top:none;
+  margin-top:2px;
+  padding-top:4px;
+}
+/* 分割线：向右延伸，靠近右侧滚动指示点 */
+.mulu-half + .mulu-half::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  height:1px;
+  background:rgba(166,58,47,.14);
 }
 .mulu-half .mulu-panel-head{
   flex:0 0 auto;
