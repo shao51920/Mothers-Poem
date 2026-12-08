@@ -1065,18 +1065,25 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 .poem.defaultbg .verse .siggroup{align-self:flex-end; margin-left:.2em; margin-right:auto}
 .poem.defaultbg .footnote{top:auto; bottom:calc(13vh)}
 
-/* ---------- 日期：更醒目 ---------- */
+/* ---------- 日期：图片右下角横排 ---------- */
 .footnote{
-  font-size:13px !important;
-  letter-spacing:.22em;
+  position:absolute !important;
+  left:auto !important;
+  right:clamp(18px,5vw,32px) !important;
+  bottom:calc(70px + env(safe-area-inset-bottom)) !important;
+  top:auto !important;
+  writing-mode:horizontal-tb !important;
+  font-size:12.5px !important;
+  letter-spacing:.18em;
   color:var(--ink-2) !important;
-  opacity:1 !important;
-  font-weight:500;
-  padding:3px 8px;
-  border-left:2px solid rgba(166,58,47,.5);
-  background:rgba(var(--paper-rgb),.55);
-  backdrop-filter:blur(2px);
-  border-radius:2px;
+  opacity:.9 !important;
+  font-weight:400;
+  padding:0 !important;
+  border:none !important;
+  background:none !important;
+  backdrop-filter:none !important;
+  border-radius:0 !important;
+  text-shadow:0 1px 3px rgba(var(--paper-rgb),.9);
 }
 
 /* 无配图诗：强制覆盖 LAYOUT 带来的 v-right/v-left 定位 */

@@ -214,37 +214,59 @@
       x -= colSize + gap;
     }
 
-    // ---- 落款：与诗文同一列（跟在最后一列诗句下方），不另起一列 ----
+    // ---- 落款：放在最后一句诗的左边一列，底部与诗句末字齐平（不超出该句）----
     const sigSize = 38;
-    const sealBox = 72;
-    const sigGapY = 34;                                   // 与诗句末字的间距
-    const sigNeed = sigSize * 3 * 1.30 + 14 + sealBox;    // 落款+印 的总高
-    // 落款 x：跟最后一句诗同一列（minX 是诗句最左列，也就是最后一行所在列）
-    const sigX = minX;
-    let sigTop = maxBottom + sigGapY;
-    // 兜底：底部放不下时上收，但仍在诗块下方、同列
-    if (sigTop + sigNeed > H - 108) sigTop = H - 108 - sigNeed;
+    const sealBox = 64;
+    // 与单页一致：落款在诗句最左列再往左一列
+    const sigX = minX - (colSize + gap);
+    // 落款竖排总高 = 3字 + 间距；底部对齐诗句末字底部
+    const sigTextH = sigSize * 3 * 1.30;
+    const sigTop = maxBottom - sigTextH;
     drawVertical(g, '严美珠', sigX, sigTop, sigSize, '#3d3a34', .34);
 
-    // 朱印：落在落款正下方
+    // 朱印：落在落款正下方（不超出诗句底部）
     const bx = sigX - sealBox / 2;
-    const by = sigTop + sigSize * 3 * 1.30 + 16;
+    const by = maxBottom + 8;
     g.fillStyle = '#a63a2f';
     g.beginPath();
     if (g.roundRect) g.roundRect(bx, by, sealBox, sealBox, 4); else g.rect(bx, by, sealBox, sealBox);
     g.fill();
     g.fillStyle = '#f7f3e9';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `500 ${sealBox * .36}px "Noto Serif SC","Songti SC",serif`;
+    g.font = `500 ${sealBox * .38}px "Noto Serif SC","Songti SC",serif`;
     g.fillText(seal[0], bx + sealBox / 2, by + sealBox * .28);
     g.fillText(seal[1] || '', bx + sealBox / 2, by + sealBox * .70);
 
-    // 页脚（左下）
+
+    // 左上角：品牌胶囊（与网页顶栏一致）
+    (function drawBrand() {
+      const txt = '美珠诗集';
+      const fs2 = 30;
+      g.font = `500 ${fs2}px "Noto Serif SC","Songti SC",serif`;
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      const tw = g.measureText(txt).width;
+      const padX = 26, padY = 16;
+      const bw = tw + padX * 2;
+      const bh = fs2 + padY * 2;
+      const bxp = 72, byp = 64;
+      // 胶囊底
+      g.strokeStyle = '#a63a2f';
+      g.lineWidth = 2.5;
+      g.fillStyle = 'rgba(247,243,233,.62)';
+      g.beginPath();
+      if (g.roundRect) g.roundRect(bxp, byp, bw, bh, bh / 2); else g.rect(bxp, byp, bw, bh);
+      g.fill(); g.stroke();
+      // 文字
+      g.fillStyle = '#a63a2f';
+      g.fillText(txt, bxp + padX, byp + bh / 2 + 1);
+    })();
+
+    // 页脚（左下）：只留日期与站点域名，品牌已在左上角
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.fillStyle = 'rgba(27,26,23,.66)';
+    g.fillStyle = 'rgba(27,26,23,.62)';
     g.font = '400 28px "Noto Serif SC","Songti SC",serif';
-    g.fillText(`${date}　·　美珠诗集`, 76, H - 96);
-    g.fillStyle = 'rgba(27,26,23,.42)';
+    g.fillText(date, 76, H - 96);
+    g.fillStyle = 'rgba(27,26,23,.40)';
     g.font = '400 22px "Noto Serif SC","Songti SC",serif';
     if (siteReady) {
       const host = SITE.replace(/^https?:\/\//, '');
