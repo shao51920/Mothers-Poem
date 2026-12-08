@@ -139,7 +139,7 @@
     g.fillStyle = color;
     g.textAlign = 'center';
     g.textBaseline = 'top';
-    g.font = `${weight} ${size}px "Noto Serif SC","Songti SC",STSong,serif`;
+    g.font = `${weight} ${size}px "KaiShu","KaiTi","STKaiti","Kaiti SC",楷体,serif`;
     const step = size * (1 + spacing);
     let cy = y;
     for (const ch of [...text]) {
@@ -149,7 +149,19 @@
     return cy;
   }
 
+  async function ensureKaiFont() {
+    try {
+      // 触发 canvas 使用前加载楷书，避免画布回落成宋体
+      if (document.fonts && document.fonts.load) {
+        await document.fonts.load('400 68px KaiShu', '永');
+        await document.fonts.load('500 88px KaiShu', '永');
+        await document.fonts.ready;
+      }
+    } catch (e) { /* 忽略 */ }
+  }
+
   async function makePoster() {
+    await ensureKaiFont();
     const el = currentPoem();
     const W = 1080, H = 1620;
     const cv = document.createElement('canvas');
@@ -214,26 +226,27 @@
       x -= colSize + gap;
     }
 
-    // ---- 落款：放在最后一句诗的左边一列，底部与诗句末字齐平（不超出该句）----
+    // ---- 落款：与单页一致——最后一句诗左边一列，落款+印章整体与诗句底部平行 ----
     const sigSize = 38;
     const sealBox = 64;
-    // 与单页一致：落款在诗句最左列再往左一列
-    const sigX = minX - (colSize + gap);
-    // 落款竖排总高 = 3字 + 间距；底部对齐诗句末字底部
-    const sigTextH = sigSize * 3 * 1.30;
-    const sigTop = maxBottom - sigTextH;
+    const sealGap = 14;                        // 落款与印章之间
+    const sigX = minX - (colSize + gap);       // 诗句最左列再往左一列
+    const sigTextH = sigSize * 3 * 1.30;       // 三字竖排高度
+    const sigBlockH = sigTextH + sealGap + sealBox;   // 落款+印章总高
+    // 整块底部对齐诗句末字底部 → 不超出诗句
+    const sigTop = maxBottom - sigBlockH;
     drawVertical(g, '严美珠', sigX, sigTop, sigSize, '#3d3a34', .34);
 
-    // 朱印：落在落款正下方（不超出诗句底部）
+    // 朱印：紧接落款下方，底部与诗句齐平
     const bx = sigX - sealBox / 2;
-    const by = maxBottom + 8;
+    const by = sigTop + sigTextH + sealGap;
     g.fillStyle = '#a63a2f';
     g.beginPath();
     if (g.roundRect) g.roundRect(bx, by, sealBox, sealBox, 4); else g.rect(bx, by, sealBox, sealBox);
     g.fill();
     g.fillStyle = '#f7f3e9';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `500 ${sealBox * .38}px "Noto Serif SC","Songti SC",serif`;
+    g.font = `500 ${sealBox * .38}px "KaiShu","KaiTi","STKaiti",楷体,serif`;
     g.fillText(seal[0], bx + sealBox / 2, by + sealBox * .28);
     g.fillText(seal[1] || '', bx + sealBox / 2, by + sealBox * .70);
 
@@ -242,7 +255,7 @@
     (function drawBrand() {
       const txt = '美珠诗集';
       const fs2 = 30;
-      g.font = `500 ${fs2}px "Noto Serif SC","Songti SC",serif`;
+      g.font = `500 ${fs2}px "KaiShu","KaiTi","STKaiti",楷体,serif`;
       g.textAlign = 'left'; g.textBaseline = 'middle';
       const tw = g.measureText(txt).width;
       const padX = 26, padY = 16;
@@ -264,10 +277,10 @@
     // 页脚（左下）：只留日期与站点域名，品牌已在左上角
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = 'rgba(27,26,23,.62)';
-    g.font = '400 28px "Noto Serif SC","Songti SC",serif';
+    g.font = '400 28px "KaiShu","KaiTi","STKaiti",楷体,serif';
     g.fillText(date, 76, H - 96);
     g.fillStyle = 'rgba(27,26,23,.40)';
-    g.font = '400 22px "Noto Serif SC","Songti SC",serif';
+    g.font = '400 22px "KaiShu","KaiTi","STKaiti",楷体,serif';
     if (siteReady) {
       const host = SITE.replace(/^https?:\/\//, '');
       g.fillText(host, 76, H - 52);
