@@ -213,7 +213,9 @@
     // 竖排正文
     const title = el.dataset.title || '';
     const lines = JSON.parse(el.dataset.lines || '[]');
-    const date = el.dataset.date || '';
+    const dateRaw = el.dataset.date || '';
+    // 日期统一成 2025.03.24 格式（与单页一致）
+    const date = dateRaw.replace(/^(\d{4})年(\d{2})月(\d{2})日$/, '$1.$2.$3');
     const seal = document.body.dataset.seal || '美珠';
 
     // ---- 竖排正文：从右起排，记录每列最低点与最左列 x ----
@@ -230,11 +232,32 @@
     let minX = W - 128;        // 诗句最左列 x（最后一行所在列）
 
     let x = W - 128;
+
+    // ---- 竖线：与单页 rules 一致，每列左侧一条 ----
+    const RULE_COLOR = 'rgba(30,29,26,.13)';
+    const RULE_W = 1.6;
+    const ruleX = (cx, size) => cx - size * 0.62;   // 列左缘
+    const drawRule = (cx, size, top, bottom) => {
+      g.strokeStyle = RULE_COLOR;
+      g.lineWidth = RULE_W;
+      g.beginPath();
+      g.moveTo(ruleX(cx, size), top);
+      g.lineTo(ruleX(cx, size), bottom);
+      g.stroke();
+    };
+
+    // 标题列（不画竖线，与网页 .verse .title{border-left:none} 一致）
     const titleBottom = drawVertical(g, title, x, topY, titleSize, '#1b1a17', .16, '500');
     maxBottom = Math.max(maxBottom, titleBottom);
     x -= titleSize + gap + 26;
+
+    // 诗句各列：先画竖线，再画字
     for (const line of lines) {
-      const btm = drawVertical(g, line, x, topY + 24, colSize, '#2f2c27', .14);
+      const lineTop = topY + 24;
+      const charCount = [...line].length;
+      const lineBottom = lineTop + charCount * colSize * 1.14;
+      drawRule(x, colSize, lineTop - 10, lineBottom + 6);
+      const btm = drawVertical(g, line, x, lineTop, colSize, '#2f2c27', .14);
       maxBottom = Math.max(maxBottom, btm);
       minX = x;
       x -= colSize + gap;
@@ -249,6 +272,8 @@
     const sigBlockH = sigTextH + sealGap + sealBox;   // 落款+印章总高
     // 整块底部对齐诗句末字底部 → 不超出诗句
     const sigTop = maxBottom - sigBlockH;
+    // 落款列竖线（与单页 .siggroup 一致）
+    drawRule(sigX, sigSize, sigTop - 8, maxBottom + 4);
     drawVertical(g, '严美珠', sigX, sigTop, sigSize, '#3d3a34', .34);
 
     // 朱印：贴真实「严美珠印」印章图（与网页一致），紧接落款下方
