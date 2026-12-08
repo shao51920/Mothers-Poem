@@ -267,18 +267,19 @@ const introDialog = () => `
     </div>
   </div>`;
 
-function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false, root = '', showIntro = false, showRandom = false, showFind = false } = {}) {
+function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false, root = '', showIntro = false, showRandom = false, showFind = false, showMulu = true } = {}) {
   const pHref = prevHref !== null ? prevHref : (prev ? prev.slug + '.html' : null);
   const nHref = nextHref !== null ? nextHref : (next ? next.slug + '.html' : null);
+  // 顺序：简介(左) → 随机赏诗 → 查找 → 上一首 → 下一首 → 目录(右)
   const items = [];
-  items.push(`<a class="bbtn" href="${root}mulu.html">目录</a>`);
+  if (showIntro) items.push('<button class="bbtn" data-action="intro">简介</button>');
   if (showRandom) items.push('<button class="bbtn" data-action="random">随机赏诗</button>');
   if (showFind) items.push('<button class="bbtn" data-action="find">查找</button>');
   if (withNav) {
     items.push(`<a class="bbtn" href="${pHref || 'javascript:void 0'}" ${pHref ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.35"'}>上一首</a>`);
     items.push(`<a class="bbtn" href="${nHref || 'javascript:void 0'}" ${nHref ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.35"'}>下一首</a>`);
   }
-  if (showIntro) items.push('<button class="bbtn" data-action="intro">简介</button>');
+  if (showMulu) items.push(`<a class="bbtn" href="${root}mulu.html">目录</a>`);
   const shareBtns = noShare ? '' : `
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>`;
@@ -420,7 +421,7 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
     ogImage: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
     preloadImg: `assets/img/${p.slug}-1200.webp`,
     inner,
-    bottom: bottomBar({ withNav: false, showIntro: true }),
+    bottom: bottomBar({ withNav: false, showIntro: false }),
     head: `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
@@ -492,7 +493,7 @@ fs.writeFileSync('mulu.html', html({
   canonical: `${cfg.siteUrl}/mulu.html`,
   ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   inner: muluInner,
-  bottom: bottomBar({ noShare: true, showIntro: true, showFind: true }),
+  bottom: bottomBar({ noShare: true, showIntro: true, showFind: true, showMulu: false }),
   bodyClass: 'is-mulu',
 }), 'utf8');
 console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份行）`);
@@ -523,7 +524,7 @@ ${sectionHtml}
     prevHref: prev ? neighborHref(prev) : null,
     nextHref: next ? neighborHref(next) : null,
     root: '../',
-    showIntro: true,
+    showIntro: false,
   });
   fs.writeFileSync(`p/${p.slug}.html`, html({
     title: `${p.title} · 严美珠｜${cfg.title}`,
