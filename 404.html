@@ -26,6 +26,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="assets/KaiShu.woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 
 
@@ -34,10 +35,7 @@
 
   <div class="topbar">
     <a class="brand" href="index.html">美珠诗集</a>
-    <span class="top-right">
-      
-      <a class="mulu-link" href="mulu.html">目录</a>
-    </span>
+    
   </div><main class="stage"><section class="poem in" style="justify-content:center">
     <div class="veil" style="background:#f7f3e9"></div>
     <div class="verse" style="writing-mode:horizontal-tb;padding:0 24px;text-align:center;max-width:480px;flex-direction:column;align-items:center;gap:14px">
@@ -53,11 +51,7 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <a class="home-mulu" href="mulu.html">目录</a>
-  
-  
-  
-  
+  <nav class="bottombar-nav"><a class="bbtn" href="mulu.html">目录</a></nav>
 <script src="assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

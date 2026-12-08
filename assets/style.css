@@ -10,12 +10,21 @@
   --dim:#6f6a5e;
   --red:#a63a2f;
   --line:rgba(30,29,26,.14);
+  --kai:"KaiShu","KaiTi","STKaiti","Kaiti SC","楷体",serif;
   --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,"SimSun","Noto Serif CJK SC",serif;
   --title-font:"LXGWWenKaiTitle","Noto Serif SC","Songti SC",STSong,"SimSun",serif;
   --ease:cubic-bezier(.16,.84,.3,1);
 }
 
 *{box-sizing:border-box}
+
+/* 正文楷书（simkai 子集，只嵌诗里用到的字） */
+@font-face{
+  font-family:"KaiShu";
+  src:url("KaiShu.woff2") format("woff2");
+  font-weight:400 700;
+  font-display:swap;
+}
 
 /* 标题书法字体（霞鹜文楷 Medium，只嵌了标题用字） */
 @font-face{
@@ -99,6 +108,7 @@ body{
   padding:0 clamp(18px,6.2vw,54px) 0 0;
   max-width:100%;
   font-feature-settings:"vert" 1;
+  font-family:var(--kai);       /* 诗文正文：楷书 */
 }
 .verse > *{
   writing-mode:vertical-rl;
@@ -118,7 +128,7 @@ body{
 }
 
 .verse .title{
-  font-family:var(--title-font);
+  font-family:var(--kai);
   font-size:clamp(25px,6.8vw,38px);
   font-weight:700;
   letter-spacing:.16em;
@@ -161,6 +171,7 @@ body{
   pointer-events:none;
 }
 .verse .sig{
+  font-family:var(--kai);
   writing-mode:vertical-rl;
   text-orientation:upright;
   font-size:clamp(13px,3.3vw,17px);
@@ -966,62 +977,8 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   100%{opacity:0; transform:rotate(45deg) translate(4px,4px)}
 }
 
-/* ---------- 底部三区按钮：左目录 / 中上一首下一首 / 右随机·查找·简介 ---------- */
-.nav-mid{
-  position:fixed; z-index:30;
-  left:50%; transform:translateX(-50%);
-  bottom:calc(18px + env(safe-area-inset-bottom));
-  display:flex; gap:8px;
-  align-items:center;
-}
-.nav-mid .btn.nav{
-  padding:10px 18px;
-  border:1.5px solid var(--line);
-  border-radius:999px;
-  background:rgba(var(--paper-rgb),.8);
-  backdrop-filter:blur(8px);
-  color:var(--ink-2);
-  font-family:var(--title-font);
-  font-size:13.5px; letter-spacing:.2em; text-indent:.2em;
-  text-decoration:none;
-}
-.nav-mid .btn.nav:active{background:var(--red); color:var(--paper); border-color:var(--red)}
+/* ---------- 底部导航（占位，样式见文件末尾） ---------- */
 
-/* 随机赏诗：位于目录与简介之间，红框胶囊 */
-.home-random{
-  position:fixed; z-index:30;
-  left:50%; transform:translateX(-50%);
-  bottom:calc(74px + env(safe-area-inset-bottom));
-  padding:9px 18px;
-  border:1.5px solid var(--red);
-  border-radius:999px;
-  background:rgba(var(--paper-rgb),.8);
-  backdrop-filter:blur(8px);
-  color:var(--red);
-  font-family:var(--title-font);
-  font-size:13px; letter-spacing:.22em; text-indent:.22em;
-  cursor:pointer;
-  transition:background .2s ease, color .2s ease;
-}
-.home-random:active{background:var(--red); color:var(--paper)}
-
-/* 查找：目录页底部右侧，与简介平行 */
-.home-find{
-  position:fixed; z-index:30;
-  right:calc(104px + env(safe-area-inset-right));
-  bottom:calc(18px + env(safe-area-inset-bottom));
-  padding:10px 18px;
-  border:1.5px solid var(--red);
-  border-radius:999px;
-  background:rgba(var(--paper-rgb),.8);
-  backdrop-filter:blur(8px);
-  color:var(--red);
-  font-family:var(--title-font);
-  font-size:13.5px; letter-spacing:.22em; text-indent:.22em;
-  cursor:pointer;
-  transition:background .2s ease, color .2s ease;
-}
-.home-find:active{background:var(--red); color:var(--paper)}
 
 /* 查找层分类 chip */
 .search-cats{
@@ -1042,3 +999,47 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 .cat-chip.on{
   background:var(--red); color:var(--paper); border-color:var(--red);
 }
+
+/* ---------- 底部导航：一行等宽胶囊按钮（目录/随机赏诗/查找/上一首/下一首/简介） ---------- */
+.bottombar-nav{
+  position:fixed; z-index:30;
+  left:0; right:0;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  display:flex; align-items:center; justify-content:center;
+  gap:8px;
+  padding:0 12px;
+  transition:opacity .45s ease, transform .45s ease;
+}
+.bottombar-nav.hide{
+  opacity:0; transform:translateY(18px); pointer-events:none;
+}
+/* 四个以上按钮时自动收窄，保证不互相挤压 */
+.bbtn{
+  flex:1 1 0;
+  min-width:0;
+  max-width:104px;
+  height:40px;
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:0 4px;
+  border:1.5px solid var(--red);
+  border-radius:999px;
+  background:rgba(var(--paper-rgb),.84);
+  backdrop-filter:blur(8px);
+  color:var(--red);
+  font-family:var(--title-font);
+  font-size:13px;
+  letter-spacing:.12em;
+  text-indent:.12em;
+  text-decoration:none;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .18s ease, color .18s ease, transform .12s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.bbtn:active{
+  background:var(--red); color:var(--paper); transform:scale(.96);
+}
+/* 保证各按钮视觉等宽 */
+.bottombar-nav .bbtn{flex:0 1 auto; min-width:86px;}
+
+/* 右上角操作栏同步 3 秒自动隐藏（已在 app.js 里控制 .hide） */

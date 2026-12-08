@@ -239,13 +239,10 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
     </section>`;
 }
 
-const topbar = (root = '', { withSearch = false, hideMulu = false } = {}) => `
+const topbar = (root = '', { withSearch = false } = {}) => `
   <div class="topbar">
     <a class="brand" href="${root}index.html">${ESC(cfg.title)}</a>
-    <span class="top-right">
-      ${withSearch ? `<button class="search-btn-inbar" data-search aria-label="搜索诗"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button>` : ''}
-      ${hideMulu ? '' : `<a class="mulu-link" href="${root}mulu.html">目录</a>`}
-    </span>
+    ${withSearch ? `<span class="top-right"><button class="search-btn-inbar" data-search aria-label="搜索诗"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button></span>` : ''}
   </div>`;
 
 /* 首页专属栏：右上角悬浮（音乐/分享/保存） + 左下角目录 + 右下角简介 */
@@ -271,17 +268,17 @@ const introDialog = () => `
   </div>`;
 
 function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false, root = '', showIntro = false, showRandom = false, showFind = false } = {}) {
-  // prevHref/nextHref 优先（p/ 子目录页需要同目录相对链接）；否则按 slug 生成根目录链接
   const pHref = prevHref !== null ? prevHref : (prev ? prev.slug + '.html' : null);
   const nHref = nextHref !== null ? nextHref : (next ? next.slug + '.html' : null);
-  const nav = withNav ? `
-      <div class="nav-mid">
-        <a class="btn nav" href="${pHref || 'javascript:void 0'}" ${pHref ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>上一首</a>
-        <a class="btn nav" href="${nHref || 'javascript:void 0'}" ${nHref ? '' : 'aria-disabled="true" style="pointer-events:none; opacity:.3"'}>下一首</a>
-      </div>` : '';
-  const randomBtn = showRandom ? '<button class="home-random" data-action="random">随机赏诗</button>' : '';
-  const findBtn = showFind ? '<button class="home-find" data-action="find">查找</button>' : '';
-  const introBtn = showIntro ? '<button class="home-intro" data-action="intro">简介</button>' : '';
+  const items = [];
+  items.push(`<a class="bbtn" href="${root}mulu.html">目录</a>`);
+  if (showRandom) items.push('<button class="bbtn" data-action="random">随机赏诗</button>');
+  if (showFind) items.push('<button class="bbtn" data-action="find">查找</button>');
+  if (withNav) {
+    items.push(`<a class="bbtn" href="${pHref || 'javascript:void 0'}" ${pHref ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.35"'}>上一首</a>`);
+    items.push(`<a class="bbtn" href="${nHref || 'javascript:void 0'}" ${nHref ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.35"'}>下一首</a>`);
+  }
+  if (showIntro) items.push('<button class="bbtn" data-action="intro">简介</button>');
   const shareBtns = noShare ? '' : `
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>`;
@@ -290,11 +287,7 @@ function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = n
     <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
     ${shareBtns}
   </div>
-  <a class="home-mulu" href="${root}mulu.html">目录</a>
-  ${randomBtn}
-  ${findBtn}
-  ${introBtn}
-  ${nav}`;
+  <nav class="bottombar-nav">${items.join('')}</nav>`;
 }
 
 function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, head = '', root = '', preloadImg = '' }) {
@@ -326,6 +319,7 @@ function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, 
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${root}assets/img/icon-192.png">
 <link rel="manifest" href="${root}manifest.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="${root}assets/KaiShu.woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/style.css">
 ${preloadImg ? `<link rel="preload" as="image" href="${root}${preloadImg}" fetchpriority="high">` : ''}
 ${head}

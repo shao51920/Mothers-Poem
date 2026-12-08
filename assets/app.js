@@ -293,6 +293,20 @@
   const TARGET_VOL = 0.3;   // 打开即播，音量 30%
   let musicAudio = null, musicOn = false, curTrack = -1;
 
+  // 页面一加载就把三首曲子预取进浏览器缓存（只下载不播放），
+  // 这样自动播放或点开时不用再等网络，解决音乐迟迟不出来。
+  (function prefetchTracks() {
+    try {
+      for (const url of TRACKS) {
+        const probe = new Audio();
+        probe.preload = 'auto';
+        probe.muted = true;
+        probe.src = url;
+        probe.load();
+      }
+    } catch (e) { /* 预取失败不影响正常播放 */ }
+  })();
+
   // 顺序下一首：0→1→2→0→1→2…
   function nextTrack() {
     return (curTrack + 1) % TRACKS.length;
@@ -555,7 +569,7 @@
 })();
 
 
-/* ---------- 首页：简介弹窗点击遮罩关闭 + 右上角操作栏自动隐藏 ---------- */
+/* ---------- 简介弹窗 + 悬浮控件 3 秒自动隐藏 ---------- */
 (() => {
   const modal = document.querySelector('[data-intro-modal]');
   if (modal) {
@@ -563,19 +577,34 @@
       if (e.target === modal) modal.classList.remove('on');
     });
   }
-  const actions = document.querySelector('.home-actions');
-  if (!actions) return;
+
+  // 需要自动隐藏的悬浮控件：右上角操作栏 + 底部导航
+  const hiders = [
+    document.querySelector('.home-actions'),
+    document.querySelector('.bottombar-nav'),
+  ].filter(Boolean);
+  if (!hiders.length) return;
+
   let hideTimer;
+  const HIDE_MS = 3000;
+  const hideAll = () => hiders.forEach(el => el.classList.add('hide'));
+  const showAll = () => hiders.forEach(el => el.classList.remove('hide'));
   const scheduleHide = () => {
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => actions.classList.add('hide'), 3000);
+    hideTimer = setTimeout(hideAll, HIDE_MS);
   };
-  const wake = () => {
-    actions.classList.remove('hide');
-    scheduleHide();
-  };
-  ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown'].forEach(evt =>
-    window.addEventListener(evt, wake, { passive: true }));
+  const wake = () => { showAll(); scheduleHide(); };
+
+  // 任何交互都唤醒；滑动/点击按钮时不会误触隐藏
+  ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown']
+    .forEach(evt => window.addEventListener(evt, wake, { passive: true }));
+  // 点按钮后重新计时，避免刚点完就消失
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.bbtn, .home-actions .btn')) {
+      showAll(); scheduleHide();
+    }
+  }, { passive: true });
+
   wake();
 })();
 
