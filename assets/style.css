@@ -181,7 +181,7 @@ body{
 }
 .verse .seal{
   writing-mode:horizontal-tb;
-  width:1.9em; height:1.9em;
+  width:1.15em; height:1.15em;
   display:flex; align-items:center; justify-content:center;
   transform:scale(1.5) rotate(-7deg);
   opacity:0;
