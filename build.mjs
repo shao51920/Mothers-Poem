@@ -367,9 +367,7 @@ const allIndexFeatured = new Map(poemsAll.map((x, i) => [x.slug, i]));
 const introHeading = `读妈妈的诗`;
 const introText = `这里收录了我妈妈严美珠写的诗，一共 ${poemsAll.length} 首。
 
-她把日子写成了诗——春天看花、夏夜听雨、秋天收果、冬日围炉，寻常的一粥一饭、一次散步、一场团聚，在她眼里都值得记下来。
-
-四季流转、乡愁牵挂、生活里那些说不出口的温柔，都在这几行字里。愿这份心意，也能温暖读到它的你。`;
+她把日子写成了诗。`;
 
 // 今日推荐候选：2026 年、有配图的诗（无图也可以，但优先有图）
 const recPool = poemsAll.filter(p => new Date(p.ts * 1000).getFullYear() === 2026);
@@ -514,7 +512,8 @@ const muluInner = `${topbar('', { hideMulu: true })}
       </div>
       <div class="mulu-wheel" data-mulu-wheel>${yearPanels}</div>
     </div>
-</main>`;
+</main>
+${introDialog()}`;
 
 const firstAll = poemsAll[0] || firstPoem;
 const lastAll = poemsAll[poemsAll.length - 1] || firstPoem;

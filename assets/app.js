@@ -410,35 +410,59 @@
 
   // 打开页面即尝试播放；浏览器策略会拦截无交互的有声自动播放，
   // 于是先静音自动播放，首次触摸/点击/滚动后渐入到 0.3（30% 音量）。
+  // 打开页面即静音自动播放（绕开浏览器策略），
+  // 用户第一次任何交互（触摸/点击/滚动/按键）立刻解除静音并渐入音量。
+  // 关键：监听器不 once、不提前移除，确保 scroll 不会把 unmute 机会消耗掉。
+  let unmuted = false;
+  function unmuteNow() {
+    if (unmuted || !musicAudio || !musicOn) return;
+    unmuted = true;
+    musicAudio.muted = false;
+    musicAudio.volume = 0;
+    fadeTo(musicAudio, TARGET_VOL);
+  }
+
+  function bindUnmute() {
+    const evts = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown', 'wheel', 'scroll', 'mousemove'];
+    evts.forEach((ev) => {
+      window.addEventListener(ev, unmuteNow, { passive: true, capture: true });
+      document.addEventListener(ev, unmuteNow, { passive: true, capture: true });
+    });
+    // 兜底：页面可见性变化时也试一次
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) unmuteNow(); });
+  }
+
   function tryAutoplay() {
-    const a = ensureMusic();
-    curTrack = Math.floor(Math.random() * TRACKS.length);   // 打开随机一首
-    a.src = TRACKS[curTrack];
-    a.muted = true;
-    a.volume = TARGET_VOL;
-    a.play().then(() => {
+    const a2 = ensureMusic();
+    curTrack = Math.floor(Math.random() * TRACKS.length);
+    a2.src = TRACKS[curTrack];
+    a2.muted = true;
+    a2.volume = TARGET_VOL;
+    bindUnmute();
+    a2.play().then(() => {
       musicOn = true;
       if (musicBtn) musicBtn.classList.add('on');
-      const unmute = () => {
-        a.muted = false;
-        a.volume = 0;
-        fadeTo(a, TARGET_VOL);
-        window.removeEventListener('pointerdown', unmute);
-        window.removeEventListener('keydown', unmute);
-        window.removeEventListener('touchstart', unmute);
-        window.removeEventListener('scroll', unmute);
-      };
-      window.addEventListener('pointerdown', unmute, { once: true });
-      window.addEventListener('keydown', unmute, { once: true });
-      window.addEventListener('touchstart', unmute, { once: true });
-      window.addEventListener('scroll', unmute, { once: true, passive: true });
+      // 若浏览器允许有声自动播放（如桌面已交互过），立即解除静音
+      setTimeout(() => {
+        if (!a2.paused && a2.muted) {
+          // 试探：取消静音，若被拒绝会抛错，保持静音等待用户交互
+          try {
+            a2.muted = false;
+            if (a2.muted) { /* 仍静音，等交互 */ }
+            else { unmuted = true; a2.volume = 0; fadeTo(a2, TARGET_VOL); }
+          } catch (e) { a2.muted = true; }
+        }
+      }, 300);
     }).catch(() => {
-      // 完全被拦截：等待首次交互后直接有声播放
-      musicOn = false;
-      const start = () => { if (!musicOn) setMusic(true); };
-      window.addEventListener('pointerdown', start, { once: true });
-      window.addEventListener('keydown', start, { once: true });
-      window.addEventListener('touchstart', start, { once: true });
+      // 连静音自动播放都被拒：等用户交互后再播
+      const kick = () => {
+        musicOn = false;
+        setMusic(true);
+        window.removeEventListener('pointerdown', kick);
+        window.removeEventListener('touchstart', kick);
+      };
+      window.addEventListener('pointerdown', kick, { once: true });
+      window.addEventListener('touchstart', kick, { once: true });
     });
   }
 

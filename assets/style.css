@@ -475,10 +475,10 @@ body{
 /* 今日推荐角标 */
 .today-badge{
   position:absolute; z-index:16;
-  top:calc(64px + env(safe-area-inset-top));
+  top:calc(46px + env(safe-area-inset-top));
   left:50%; transform:translateX(-50%);
   font-family:var(--title-font);
-  font-size:12.5px; letter-spacing:.3em; text-indent:.3em;
+  font-size:12px; letter-spacing:.3em; text-indent:.3em;
   color:var(--red);
   background:rgba(var(--paper-rgb),.7);
   border:1px solid rgba(166,58,47,.35);
