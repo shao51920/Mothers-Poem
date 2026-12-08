@@ -335,7 +335,14 @@
   /* ---------- 轻音乐（3 首轮流播放，打开随机首曲，切诗不换曲） ---------- */
   const musicBtn = $('[data-action="music"]');
   const ROOT = document.body.dataset.root || '';
-  const TRACKS = ['music-canon.mp3', 'music-liuguang.mp3', 'music-qingjing.mp3'].map(t => ROOT + 'assets/' + t);
+  // 优先 opus（体积约小 15-50%），不支持时回退 mp3
+  const _probe = document.createElement('audio');
+  const OPUS_OK = !!(_probe.canPlayType && _probe.canPlayType('audio/ogg; codecs=opus'));
+  const TRACKS = [
+    OPUS_OK ? 'music-canon.ogg' : 'music-canon.mp3',
+    'music-liuguang.mp3',
+    OPUS_OK ? 'music-qingjing.ogg' : 'music-qingjing.mp3',
+  ].map(t => ROOT + 'assets/' + t);
   const TARGET_VOL = 0.3;   // 打开即播，音量 30%
   let musicAudio = null, musicOn = false, curTrack = -1;
 
@@ -683,8 +690,33 @@
     });
     dotEls.forEach((d, i) => d.classList.toggle('on', i === best));
   };
-  wheel.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(sync); }, { passive: true });
+  // 记住滚动位置：从目录点进诗页再返回时，回到原处
+  const SKEY = 'mulu:scroll';
+  const savePos = () => { try { sessionStorage.setItem(SKEY, String(wheel.scrollTop)); } catch (e) {} };
+  const restorePos = () => {
+    try {
+      const v = sessionStorage.getItem(SKEY);
+      if (v == null) return;
+      const y = parseInt(v, 10);
+      if (!isNaN(y) && y > 0) wheel.scrollTop = y;
+    } catch (e) {}
+  };
+  // 页面从 bfcache 恢复时也重新定位
+  window.addEventListener('pageshow', (e) => { if (e.persisted) restorePos(); });
+
+  wheel.addEventListener('scroll', () => {
+    if (!raf) raf = requestAnimationFrame(sync);
+    clearTimeout(wheel._saveT);
+    wheel._saveT = setTimeout(savePos, 150);
+  }, { passive: true });
+  // 点击诗条时立即保存（防止跳转太快来不及存）
+  wheel.addEventListener('click', (e) => {
+    if (e.target.closest('.mulu-item')) savePos();
+  }, { capture: true, passive: true });
+
   sync();
+  // 恢复位置（等布局稳定后）
+  requestAnimationFrame(() => { restorePos(); setTimeout(restorePos, 120); });
 })();
 
 /* ---------- 追加脚本：悬浮底栏，3 秒无操作自动隐藏 ---------- */
