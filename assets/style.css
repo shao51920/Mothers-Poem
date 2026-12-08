@@ -1045,16 +1045,17 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 /* 右上角操作栏同步 3 秒自动隐藏（已在 app.js 里控制 .hide） */
 
 /* ---------- 无配图诗：统一背景图，诗文压上部留白 ---------- */
+/* 无配图诗：与 2026 年 v-top 完全一致的排版（间距、字号、竖线） */
 .poem.defaultbg .verse{
   justify-content:center;
   align-items:flex-start;
   padding-top:0;
   padding-left:clamp(20px,6vw,48px);
   padding-right:clamp(20px,6vw,48px);
-  margin-top:calc(10vh + 38px + env(safe-area-inset-top));
+  margin-top:calc(8vh + 38px + env(safe-area-inset-top));
   margin-left:auto;
   margin-right:auto;
-  max-height:58svh;
+  max-height:62svh;
   overflow:visible;
 }
 .poem.defaultbg .veil{
@@ -1065,11 +1066,11 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 .poem.defaultbg .verse .siggroup{align-self:flex-end; margin-left:.2em; margin-right:auto}
 .poem.defaultbg .footnote{top:auto; bottom:calc(13vh)}
 
-/* ---------- 日期：图片右下角横排 ---------- */
+/* ---------- 日期：图片左下角横排（精确到日） ---------- */
 .footnote{
   position:absolute !important;
-  left:auto !important;
-  right:clamp(18px,5vw,32px) !important;
+  left:clamp(18px,5vw,32px) !important;
+  right:auto !important;
   bottom:calc(70px + env(safe-area-inset-bottom)) !important;
   top:auto !important;
   writing-mode:horizontal-tb !important;
@@ -1096,10 +1097,10 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   padding-top:0 !important;
   padding-left:clamp(20px,6vw,48px) !important;
   padding-right:clamp(20px,6vw,48px) !important;
-  margin-top:calc(10vh + 38px + env(safe-area-inset-top)) !important;
+  margin-top:calc(8vh + 38px + env(safe-area-inset-top)) !important;
   margin-left:auto !important;
   margin-right:auto !important;
-  max-height:58svh !important;
+  max-height:62svh !important;
 }
 .poem.defaultbg.v-right .veil,
 .poem.defaultbg.v-left .veil,

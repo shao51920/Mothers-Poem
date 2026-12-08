@@ -119,8 +119,11 @@ function toColumns(body) {
 
 /* ---------- 日期 ---------- */
 function niceDate(p) {
-  const m = /^(\d{4})年(\d{2})月/.exec(p.date || '');
-  return m ? `${m[1]}.${m[2]}` : (p.date || '');
+  // 精确到日：2026年01月01日 → 2026.01.01；缺日则只到月
+  const m = /^(\d{4})年(\d{2})月(\d{2})日/.exec(p.date || '');
+  if (m) return `${m[1]}.${m[2]}.${m[3]}`;
+  const m2 = /^(\d{4})年(\d{2})月/.exec(p.date || '');
+  return m2 ? `${m2[1]}.${m2[2]}` : (p.date || '');
 }
 // 精确到日的短日期（目录用）：年月日 → 月.日
 function dayDate(p) {
@@ -513,7 +516,7 @@ for (const p of poemsAll) {
   const hasImg = fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`);
   const sectionHtml = hasImg
     ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../' })
-    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG }).replace('class="poem ', 'class="poem defaultbg ');
+    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG }).replace('class="poem ', 'class="poem defaultbg rules ');
   const inner = `${topbar('../')}
 <main class="stage">
 ${sectionHtml}
