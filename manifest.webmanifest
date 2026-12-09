@@ -1,7 +1,7 @@
 {
   "name": "美珠诗集",
   "short_name": "美珠诗集",
-  "description": "严美珠的原创诗词全集，竖排手卷式阅读。写四时、写乡愁、写亲情，也写一个人晚年重新拿起笔的那点兴致。",
+  "description": "严美珠的原创诗词全集，写四时，写乡愁，写人间百味。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
