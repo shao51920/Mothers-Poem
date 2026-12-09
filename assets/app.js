@@ -398,50 +398,48 @@
   ].map(t => ROOT + 'assets/' + t);
   const TARGET_VOL = 0.3;   // 打开即播，音量 30%
   
-  /* ---------- 今日推荐：按「年内第几天」在前端实时轮换 ---------- */
-  (() => {
-    const badge = document.querySelector('.today-badge');
-    if (!badge) return;                       // 只在首页生效
-    const verse = document.querySelector('.stage .verse');
-    if (!verse) return;
+  /* ---------- 今日推荐：按「年内第几天」在前端实时轮换（用内嵌池，保留分行） ---------- */
+(() => {
+  const badge = document.querySelector('.today-badge');
+  const stage = document.querySelector('.stage');
+  if (!badge || !stage) return;                 // 只在首页生效
 
-    fetch(ROOT + 'assets/search-index.json').then(r => r.json()).then(idx => {
-      // 候选：2026 年优先，没有就全部
-      const pool = idx.filter(p => p.year === 2026);
-      const list = pool.length ? pool : idx;
-      if (!list.length) return;
+  const pool = window.__TODAY_POOL__ || [];
+  if (!pool.length) return;
 
-      const now = new Date();
-      const yearStart = new Date(now.getFullYear(), 0, 1);
-      const dayOfYear = Math.floor((now - yearStart) / 86400000);
-      const pick = list[((dayOfYear % list.length) + list.length) % list.length];
-      const builtSlug = verse.dataset.slug || '';
-      if (pick.slug === builtSlug) return;    // 与构建时相同，不用动
+  const now = new Date();
+  const yearStart = new Date(now.getFullYear(), 0, 1);
+  const dayOfYear = Math.floor((now - yearStart) / 86400000);
+  const pick = pool[((dayOfYear % pool.length) + pool.length) % pool.length];
 
-      // 跳转链接
-      const href = ROOT + (pick.featured ? pick.slug + '.html' : 'p/' + pick.slug + '.html');
-      // 整块替换成链接卡片
-      const stage = document.querySelector('.stage');
-      stage.innerHTML =
-        '<div class="today-badge">今日推荐</div>' +
-        '<a class="poem in today-link" href="' + href + '">' +
-        '<div class="veil"></div>' +
-        '<div class="verse" style="writing-mode:vertical-rl">' +
-        '<h1 class="title">' + (pick.title || '') + '</h1>' +
-        pick.body.split(/\n/).map(l => '<span class="col">' + l + '</span>').join('') +
-        '</div></a>';
-      // 背景图
-      const bg = 'assets/img/' + pick.slug + '-1200.webp';
-      const img = new Image();
-      img.onload = () => {
-        const wrap = document.createElement('div');
-        wrap.className = 'bg';
-        wrap.innerHTML = '<img src="' + ROOT + bg + '" alt="">';
-        document.querySelector('.today-link').prepend(wrap);
-      };
-      img.src = ROOT + bg;
-    }).catch(() => {});
-  })();
+  // 构建时选的就是这首 → 不动
+  const built = stage.querySelector('.verse .title')?.textContent;
+  if (built === pick.title) return;
+
+  const href = ROOT + (pick.featured ? pick.slug + '.html' : 'p/' + pick.slug + '.html');
+  const cols = pick.lines.map(l => '<span class="col">' + l + '</span>').join('');
+
+  stage.innerHTML =
+    '<div class="today-badge">今日推荐</div>' +
+    '<a class="poem in today-link" href="' + href + '">' +
+      '<div class="veil"></div>' +
+      '<div class="verse" style="writing-mode:vertical-rl">' +
+        '<h1 class="title">' + pick.title + '</h1>' +
+        cols +
+      '</div>' +
+    '</a>';
+
+  // 背景图（有就铺，加载失败保持纸底）
+  const img = new Image();
+  img.onload = () => {
+    const wrap = document.createElement('div');
+    wrap.className = 'bg';
+    wrap.innerHTML = '<img src="' + ROOT + 'assets/img/' + pick.slug + '-1200.webp' + '" alt="">';
+    const card = document.querySelector('.today-link');
+    card.insertBefore(wrap, card.firstChild);
+  };
+  img.src = ROOT + 'assets/img/' + pick.slug + '-1200.webp';
+})();
 
 let musicAudio = null, musicOn = false, curTrack = -1;
 

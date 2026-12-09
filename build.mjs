@@ -392,6 +392,15 @@ const todaySection = poemSection(
   }
 ).replace(/class="poem /, `class="poem ${todayHasImg ? '' : 'plain '}`);
 
+// 今日推荐候选池：内嵌到首页，前端按天轮换（search-index 的 body 无换行，不能直接用）
+const todayPool = recPool.length ? recPool : poemsAll;
+const todayPoolData = todayPool.map(p => ({
+  slug: p.slug,
+  title: p.title,
+  lines: (p.body || '').split('\n').filter(l => l.trim()),
+  featured: featuredSlugs.has(p.slug),
+}));
+
 const indexInner = `${topbar('', { hideMulu: true })}
 <main class="stage">
   <div class="today-badge">今日推荐</div>
@@ -409,7 +418,8 @@ fs.writeFileSync('index.html', html({
   preloadImg: todayHasImg ? `assets/img/${todayPoem.slug}-1200.webp` : '',
   inner: indexInner,
   bottom: bottomBar({ showIntro: true, showRandom: true }),
-  head: `<script type="application/ld+json">${JSON.stringify({
+  head: `<script>window.__TODAY_POOL__=${JSON.stringify(todayPoolData)};</script>
+<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: cfg.title,
