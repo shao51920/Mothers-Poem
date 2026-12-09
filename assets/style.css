@@ -1210,3 +1210,49 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   padding:2px 6px 6px;
 }
 .mulu-half .mulu-year b{font-size:20px;}
+
+/* ---------- 目录标题：古风装饰（对称线 + 菱形端点） ---------- */
+.mulu-title-row{
+  display:flex; align-items:center; justify-content:center;
+  gap:clamp(10px,3vw,16px);
+  width:100%;
+}
+.mulu-orn{
+  position:relative;
+  flex:0 0 auto;
+  width:clamp(30px,9vw,54px);
+  height:10px;
+}
+/* 横线：从外侧向标题渐实 */
+.mulu-orn::before{
+  content:"";
+  position:absolute;
+  top:50%; left:0; right:0;
+  height:1px;
+  background:linear-gradient(90deg, rgba(166,58,47,.06), rgba(166,58,47,.8));
+}
+/* 内端菱形 */
+.mulu-orn::after{
+  content:"";
+  position:absolute;
+  top:50%; right:-1px;
+  width:7px; height:7px;
+  transform:translateY(-50%) rotate(45deg);
+  background:rgba(166,58,47,.8);
+}
+.mulu-orn-r::before{ transform:scaleX(-1); }
+.mulu-orn-r::after{ right:auto; left:-1px; }
+/* 标题下「全 N 首」两侧加小点 */
+.mulu-count{
+  position:relative;
+  padding:0 18px;
+}
+.mulu-count::before,.mulu-count::after{
+  content:"·";
+  position:absolute;
+  top:50%; transform:translateY(-58%);
+  color:rgba(166,58,47,.55);
+  font-size:11px;
+}
+.mulu-count::before{ left:2px; }
+.mulu-count::after{ right:2px; }

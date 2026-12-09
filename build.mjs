@@ -521,7 +521,11 @@ const muluInner = `${topbar('', { hideMulu: true })}
 <main class="stage mulu-stage">
     <div class="verse mulu-verse">
       <div class="mulu-heading">
-        <span class="mulu-title-main">${ESC(cfg.title)}</span>
+        <div class="mulu-title-row">
+          <span class="mulu-orn"></span>
+          <span class="mulu-title-main">${ESC(cfg.title)}</span>
+          <span class="mulu-orn mulu-orn-r"></span>
+        </div>
         <span class="mulu-count">全 ${NUM[poemsAll.length] || poemsAll.length} 首</span>
       </div>
       <div class="mulu-wheel" data-mulu-wheel>${yearPanels}</div>
