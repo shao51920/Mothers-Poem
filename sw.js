@@ -2,7 +2,7 @@
  * 页面 network-first（保证更新），静态资源 stale-while-revalidate（秒开 + 后台自动更新）
  * 缓存版本号 CACHE_VERSION 由 build.mjs 按内容哈希注入；手工改动会被下次构建覆盖。
  */
-const CACHE = 'meizhu-poems-1ea563f4fe';
+const CACHE = 'meizhu-poems-a84bf45a23';
 const SCOPE = self.registration.scope;
 const PAGE_CACHE_LIMIT = 60;   // 导航页最多缓存 60 个，避免 440 首全量堆满 Cache Storage
 const ASSET_CACHE_LIMIT = 120; // 静态资源上限
