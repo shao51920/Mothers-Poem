@@ -1157,13 +1157,15 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   overflow:hidden;
   padding-top:2px;
 }
-.mulu-half + .mulu-half{
+.mulu-half + .mulu-half,
+.mulu-panel + .mulu-panel .mulu-half:first-child{
   position:relative;
-  margin-top:6px;
-  padding-top:8px;
+  margin-top:2px;
+  padding-top:6px;
 }
-/* 分割线：独立 2px 实条，绝不会被裁 */
-.mulu-half + .mulu-half::before{
+/* 分割线：独立 2px 实条，绝不会被裁；同屏两个年份之间、跨屏年份之间都要有 */
+.mulu-half + .mulu-half::before,
+.mulu-panel + .mulu-panel .mulu-half:first-child::before{
   content:"";
   position:absolute;
   left:6px;
