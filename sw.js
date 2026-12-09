@@ -1,14 +1,14 @@
 /* 美珠诗钞 — 轻量 PWA 离线缓存
  * 页面 network-first（保证更新），静态资源 stale-while-revalidate（秒开 + 后台自动更新）
  */
-const CACHE = 'meizhu-poems-v2';
+const CACHE = 'meizhu-poems-v3';
 const CORE = [
   './',
   './index.html',
   './mulu.html',
   './assets/style.css',
   './assets/app.js',
-  './assets/LXGWWenKaiTitle.woff2',
+  './assets/KaiShu.woff2',
   './manifest.webmanifest',
   './favicon.svg',
 ];

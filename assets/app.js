@@ -63,10 +63,22 @@
   /* ---------- 分享 ---------- */
   const SITE = (document.body.dataset.site || '').replace(/\/$/, '');
   const siteReady = SITE && !/YOUR-USER/.test(SITE);
-  const baseUrl = () => siteReady ? SITE + '/' : location.origin + location.pathname.replace(/[^/]*$/, '');
+  // p/ 目录下的单页，分享链接必须带 p/ 前缀；否则会生成站点根目录下的无效地址
+  const inP = /\/p\/[^/]*$/.test(location.pathname);
+  const rootUrl = () => {
+    if (siteReady) return SITE + '/';
+    if (location.origin && location.origin !== 'null') return location.origin + '/';
+    return location.href.replace(/[^/]*$/, '');
+  };
   const shareUrl = (el) => {
-    const slug = el && el.dataset.slug;
-    return slug ? `${baseUrl()}${slug}.html` : location.href;
+    // data-page 是构建时写入的站点内相对路径（p/xxx.html 或 xxx.html），最可靠
+    let rel = (el && el.dataset.page) || null;
+    if (!rel) {
+      const slug = el && el.dataset.slug;
+      if (slug) rel = (inP ? 'p/' : '') + slug + '.html';
+    }
+    if (!rel) return location.href;
+    try { return new URL(rel, rootUrl()).href; } catch { return location.href; }
   };
   const shareTitle = (el) => {
     const t = el?.dataset.title || document.title;
@@ -228,6 +240,22 @@
       titleSize = Math.floor(maxTitleH / (titleChars * 1.16));
       titleSize = Math.max(titleSize, 44);
     }
+    // 列数多时整体收窄，否则落款和左侧诗句会被画布右边裁掉
+    // 总宽 = 标题列 + 所有正文列 + 落款列 + 左边距
+    const totalW = () => (titleSize + gap + 26) + lines.length * (colSize + gap) + 34;
+    const availW = W - 128 - 40;
+    if (totalW() > availW) {
+      const k = availW / totalW();
+      titleSize = Math.max(44, Math.round(titleSize * k));
+      colSize = Math.max(30, Math.round(colSize * k));
+      gap = Math.max(12, Math.round(gap * k));
+      let guard = 0;
+      while (totalW() > availW && guard++ < 60) {
+        if (colSize > 30) colSize--;
+        else if (gap > 12) gap--;
+        else if (titleSize > 40) titleSize--;
+      }
+    }
     let maxBottom = topY;      // 诗块最底部 y
     let minX = W - 128;        // 诗句最左列 x（最后一行所在列）
 
@@ -369,7 +397,53 @@
     OPUS_OK ? 'music-qingjing.ogg' : 'music-qingjing.mp3',
   ].map(t => ROOT + 'assets/' + t);
   const TARGET_VOL = 0.3;   // 打开即播，音量 30%
-  let musicAudio = null, musicOn = false, curTrack = -1;
+  
+  /* ---------- 今日推荐：按「年内第几天」在前端实时轮换 ---------- */
+  (() => {
+    const badge = document.querySelector('.today-badge');
+    if (!badge) return;                       // 只在首页生效
+    const verse = document.querySelector('.stage .verse');
+    if (!verse) return;
+
+    fetch(ROOT + 'assets/search-index.json').then(r => r.json()).then(idx => {
+      // 候选：2026 年优先，没有就全部
+      const pool = idx.filter(p => p.year === 2026);
+      const list = pool.length ? pool : idx;
+      if (!list.length) return;
+
+      const now = new Date();
+      const yearStart = new Date(now.getFullYear(), 0, 1);
+      const dayOfYear = Math.floor((now - yearStart) / 86400000);
+      const pick = list[((dayOfYear % list.length) + list.length) % list.length];
+      const builtSlug = verse.dataset.slug || '';
+      if (pick.slug === builtSlug) return;    // 与构建时相同，不用动
+
+      // 跳转链接
+      const href = ROOT + (pick.featured ? pick.slug + '.html' : 'p/' + pick.slug + '.html');
+      // 整块替换成链接卡片
+      const stage = document.querySelector('.stage');
+      stage.innerHTML =
+        '<div class="today-badge">今日推荐</div>' +
+        '<a class="poem in today-link" href="' + href + '">' +
+        '<div class="veil"></div>' +
+        '<div class="verse" style="writing-mode:vertical-rl">' +
+        '<h1 class="title">' + (pick.title || '') + '</h1>' +
+        pick.body.split(/\n/).map(l => '<span class="col">' + l + '</span>').join('') +
+        '</div></a>';
+      // 背景图
+      const bg = 'assets/img/' + pick.slug + '-1200.webp';
+      const img = new Image();
+      img.onload = () => {
+        const wrap = document.createElement('div');
+        wrap.className = 'bg';
+        wrap.innerHTML = '<img src="' + ROOT + bg + '" alt="">';
+        document.querySelector('.today-link').prepend(wrap);
+      };
+      img.src = ROOT + bg;
+    }).catch(() => {});
+  })();
+
+let musicAudio = null, musicOn = false, curTrack = -1;
 
   // 页面一加载就把三首曲子预取进浏览器缓存（只下载不播放），
   // 这样自动播放或点开时不用再等网络，解决音乐迟迟不出来。
@@ -505,12 +579,18 @@
   function tryAutoplay() {
     const st = readState();
     const a2 = ensureMusic();
+    const isHome = !!document.querySelector('.today-badge');
 
-    // 用户在别的页面已点过暂停 → 本页不自动播
-    if (st && st.on === false) {
+    // 首页总是自动播放（打开网站就该响）；
+    // 其他页面尊重用户在上一页的暂停选择。
+    if (!isHome && st && st.on === false) {
       musicOn = false;
       if (musicBtn) musicBtn.classList.remove('on');
       return;
+    }
+    // 首页清掉旧的暂停标记，让后续页面恢复"在播"语义
+    if (isHome && st && st.on === false) {
+      writeState({ on: true });
     }
 
     // 续播：沿用上一页的曲目与进度
@@ -634,8 +714,14 @@
   let layer = null, input = null, listEl = null, catsEl = null;
   let index = null, activeCat = '';
 
+  // 分类：全部 + 各年份（2013–2026，倒序）
+  const YEARS = (() => {
+    const ys = [];
+    for (let y = 2026; y >= 2013; y--) ys.push(y);
+    return ys;
+  })();
   const CATS = [
-    { key: 'year2026', label: '2026年', test: p => p.year === 2026 },
+    ...YEARS.map(y => ({ key: 'y' + y, label: y + '年', test: p => p.year === y })),
     { key: 'jieqi', label: '节气', test: p => /立春|雨水|惊蛰|春分|清明|谷雨|立夏|小满|芒种|夏至|小暑|大暑|立秋|处暑|白露|秋分|寒露|霜降|立冬|小雪|大雪|冬至|小寒|大寒/.test(p.title || '') },
     { key: 'nianjie', label: '年节', test: p => /元旦|春节|新年|除夕|元宵|端午|七夕|中秋|重阳|国庆|六一|母亲节|父亲节/.test(p.title || '') },
     { key: 'siqin', label: '思亲', test: p => /思亲|思念|怀念|忆|想念|故里|他乡|乡愁|母亲|父亲/.test(p.title || '') },
@@ -865,14 +951,17 @@
 
 /* ---------- 上下滑动切换上下首（p/ 单页） ---------- */
 (() => {
-  const navLeft = document.querySelector('.nav-mid') || document.querySelector('.nav-left');
-  if (!navLeft) return;
-  const links = [...navLeft.querySelectorAll('a')];
-  if (links.length < 2) return;
-  const href = (l) => l && !l.hasAttribute('aria-disabled') ? l.getAttribute('href') : null;
+  // 实际导航在 .bottombar-nav 里，旧版找 .nav-mid/.nav-left 永远匹配不到
+  const nav = document.querySelector('.bottombar-nav');
+  if (!nav) return;
+  const linkOf = (txt) => [...nav.querySelectorAll('a')].find(a => a.textContent.trim() === txt);
+  const prevLink = linkOf('上一首');
+  const nextLink = linkOf('下一首');
+  if (!prevLink || !nextLink) return;
+  const getHref = (l) => l && !l.hasAttribute('aria-disabled') ? l.getAttribute('href') : null;
   let y0 = null, t0 = 0;
-  const THRESHOLD = 60;   // 滑动 70px 触发
-  const MS = 700;         // 700ms 内完成
+  const THRESHOLD = 60;   // 滑动 60px 触发
+  const MS = 900;         // 900ms 内完成
   document.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) return;
     y0 = e.touches[0].clientY;
@@ -883,10 +972,9 @@
     const dy = e.changedTouches[0].clientY - y0;
     const dt = Date.now() - t0;
     y0 = null;
-    if (Math.abs(dy) < THRESHOLD || dt > 900) return;
+    if (Math.abs(dy) < THRESHOLD || dt > MS) return;
     // 向上滑 = 下一首，向下滑 = 上一首（dy<0 向上）
-    const target = dy < 0 ? links[1] : links[0];
-    const url = href(target);
+    const url = getHref(dy < 0 ? nextLink : prevLink);
     if (url) location.href = url;
   }, { passive: true });
   // 桌面滚轮：向上滚=上一首、向下滚=下一首（节流防止误触）
@@ -895,7 +983,37 @@
     const now = Date.now();
     if (now - lastWheel < 1200) return;
     lastWheel = now;
-    const url = e.deltaY > 0 ? href(links[1]) : href(links[0]);
+    const url = getHref(e.deltaY > 0 ? nextLink : prevLink);
     if (url) location.href = url;
   }, { passive: true });
+})();
+
+/* ---------- 竖排诗块自适应：列数太多时整体等比缩小，避免标题/诗句被屏幕边缘裁切 ---------- */
+(() => {
+  const fitAll = () => {
+    for (const el of document.querySelectorAll('.poem')) {
+      const v = el.querySelector('.verse');
+      if (!v) continue;
+      // 先恢复原始布局再测量，避免缩放后越测越小
+      v.style.transform = '';
+      const kids = [...v.children].filter(k => k.getBoundingClientRect().width > 0);
+      if (kids.length < 2) continue;
+      const rects = kids.map(k => k.getBoundingClientRect());
+      const minL = Math.min(...rects.map(r => r.left));
+      const maxR = Math.max(...rects.map(r => r.right));
+      const w = maxR - minL;
+      const avail = Math.min(window.innerWidth, document.documentElement.clientWidth) - 8;
+      if (w > avail + 1) {
+        const s = Math.max(0.6, avail / w);
+        v.style.transformOrigin = 'top center';
+        v.style.transform = `scale(${s})`;
+      }
+    }
+  };
+  let fitT = 0;
+  const scheduleFit = () => { clearTimeout(fitT); fitT = setTimeout(fitAll, 100); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitAll());
+  window.addEventListener('load', fitAll);
+  window.addEventListener('resize', scheduleFit);
+  window.addEventListener('orientationchange', scheduleFit);
 })();

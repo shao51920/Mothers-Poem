@@ -195,7 +195,7 @@ async function processImages() {
 }
 
 /* ---------- 页面片段 ---------- */
-function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false, bgSlug = null } = {}) {
+function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false, bgSlug = null, pageHref = null } = {}) {
   // 过滤：body 首行若与标题相同（重复标题行），不当作诗句列
   const rawCols = toColumns(p.body);
   const titleNorm = (p.title || '').replace(/[，。；！？、\s]/g, '');
@@ -236,7 +236,7 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
 
   return `
     <section class="${classes.join(' ')}" id="${p.slug}" data-index="${i}" data-total="${total}"
-      data-slug="${p.slug}" data-title="${ESC(p.title)}" data-date="${ESC(p.date)}"
+      data-slug="${p.slug}"${pageHref ? ` data-page="${ESC(pageHref)}"` : ''} data-title="${ESC(p.title)}" data-date="${ESC(p.date)}"
       data-lines="${linesJson}">
       ${noImg ? '<div class="bg plain-bg"></div>' : `<div class="bg"><img src="${src}"${srcset ? ` srcset="${srcset}" sizes="100vw"` : ''}${dimAttr}
         alt="${ESC(p.title)} — 据诗意生成的 AI 水墨插画"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div>`}
@@ -388,6 +388,7 @@ const todaySection = poemSection(
     eager: true, headingLevel: 1, root: '',
     noImg: !todayHasImg,
     titleLink: null,
+    pageHref: todayHref,
   }
 ).replace(/class="poem /, `class="poem ${todayHasImg ? '' : 'plain '}`);
 
@@ -433,7 +434,7 @@ poems.forEach((p, i) => {
   const desc = `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`;
   const inner = `${topbar()}
 <main class="stage">
-${poemSection(p, i, total, { eager: true, headingLevel: 1 })}
+${poemSection(p, i, total, { eager: true, headingLevel: 1, pageHref: `${p.slug}.html` })}
 </main>`;
   // 按 poemsAll 时间序找邻居
   const fIdx = allIndexFeatured.get(p.slug);
@@ -555,8 +556,8 @@ for (const p of poemsAll) {
   const hasImg = fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`);
   // 有配图：用 v-top 版式（上方留白压诗）+ rules 竖线，与 2026 年一致
   const sectionHtml = hasImg
-    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../' }).replace('class="poem ', 'class="poem v-top rules ')
-    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG }).replace('class="poem ', 'class="poem defaultbg rules ');
+    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', pageHref: `p/${p.slug}.html` }).replace('class="poem ', 'class="poem v-top rules ')
+    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG, pageHref: `p/${p.slug}.html` }).replace('class="poem ', 'class="poem defaultbg rules ');
   const inner = `${topbar('../')}
 <main class="stage">
 ${sectionHtml}

@@ -707,7 +707,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   animation:none !important;
 }
 .mulu-title-main{
-  font-size:clamp(20px,5vw,30px);   /* 比之前收小，给轮盘腾空间 */
+  font-size:clamp(26px,6.4vw,38px);   /* 加大：四字更醒目 */
   font-weight:700;
   letter-spacing:.28em;
   line-height:1.15;
@@ -1159,19 +1159,9 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 }
 .mulu-half + .mulu-half{
   position:relative;
-  border-top:none;
   margin-top:2px;
   padding-top:4px;
-}
-/* 分割线：向右延伸，靠近右侧滚动指示点 */
-.mulu-half + .mulu-half::before{
-  content:"";
-  position:absolute;
-  left:0;
-  right:0;
-  top:0;
-  height:1px;
-  background:rgba(166,58,47,.14);
+  border-top:1px solid rgba(166,58,47,.22) !important;
 }
 .mulu-half .mulu-panel-head{
   flex:0 0 auto;
