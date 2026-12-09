@@ -441,7 +441,7 @@
   img.src = ROOT + 'assets/img/' + pick.slug + '-1200.webp';
 })();
 
-let musicAudio = null, musicOn = false, curTrack = -1;
+let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
 
   // 页面一加载就把三首曲子预取进浏览器缓存（只下载不播放），
   // 这样自动播放或点开时不用再等网络，解决音乐迟迟不出来。
@@ -496,9 +496,15 @@ let musicAudio = null, musicOn = false, curTrack = -1;
   function setMusic(flag) {
     if (flag === musicOn) return;
     musicOn = flag;
+    userPaused = !flag;
     if (musicOn) {
+      // 由用户手势触发（点按钮 / 首次交互兜底），此时可以解除静音
+      const a = ensureMusic();
+      a.muted = false;
+      unmuted = true;
       playTrack(curTrack >= 0 ? curTrack : Math.floor(Math.random() * TRACKS.length), true);
       if (musicBtn) musicBtn.classList.add('on');
+      writeState({ on: true, unmuted: true });
     } else {
       if (musicAudio) fadeTo(musicAudio, 0);
       if (musicBtn) musicBtn.classList.remove('on');
@@ -526,12 +532,19 @@ let musicAudio = null, musicOn = false, curTrack = -1;
     } catch (e) {}
   };
 
-  // 打开页面即静音自动播放（绕开浏览器策略），
-  // 用户第一次任何交互（触摸/点击/滚动/按键）立刻解除静音并渐入音量。
+  // 打开页面即尝试自动播放；浏览器策略会拦截无交互的有声播放时，
+  // 先退回静音播放，用户第一次任何轻微交互（触摸/点击/滚动/按键）
+  // 立刻解除静音并渐入到 0.3（30% 音量）。
   // 关键：监听器不 once、不提前移除，确保 scroll 不会把 unmute 机会消耗掉。
   let unmuted = false;
-  function unmuteNow() {
-    if (unmuted || !musicAudio || !musicOn) return;
+  let lastKickTry = 0;
+
+  // 已在播放（静音）时：轻微交互就解除静音、渐入音量。
+  // 点音乐按钮本身不在此处理（由按钮自己的逻辑决定播/停）。
+  const onMusicBtn = (e) => !!(e && e.target && e.target.closest && e.target.closest('[data-action="music"]'));
+  function unmuteNow(e) {
+    if (onMusicBtn(e)) return;
+    if (!musicAudio || !musicOn || unmuted) return;
     unmuted = true;
     musicAudio.muted = false;
     musicAudio.volume = 0;
@@ -539,11 +552,26 @@ let musicAudio = null, musicOn = false, curTrack = -1;
     writeState({ unmuted: true });
   }
 
+  // 自动播放被彻底拒绝时：等第一次真正的用户手势，在手势调用栈里起播。
+  function kickPlay(e) {
+    if (onMusicBtn(e)) return;
+    if (!musicAudio || musicOn || userPaused) return;
+    const now = Date.now();
+    if (now - lastKickTry < 800) return;
+    lastKickTry = now;
+    setMusic(true);
+  }
+
   function bindUnmute() {
-    const evts = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown', 'wheel', 'scroll', 'mousemove'];
-    evts.forEach((ev) => {
+    const soft = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown', 'wheel', 'scroll', 'mousemove'];
+    soft.forEach((ev) => {
       window.addEventListener(ev, unmuteNow, { passive: true, capture: true });
       document.addEventListener(ev, unmuteNow, { passive: true, capture: true });
+    });
+    const acts = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'];
+    acts.forEach((ev) => {
+      window.addEventListener(ev, kickPlay, { passive: true, capture: true });
+      document.addEventListener(ev, kickPlay, { passive: true, capture: true });
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) unmuteNow(); });
   }
@@ -583,6 +611,7 @@ let musicAudio = null, musicOn = false, curTrack = -1;
     // 其他页面尊重用户在上一页的暂停选择。
     if (!isHome && st && st.on === false) {
       musicOn = false;
+      userPaused = true;   // 尊重用户在上一页的暂停，别被滚动/轻触唤醒
       if (musicBtn) musicBtn.classList.remove('on');
       return;
     }
@@ -607,25 +636,17 @@ let musicAudio = null, musicOn = false, curTrack = -1;
       else a2.addEventListener('loadedmetadata', seek, { once: true });
     }
 
-    // 上一页已解除静音 → 本页直接有声（浏览器可能仍要求一次交互，失败则回退静音）
+    // 先直接尝试「有声」自动播放：浏览器若已信任本站（MEI 达标 / 微信桥 / 站内跳转），
+    // 打开就能直接响，不需要点一下。
     const wasUnmuted = !!(resume && st.unmuted);
-    a2.muted = !wasUnmuted;
+    a2.muted = false;
     a2.volume = wasUnmuted ? 0 : TARGET_VOL;
 
     bindUnmute();
     startSaving();
 
-    a2.play().then(() => {
-      musicOn = true;
-      if (musicBtn) musicBtn.classList.add('on');
-      if (wasUnmuted) {
-        unmuted = true;
-        a2.volume = 0;
-        fadeTo(a2, TARGET_VOL);
-      }
-      writeState({ on: true, track: curTrack, time: a2.currentTime, unmuted: wasUnmuted });
-    }).catch(() => {
-      // 有声播放被拒 → 退回静音播放
+    const mutedFallback = () => {
+      // 有声被拒 → 先静音自动播放，任意一次轻微交互再渐入音量
       a2.muted = true;
       a2.volume = TARGET_VOL;
       a2.play().then(() => {
@@ -633,17 +654,37 @@ let musicAudio = null, musicOn = false, curTrack = -1;
         if (musicBtn) musicBtn.classList.add('on');
         writeState({ on: true, track: curTrack, time: a2.currentTime, unmuted: false });
       }).catch(() => {
-        // 连静音都拒：等交互
-        const kick = () => {
-          musicOn = false;
-          setMusic(true);
-          window.removeEventListener('pointerdown', kick);
-          window.removeEventListener('touchstart', kick);
-        };
-        window.addEventListener('pointerdown', kick, { once: true });
-        window.addEventListener('touchstart', kick, { once: true });
+        // 连静音都被拒：保持待命，等第一次用户手势（kickPlay）
+        musicOn = false;
+        if (musicBtn) musicBtn.classList.remove('on');
       });
-    });
+    };
+
+    a2.play().then(() => {
+      musicOn = true;
+      unmuted = true;
+      if (musicBtn) musicBtn.classList.add('on');
+      if (wasUnmuted) { a2.volume = 0; fadeTo(a2, TARGET_VOL); }
+      else { a2.volume = TARGET_VOL; }
+      writeState({ on: true, track: curTrack, time: a2.currentTime, unmuted: true });
+    }).catch(mutedFallback);
+
+    // 微信内置浏览器（尤其 iOS）：桥就绪那一刻允许直接有声播放
+    if (isWeChat) {
+      const wxGo = () => {
+        if (!musicAudio || userPaused) return;
+        musicAudio.muted = false;
+        musicAudio.volume = TARGET_VOL;
+        musicAudio.play().then(() => {
+          musicOn = true;
+          unmuted = true;
+          if (musicBtn) musicBtn.classList.add('on');
+          writeState({ on: true, track: curTrack, time: musicAudio.currentTime, unmuted: true });
+        }).catch(() => {});
+      };
+      if (typeof WeixinJSBridge !== 'undefined') wxGo();
+      else document.addEventListener('WeixinJSBridgeReady', wxGo, false);
+    }
   }
 
   // 切诗不换曲（onPoemEnter 保留空实现：切诗时音乐继续播，不换曲）
@@ -878,15 +919,14 @@ let musicAudio = null, musicOn = false, curTrack = -1;
   if (!wheel) return;
   const panels = [...wheel.querySelectorAll('.mulu-panel')];
   if (!panels.length) return;
+  // 指示点按「年份」计数（每屏两个年份），不是按屏
+  const halves = [...wheel.querySelectorAll('.mulu-half')];
+  const halfPanel = halves.map(h => panels.indexOf(h.closest('.mulu-panel')));
 
   // 生成右侧指示点
   const dots = document.createElement('div');
   dots.className = 'mulu-dots';
-  panels.forEach((_, i) => {
-    const s = document.createElement('span');
-    if (i === 0) s.className = 'on';
-    dots.appendChild(s);
-  });
+  halves.forEach(() => dots.appendChild(document.createElement('span')));
   document.body.appendChild(dots);
   const dotEls = [...dots.children];
 
@@ -899,7 +939,8 @@ let musicAudio = null, musicOn = false, curTrack = -1;
       const d = Math.abs(pn.offsetTop - top);
       if (d < bestD) { bestD = d; best = i; }
     });
-    dotEls.forEach((d, i) => d.classList.toggle('on', i === best));
+    // 当前屏内的年份点一起亮（每屏通常两个点）
+    dotEls.forEach((d, i) => d.classList.toggle('on', halfPanel[i] === best));
   };
   // 记住滚动位置：从目录点进诗页再返回时，回到原处
   const SKEY = 'mulu:scroll';
