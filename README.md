@@ -7,7 +7,7 @@
 - 悬浮操作栏：常驻底部，3 秒无操作自动隐藏，一碰（滑动/点击）就重新出现，不挡画面。
 - 一键「分享」：微信里走右上角「···」转发/分到朋友圈；手机其它浏览器调用系统分享；电脑上复制标题+诗句+链接到剪贴板。每首诗都有独立链接，单独转发很清楚。
 - 一键「保存」：当场用 canvas 画一张竖版诗卡（1080x1620），长按保存后发亲戚群、朋友圈。
-- 背景音乐：3 首轻音乐（music-canon / music-liuguang / music-qingjing）顺序轮播播放，切换诗页不打断。
+- 背景音乐：3 首轻音乐（music-guzheng 古筝《高山流水》 / music-liuguang / music-qingjing）顺序轮播播放，切换诗页不打断。
 - 目录页（mulu.html）：年份倒序排列（今年在最上面，2013 年在最下面），顶栏有放大镜搜索入口，覆盖全部 435 首（标题/首句/正文都能搜）。
 - PWA 离线缓存：注册 sw.js，页面 network-first（保证更新）、静态资源 cache-first（秒开），可以添加到手机桌面当 App 打开。
 - 图片优化：精选十首配图是 webp（1200/800 两档），首屏图预加载（preload + fetchpriority=high）减少白屏，其余图懒加载（loading="lazy"）；全部 435 首（含非精选）都有各自的 OG 分享卡图，微信/朋友圈转发时标题、封面、简介齐全。
@@ -35,7 +35,7 @@ assets/
   app.js               进场动效、分享、生成分享卡、音乐轮播、目录搜索、悬浮栏自动隐藏
   LXGWWenKaiTitle.woff2  标题书法字体（霞鹜文楷，子集化）
   search-index.json    目录页搜索索引（build.mjs 生成，覆盖全部 435 首）
-  music-canon.mp3 / music-liuguang.mp3 / music-qingjing.mp3   背景音乐（3 首轮播）
+  music-guzheng.mp3 / music-liuguang.mp3 / music-qingjing.mp3   背景音乐（3 首轮播；古筝曲为 1969 年王粤生《高山流水》录音，录音保护期已过）
   img/                 精选十首专属配图（1200/800 webp + OG 图）与 icon-192/512.png
   og/                  其余 425 首的 OG 分享卡图（程序自动生成的文字卡，非 AI 配图）
 p/                     全量诗单页（425 个，p-<tid>.html 命名，对应全量诗库里非精选的部分）

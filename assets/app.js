@@ -392,7 +392,7 @@
   const _probe = document.createElement('audio');
   const OPUS_OK = !!(_probe.canPlayType && _probe.canPlayType('audio/ogg; codecs=opus'));
   const TRACKS = [
-    OPUS_OK ? 'music-canon.ogg' : 'music-canon.mp3',
+    OPUS_OK ? 'music-guzheng.ogg' : 'music-guzheng.mp3',
     OPUS_OK ? 'music-liuguang.ogg' : 'music-liuguang.mp3',
     OPUS_OK ? 'music-qingjing.ogg' : 'music-qingjing.mp3',
   ].map(t => ROOT + 'assets/' + t);
@@ -620,9 +620,9 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       writeState({ on: true });
     }
 
-    // 续播：沿用上一页的曲目与进度
+    // 续播：沿用上一页的曲目与进度；首页首次打开固定从古筝曲开始
     const resume = st && st.on && typeof st.track === 'number' && st.track >= 0;
-    curTrack = resume ? st.track : Math.floor(Math.random() * TRACKS.length);
+    curTrack = resume ? st.track : (isHome ? 0 : Math.floor(Math.random() * TRACKS.length));
     a2.src = TRACKS[curTrack];
     if (resume && st.time > 0) {
       const seek = () => {
