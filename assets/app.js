@@ -84,8 +84,12 @@
     const t = el?.dataset.title || document.title;
     return `${t} · 严美珠`;
   };
+  const parseLines = (el) => {
+    // data-lines 是 JSON 字符串；容错处理，避免个别页面数据异常时整个分享/海报功能崩溃
+    try { return JSON.parse(el?.dataset.lines || '[]'); } catch { return []; }
+  };
   const shareText = (el) => {
-    const lines = JSON.parse(el?.dataset.lines || '[]');
+    const lines = parseLines(el);
     return lines.length ? lines[0].replace(/[，。；]$/, '') : '';
   };
 
@@ -226,7 +230,7 @@
 
     // 竖排正文
     const title = el.dataset.title || '';
-    const lines = JSON.parse(el.dataset.lines || '[]');
+    const lines = parseLines(el);
     const dateRaw = el.dataset.date || '';
     // 日期统一成 2025.03.24 格式（与单页一致）
     const date = dateRaw.replace(/^(\d{4})年(\d{2})月(\d{2})日$/, '$1.$2.$3');

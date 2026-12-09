@@ -215,7 +215,9 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
   const rawCols = toColumns(p.body);
   const titleNorm = (p.title || '').replace(/[，。；！？、\s]/g, '');
   const cols = rawCols.filter(c => c.replace(/[，。；！？、\s]/g, '') !== titleNorm);
-  const linesJson = JSON_SAFE(cols).replace(/&/g, '&amp;');
+  // data-lines 放在 HTML 双引号属性里：必须把 " < > & 转成实体，浏览器读 dataset 时会自动还原
+  // 不能用 JSON_SAFE（它只转义 < >，不转义 "），否则属性值会在内部引号处被截断，JSON.parse 报 "Unexpected end of JSON input"
+  const linesJson = ESC(JSON.stringify(cols));
   const imgSlug = bgSlug || p.slug;
   const srcset = fs.existsSync(`assets/img/${imgSlug}-800.webp`)
     ? `${root}assets/img/${imgSlug}-800.webp 800w, ${root}assets/img/${imgSlug}-1200.webp 1200w`
