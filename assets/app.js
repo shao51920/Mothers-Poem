@@ -90,7 +90,7 @@
   };
   const shareText = (el) => {
     const lines = parseLines(el);
-    return lines.length ? lines[0].replace(/[，。；]$/, '') : '';
+    return lines.length ? lines[0].replace(/\*/g, '').replace(/[，。；]$/, '') : '';
   };
 
   async function doShare() {
@@ -157,12 +157,22 @@
     g.fillStyle = color;
     g.textAlign = 'center';
     g.textBaseline = 'top';
-    g.font = `${weight} ${size}px "KaiShu","KaiTi","STKaiti","Kaiti SC",楷体,serif`;
     const step = size * (1 + spacing);
     let cy = y;
+    // 数据里的 *字* 是加粗标记：星号不画，标记段用粗体字重
+    const segs = [];
+    let bold = false, buf = [];
     for (const ch of [...text]) {
-      g.fillText(ch, x, cy);
-      cy += step;
+      if (ch === '*') { if (buf.length) { segs.push({ b: bold, t: buf.join('') }); buf = []; } bold = !bold; continue; }
+      buf.push(ch);
+    }
+    if (buf.length) segs.push({ b: bold, t: buf.join('') });
+    for (const seg of segs) {
+      g.font = `${seg.b ? '700' : weight} ${size}px "KaiShu","KaiTi","STKaiti","Kaiti SC",楷体,serif`;
+      for (const ch of [...seg.t]) {
+        g.fillText(ch, x, cy);
+        cy += step;
+      }
     }
     return cy;
   }

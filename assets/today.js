@@ -24,7 +24,7 @@
 
   const linesJson = esc(JSON.stringify(p.l));
 
-  const colHtml = p.l.map((c, i) => `<p class="col" style="--i:${i + 1}">${esc(c)}</p>`).join('\n        ');
+  const colHtml = p.l.map((c, i) => `<p class="col" style="--i:${i + 1}">${esc(c).replace(/\*([^*]+)\*/g, '<b>$1</b>')}</p>`).join('\n        ');
 
   const srcset = `assets/img/${p.i}-800.webp 800w, assets/img/${p.i}-1200.webp 1200w`;
   const dimAttr = p.w ? ` width="${p.w}" height="${p.h}"` : '';

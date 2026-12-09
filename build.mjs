@@ -236,7 +236,9 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
 
   const T = headingLevel;
   let delay = 1;
-  const colHtml = cols.map(c => `<p class="col" style="--i:${delay++}">${ESC(c)}</p>`).join('\n        ');
+  // *字* 标记 → <b>粗体</b>（数据层用星号标记，HTML 层转粗体；海报/搜索各自处理）
+  const rich = (t) => ESC(t).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+  const colHtml = cols.map(c => `<p class="col" style="--i:${delay++}">${rich(c)}</p>`).join('\n        ');
 
   // 布局
   const L = layoutOverride || LAYOUT[p.slug] || { v: 'right' };
@@ -723,11 +725,12 @@ fs.writeFileSync('manifest.webmanifest', JSON.stringify({
 }, null, 2), 'utf8');
 
 // 搜索索引：标题/正文关键词 → 页面（供目录页搜索框用）
+const stripStar = (t) => (t || '').replace(/\*/g, '');
 const searchIndex = poemsAll.map(p => ({
   slug: p.slug,
   title: p.title,
-  firstLine: (p.body || '').split('\n')[0] || '',
-  body: (p.body || '').replace(/\n/g, '').slice(0, 60),
+  firstLine: stripStar((p.body || '').split('\n')[0] || ''),
+  body: stripStar((p.body || '')).replace(/\n/g, '').slice(0, 60),
   date: dayDate(p),
   year: new Date(p.ts * 1000).getFullYear(),
   featured: featuredSlugs.has(p.slug),
