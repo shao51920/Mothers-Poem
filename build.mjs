@@ -329,7 +329,7 @@ function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = n
   <nav class="bottombar-nav">${items.join('')}</nav>`;
 }
 
-function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'index,follow,max-image-preview:large', bodyClass = '', inner, bottom, head = '', root = '', preloadSlug = '' }) {
+function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'index,follow,max-image-preview:large', bodyClass = '', inner, bottom, head = '', root = '', preloadSlug = '', ogType = 'article' }) {
   // 响应式预载：手机(≤1024px)预载 -800 小图、桌面预载 -1200，与 <picture> 口径完全一致，否则会预载错图
   let preloadTag = '';
   if (preloadSlug && fs.existsSync(`assets/img/${preloadSlug}-1200.webp`)) {
@@ -351,7 +351,7 @@ function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'inde
 <link rel="canonical" href="${ESC(canonical)}">
 <meta name="theme-color" content="#f7f3e9">
 <meta name="format-detection" content="telephone=no">
-<meta property="og:type" content="article">
+<meta property="og:type" content="${ESC(ogType)}">
 <meta property="og:site_name" content="${ESC(cfg.title)}">
 <meta property="og:title" content="${ESC(title)}">
 <meta property="og:description" content="${ESC(desc)}">
@@ -398,21 +398,66 @@ const featuredSlugs = new Set(poems.map(p => p.slug));
 // 精选页在 poemsAll 里的时间序索引（用于上下首）
 const allIndexFeatured = new Map(poemsAll.map((x, i) => [x.slug, i]));
 
-// index.html —— 今日推荐（每天从 2026 年的诗里挑一首，按日期序号轮换）
+// index.html —— 今日推荐（前端按天轮换，不再写死）
 const introHeading = `读妈妈的诗`;
 const introText = `这里是梅州诗人严美珠的原创诗文小站，一共 ${poemsAll.length} 首。
 
 她把日子写成了诗。`;
 
-// 今日推荐候选：2026 年、有配图的诗（无图也可以，但优先有图）
-const recPool = poemsAll.filter(p => new Date(p.ts * 1000).getFullYear() === 2026);
-const poolFinal = recPool.length ? recPool : poemsAll;
-// 按「年内第几天」轮换，同一天所有人看到同一首
+/*
+ * 今日推荐候选池：全站所有「有配图」的诗，不再只限 2026 年。
+ * 有图优先，无图的兜底（保证池子永不空）。
+ * 排序固定（按时间倒序），保证同一份构建产物里索引稳定。
+ */
+const withImg = poemsAll.filter(p => fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`));
+const todayPool = (withImg.length ? withImg : poemsAll).slice()
+  .sort((a, b) => b.ts - a.ts);
+
+// 构建期先算一个「今天」的，用于首屏静态内容与 meta（前端会用 today.js 覆盖成真正的今天）
 const yearStart = new Date(new Date().getFullYear(), 0, 1);
 const dayOfYear = Math.floor((Date.now() - yearStart.getTime()) / 86400000);
-const todayPoem = poolFinal[((dayOfYear % poolFinal.length) + poolFinal.length) % poolFinal.length];
+const todayPoem = todayPool[((dayOfYear % todayPool.length) + todayPool.length) % todayPool.length];
 const todayHref = featuredSlugs.has(todayPoem.slug) ? `${todayPoem.slug}.html` : `p/${todayPoem.slug}.html`;
 const todayHasImg = fs.existsSync(`img/${todayPoem.slug}.webp`) || fs.existsSync(`img/${todayPoem.slug}.png`);
+
+/*
+ * 候选池数据：只存每首必需的几个字段（约 20KB），由 assets/today.js
+ * 在浏览器里按「今天是第几天」自己拼诗块 —— 不用每天重新构建，也不会锁死在某个年份。
+ * 只收带图的诗，避免首页出现空白纸页。
+ */
+const todayPoolData = todayPool
+  .filter(p => fs.existsSync(`assets/img/${p.slug}-1200.webp`))
+  .map(p => {
+    const cols = toColumns(p.body).filter(c =>
+      c.replace(/[，。；！？、\s]/g, '') !== (p.title || '').replace(/[，。；！？、\s]/g, ''));
+    const L = LAYOUT[p.slug] || { v: 'right' };
+    const cls = [];
+    if (L.rules) cls.push('rules');
+    if (L.air) cls.push('air');
+    if (L.tag) cls.push('tagged');
+    if (L.sink) cls.push('sink');
+    if (L.sky) cls.push('sky');
+    if (L.defaultbg) cls.push('defaultbg');
+    if (L.blank) cls.push('blank-' + L.blank);
+    const dim = imgMeta[p.slug] || {};
+    return {
+      s: p.slug,
+      t: p.title,
+      d: p.date,
+      f: niceDate(p),
+      a: cfg.author,
+      p: featuredSlugs.has(p.slug) ? `${p.slug}.html` : `p/${p.slug}.html`,
+      i: p.slug,
+      v: L.v || 'right',
+      c: cls.join(' '),
+      l: cols,
+      w: dim.outW || 0,
+      h: dim.outH || 0,
+      o: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
+    };
+  });
+
+const todayPoolJson = JSON_SAFE(todayPoolData);
 
 const todaySection = poemSection(
   { ...todayPoem, body: todayPoem.body },
@@ -428,7 +473,8 @@ const todaySection = poemSection(
 const indexInner = `${topbar('', { hideMulu: true })}
 <main class="stage">
   <div class="today-badge">今日推荐</div>
-${todaySection}
+  <div class="today-mount">${todaySection}</div>
+<script>window.__TODAY_POOL__ = ${todayPoolJson};</script>
 </main>
 ${introDialog()}`;
 
@@ -441,15 +487,16 @@ fs.writeFileSync('index.html', html({
     : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   preloadSlug: todayHasImg ? todayPoem.slug : '',
   ogImageAlt: `${todayPoem.title} — 诗意水墨插画`,
+  ogType: 'website',
   inner: indexInner,
   bottom: bottomBar({ showIntro: true, showRandom: true }),
-  head: `<script type="application/ld+json">${JSON_SAFE({
+  head: `<script src="assets/today.js" defer></script>
+<script type="application/ld+json">${JSON_SAFE({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: cfg.title,
     description: cfg.description,
     inLanguage: 'zh-CN',
-    // 只列最近 50 首：全量 440 条让首页多出几十 KB，且 sitemap/目录页已完整收录
     hasPart: poemsAll.slice(0, 50).map(p => ({
       '@type': 'CreativeWork',
       name: p.title,
@@ -459,7 +506,7 @@ fs.writeFileSync('index.html', html({
     })),
   })}</script>`,
 }), 'utf8');
-console.log(`✓ index.html（今日推荐：${todayPoem.title}）`);
+console.log(`✓ index.html（今日推荐前端轮换，候选池 ${todayPool.length} 首；构建期示例：${todayPoem.title}）`);
 
 // 每首一页
 poems.forEach((p, i) => {
@@ -575,12 +622,13 @@ const lastAll = poemsAll[poemsAll.length - 1] || firstPoem;
 const muluBottom = bottomBar({ noShare: true, showIntro: true, showFind: true, showMulu: false });
 fs.writeFileSync('mulu.html', html({
   title: `全诗目录 · ${cfg.title}`,
-  desc: `${cfg.title}，${cfg.author} 全诗 ${poemsAll.length} 首，${dayDate(firstAll)} — ${dayDate(lastAll)} 按时间排列。`,
+  desc: `${cfg.title}，${cfg.author}原创诗文全 ${poemsAll.length} 首，从 ${firstAll.date || ''} 到 ${lastAll.date || ''}，按时间排列。`,
   canonical: `${cfg.siteUrl}/mulu.html`,
   ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   inner: muluInner,
   bottom: muluBottom,
   bodyClass: 'is-mulu',
+  ogType: 'website',
 }), 'utf8');
 console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份行）`);
 

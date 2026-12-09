@@ -400,8 +400,8 @@
   const _probe = document.createElement('audio');
   const OPUS_OK = !!(_probe.canPlayType && _probe.canPlayType('audio/ogg; codecs=opus'));
   const TRACKS = [
-    OPUS_OK ? 'music-guzheng.ogg' : 'music-guzheng.mp3',
     OPUS_OK ? 'music-liuguang.ogg' : 'music-liuguang.mp3',
+    OPUS_OK ? 'music-canon.ogg' : 'music-canon.mp3',
     OPUS_OK ? 'music-qingjing.ogg' : 'music-qingjing.mp3',
   ].map(t => ROOT + 'assets/' + t);
   const TARGET_VOL = 0.1;   // 打开即播，音量 10%
@@ -475,7 +475,12 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       if (musicBtn) musicBtn.classList.add('on');
       writeState({ on: true, unmuted: true });
     } else {
-      if (musicAudio) fadeTo(musicAudio, 0);
+      // 暂停：立刻静音并暂停，避免渐隐期间 flush() 把 paused=false 误写成 on:true
+      if (musicAudio) {
+        clearInterval(musicAudio._fade);
+        musicAudio.volume = 0;
+        try { musicAudio.pause(); } catch (e) {}
+      }
       if (musicBtn) musicBtn.classList.remove('on');
       // 只有用户真的点了按钮才记暂停；切页/卸载不走这里
       try {
@@ -557,11 +562,12 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       }
     }, 2000);
     const flush = () => {
-      // 关键：只要 audio 存在且曲目有效就保存，不依赖 musicOn
-      //（旧页面卸载时 musicOn 可能已被置 false，会把暂停状态误写进去）
+      // 只要 audio 存在且曲目有效就保存，不依赖 musicOn
+      // 用户明确暂停过（userPaused）时，无论 audio.paused 是否已生效，都记为暂停
       if (musicAudio && curTrack >= 0) {
+        const wasOn = userPaused ? false : (musicAudio.paused ? false : true);
         writeState({
-          on: musicAudio.paused ? (readState()?.on ?? true) : true,
+          on: wasOn,
           track: curTrack,
           time: musicAudio.currentTime || 0,
           unmuted,
@@ -576,24 +582,19 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
   function tryAutoplay() {
     const st = readState();
     const a2 = ensureMusic();
-    const isHome = !!document.querySelector('.today-badge');
 
-    // 首页总是自动播放（打开网站就该响）；
-    // 其他页面尊重用户在上一页的暂停选择。
-    if (!isHome && st && st.on === false) {
+    // 尊重用户上次的暂停：任何页面（包括首页）暂停过就不要再自动响。
+    // 用户主动点播放按钮才会重新开始（setMusic 里会清掉这个标记）。
+    if (st && st.on === false) {
       musicOn = false;
-      userPaused = true;   // 尊重用户在上一页的暂停，别被滚动/轻触唤醒
+      userPaused = true;   // 别被滚动/轻触唤醒
       if (musicBtn) musicBtn.classList.remove('on');
       return;
     }
-    // 首页清掉旧的暂停标记，让后续页面恢复"在播"语义
-    if (isHome && st && st.on === false) {
-      writeState({ on: true });
-    }
 
-    // 续播：沿用上一页的曲目与进度；首页首次打开固定从古筝曲开始
+    // 续播：沿用上一页的曲目与进度；首次打开从第一首开始
     const resume = st && st.on && typeof st.track === 'number' && st.track >= 0;
-    curTrack = resume ? st.track : (isHome ? 0 : Math.floor(Math.random() * TRACKS.length));
+    curTrack = resume ? st.track : 0;
     a2.src = TRACKS[curTrack];
     if (resume && st.time > 0) {
       const seek = () => {

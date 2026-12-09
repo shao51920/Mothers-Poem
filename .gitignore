@@ -1,32 +1,46 @@
-# 本机临时物 / 不该进仓库的东西
+# ── 工作目录与截图（不进仓库、不随站点发布）──
+shots/
+shots[0-9]*/
+agnes-out/
+art2026/
+2026年全部19首诗配图/
 node_modules/
 .browser-profile/
-agnes-out/
 qx/
-shots/
-shots2/
-shots3/
-shots4/
-shots5/
 send/
 send2/
 video/
-/img/
 legacy/
 deliver/
-*.log
-.DS_Store
-Thumbs.db
+/img/
+.tmp/
+.tools/
+.omo/
 
-# 备份文件与生成中间物
+# ── 备份与中间产物 ──
 *.bak
-*.bak2
+*.bak[0-9]*
+*.bak3
 content/*.bak
 content/*.bak2
+content/*.bak3
+*.log
+nohup.out
+*.tmp
 
-# 内部说明与聊天截图（含私人信息，不随站点公开发布）
+# ── 历史遗留的分享卡（构建已不再生成，425 张旧卡已下线）──
+assets/og/
+
+# ── 本机系统文件 ──
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── 内部说明与聊天截图（含私人信息）──
 新增8首配图任务.md
 生图标准.md
 配图生成规则.md
 来自小豆的会话*.png
 *_原图备份*
+*.xlsx
+*.csv

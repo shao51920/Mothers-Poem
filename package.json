@@ -2,12 +2,22 @@
   "name": "meizhu-poems",
   "version": "1.0.0",
   "private": true,
-  "description": "美珠诗集 · 静态站生成器",
+  "type": "module",
+  "description": "严美珠诗集 — 静态诗站",
   "scripts": {
-    "build": "node build.mjs",
-    "serve": "node serve.mjs"
+    "build": "node build.mjs && node subset-fonts.mjs",
+    "build:only": "node build.mjs",
+    "subset": "node subset-fonts.mjs",
+    "check:links": "node check-links.mjs",
+    "check": "node check-links.mjs && node prune-images.mjs",
+    "serve": "node serve.mjs",
+    "prune": "node prune-images.mjs"
   },
   "devDependencies": {
-    "sharp": "^0.33.5"
-  }
+    "sharp": "^0.34.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "comment": "字体子集需要 Python 3 + fontTools（pip install fonttools）。缺失时 subset-fonts.mjs 会跳过并提示，页面回落全字集。"
 }
