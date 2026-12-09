@@ -1,7 +1,7 @@
 /* 美珠诗钞 — 轻量 PWA 离线缓存
  * 页面 network-first（保证更新），静态资源 stale-while-revalidate（秒开 + 后台自动更新）
  */
-const CACHE = 'meizhu-poems-v5';
+const CACHE = 'meizhu-poems-v6';
 const CORE = [
   './',
   './index.html',
