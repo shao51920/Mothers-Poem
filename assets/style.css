@@ -811,8 +811,8 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   height:calc(100svh - 216px);
   scrollbar-width:thin;
 }
-.mulu-track::-webkit-scrollbar{height:4px}
-.mulu-track::-webkit-scrollbar-thumb{background:rgba(166,58,47,.35); border-radius:2px}
+.mulu-track::-webkit-scrollbar{height:5px}
+.mulu-track::-webkit-scrollbar-thumb{background:rgba(166,58,47,.6); border-radius:3px}
 .mulu-track::-webkit-scrollbar-track{background:transparent}
 .mulu-item{
   writing-mode:vertical-rl;
@@ -1168,7 +1168,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   position:absolute;
   left:6px;
   right:6px;
-  top:-4px;
+  top:0;
   height:2px;
   background:rgba(166,58,47,.38);
   z-index:5;
