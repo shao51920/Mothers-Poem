@@ -453,13 +453,23 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
     }, ms);
   }
 
-  function playTrack(idx, fade = false) {
+  function playTrack(idx, fade = false, forceMp3 = false) {
     const a = ensureMusic();
     curTrack = idx;
-    a.src = TRACKS[curTrack];
+    let src = TRACKS[curTrack];
+    // 部分安卓内核（X5 等）canPlayType 报支持 opus-ogg 但实际播不出：
+    // ogg 起播失败时自动换同曲 mp3 再试一次，保证必响。
+    if (forceMp3) src = src.replace(/\.ogg$/, '.mp3');
+    a.src = src;
     a.currentTime = 0;
     a.volume = fade ? 0 : TARGET_VOL;
-    a.play().then(() => { if (fade) fadeTo(a, TARGET_VOL); }).catch(() => { musicOn = false; if (musicBtn) musicBtn.classList.remove('on'); });
+    a.play().then(() => {
+      if (fade) fadeTo(a, TARGET_VOL);
+    }).catch(() => {
+      if (!forceMp3 && /\.ogg$/.test(src)) { playTrack(idx, fade, true); return; }
+      musicOn = false;
+      if (musicBtn) musicBtn.classList.remove('on');
+    });
   }
 
   function setMusic(flag) {
@@ -516,14 +526,20 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
   // 已在播放（静音）时：轻微交互就解除静音、渐入音量。
   // 点音乐按钮本身不在此处理（由按钮自己的逻辑决定播/停）。
   const onMusicBtn = (e) => !!(e && e.target && e.target.closest && e.target.closest('[data-action="music"]'));
-  function unmuteNow(e) {
-    if (onMusicBtn(e)) return;
-    if (!musicAudio || !musicOn || unmuted) return;
+  // 解除静音并渐入音量；返回是否真正执行了
+  function unmuteCore() {
+    if (!musicAudio || !musicOn || unmuted) return false;
     unmuted = true;
     musicAudio.muted = false;
     musicAudio.volume = 0;
     fadeTo(musicAudio, TARGET_VOL);
     writeState({ unmuted: true });
+    if (musicBtn) musicBtn.classList.add('on');
+    return true;
+  }
+  function unmuteNow(e) {
+    if (onMusicBtn(e)) return;
+    unmuteCore();
   }
 
   // 自动播放被彻底拒绝时：等第一次真正的用户手势，在手势调用栈里起播。
@@ -618,12 +634,12 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
     startSaving();
 
     const mutedFallback = () => {
-      // 有声被拒 → 先静音自动播放，任意一次轻微交互再渐入音量
+      // 有声被拒 → 先静音自动播放，任意一次轻微交互再渐入音量。
+      // 注意：静音阶段用户听不到，按钮保持"未播放"样子，用户点一下按钮=真正出声。
       a2.muted = true;
       a2.volume = TARGET_VOL;
       a2.play().then(() => {
         musicOn = true;
-        if (musicBtn) musicBtn.classList.add('on');
         writeState({ on: true, track: curTrack, time: a2.currentTime, unmuted: false });
       }).catch(() => {
         // 连静音都被拒：保持待命，等第一次用户手势（kickPlay）
@@ -674,7 +690,12 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       const a = btn.dataset.action;
       if (a === 'share') doShare();
       else if (a === 'poster') showPoster();
-      else if (a === 'music') setMusic(!musicOn);
+      else if (a === 'music') {
+        // 静音自动播放进行中（音乐在播但没声）：第一次点按钮=解除静音出声，
+        // 而不是暂停——否则用户以为没响，点一下反而关了。
+        if (musicOn && !unmuted && unmuteCore()) return;
+        setMusic(!musicOn);
+      }
       else if (a === 'intro') {
         const m = document.querySelector('[data-intro-modal]');
         if (m) m.classList.add('on');
