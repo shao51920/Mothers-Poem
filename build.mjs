@@ -227,6 +227,12 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
     : `${root}img/${imgSlug}.png`;
   const dim = imgMeta[imgSlug] || {};
   const dimAttr = dim.outW ? ` width="${dim.outW}" height="${dim.outH}"` : '';
+  // 手机(≤1024px)固定拿 -800 小图(40-140KB)，桌面(≥1025px)才按 srcset 挑 1200 大图
+  const imgAttrs = `${dimAttr}
+        alt="${ESC(p.title)} — 据诗意生成的 AI 水墨插画"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"`;
+  const bgImgTag = fs.existsSync(`assets/img/${imgSlug}-800.webp`)
+    ? `<picture><source media="(max-width: 1024px)" srcset="${root}assets/img/${imgSlug}-800.webp" sizes="100vw" type="image/webp"><img src="${src}"${srcset ? ` srcset="${srcset}" sizes="(min-width: 1025px) 100vw"` : ''}${imgAttrs}></picture>`
+    : `<img src="${src}"${srcset ? ` srcset="${srcset}" sizes="100vw"` : ''}${imgAttrs}>`;
 
   const T = headingLevel;
   let delay = 1;
@@ -256,8 +262,7 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
     <section class="${classes.join(' ')}" id="${p.slug}" data-index="${i}" data-total="${total}"
       data-slug="${p.slug}"${pageHref ? ` data-page="${ESC(pageHref)}"` : ''} data-title="${ESC(p.title)}" data-date="${ESC(p.date)}"
       data-lines="${linesJson}">
-      ${noImg ? '<div class="bg plain-bg"></div>' : `<div class="bg"><img src="${src}"${srcset ? ` srcset="${srcset}" sizes="100vw"` : ''}${dimAttr}
-        alt="${ESC(p.title)} — 据诗意生成的 AI 水墨插画"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></div>`}
+      ${noImg ? '<div class="bg plain-bg"></div>' : `<div class="bg">${bgImgTag}</div>`}
       <div class="veil"></div>
       <div class="verse">
         ${verseInner}
@@ -325,11 +330,14 @@ function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = n
 }
 
 function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'index,follow,max-image-preview:large', bodyClass = '', inner, bottom, head = '', root = '', preloadSlug = '' }) {
-  // 响应式预载：必须与 <img srcset/sizes> 完全一致，否则手机端会预载错图、白下一张大图
+  // 响应式预载：手机(≤1024px)预载 -800 小图、桌面预载 -1200，与 <picture> 口径完全一致，否则会预载错图
   let preloadTag = '';
   if (preloadSlug && fs.existsSync(`assets/img/${preloadSlug}-1200.webp`)) {
     const has800 = fs.existsSync(`assets/img/${preloadSlug}-800.webp`);
-    preloadTag = `<link rel="preload" as="image" href="${root}assets/img/${preloadSlug}-1200.webp"${has800 ? ` imagesrcset="${root}assets/img/${preloadSlug}-800.webp 800w, ${root}assets/img/${preloadSlug}-1200.webp 1200w" imagesizes="100vw"` : ''} fetchpriority="high">`;
+    preloadTag = has800
+      ? `<link rel="preload" as="image" media="(max-width: 1024px)" href="${root}assets/img/${preloadSlug}-800.webp" fetchpriority="high">` +
+        `<link rel="preload" as="image" media="(min-width: 1025px)" href="${root}assets/img/${preloadSlug}-1200.webp" fetchpriority="high">`
+      : `<link rel="preload" as="image" href="${root}assets/img/${preloadSlug}-1200.webp" fetchpriority="high">`;
   }
   return `<!doctype html>
 <html lang="zh-CN">
@@ -468,6 +476,12 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1, pageHref: `${p.slug}.
   const featuredPrev = (fIdx != null && fIdx > 0) ? poemsAll[fIdx - 1] : null;
   const featuredNext = (fIdx != null && fIdx < poemsAll.length - 1) ? poemsAll[fIdx + 1] : null;
 
+  const pageBottom = bottomBar({
+    withNav: true,
+    prevHref: featuredPrev ? (featuredSlugs.has(featuredPrev.slug) ? `${featuredPrev.slug}.html` : `p/${featuredPrev.slug}.html`) : null,
+    nextHref: featuredNext ? (featuredSlugs.has(featuredNext.slug) ? `${featuredNext.slug}.html` : `p/${featuredNext.slug}.html`) : null,
+    showIntro: false,
+  });
   fs.writeFileSync(`${p.slug}.html`, html({
     title: `${p.title}｜${cfg.title}`,
     desc,
@@ -476,12 +490,7 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1, pageHref: `${p.slug}.
     ogImageAlt: `${p.title} — 诗意水墨插画`,
     preloadSlug: p.slug,
     inner,
-    bottom: bottomBar({
-      withNav: true,
-      prevHref: featuredPrev ? (featuredSlugs.has(featuredPrev.slug) ? `${featuredPrev.slug}.html` : `p/${featuredPrev.slug}.html`) : null,
-      nextHref: featuredNext ? (featuredSlugs.has(featuredNext.slug) ? `${featuredNext.slug}.html` : `p/${featuredNext.slug}.html`) : null,
-      showIntro: false,
-    }),
+    bottom: pageBottom,
     head: `<script type="application/ld+json">${JSON_SAFE({
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
@@ -563,13 +572,14 @@ ${introDialog()}`;
 
 const firstAll = poemsAll[0] || firstPoem;
 const lastAll = poemsAll[poemsAll.length - 1] || firstPoem;
+const muluBottom = bottomBar({ noShare: true, showIntro: true, showFind: true, showMulu: false });
 fs.writeFileSync('mulu.html', html({
   title: `全诗目录 · ${cfg.title}`,
   desc: `${cfg.title}，${cfg.author} 全诗 ${poemsAll.length} 首，${dayDate(firstAll)} — ${dayDate(lastAll)} 按时间排列。`,
   canonical: `${cfg.siteUrl}/mulu.html`,
   ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   inner: muluInner,
-  bottom: bottomBar({ noShare: true, showIntro: true, showFind: true, showMulu: false }),
+  bottom: muluBottom,
   bodyClass: 'is-mulu',
 }), 'utf8');
 console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份行）`);
@@ -604,15 +614,17 @@ ${sectionHtml}
     root: '../',
     showIntro: false,
   });
+  const pageDesc = `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`;
   fs.writeFileSync(`p/${p.slug}.html`, html({
     title: `${p.title}｜${cfg.title}`,
-    desc: `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`,
+    desc: pageDesc,
     canonical: `${cfg.siteUrl}/p/${p.slug}.html`,
     ogImage: fs.existsSync(`assets/og/${p.slug}.jpg`)
       ? `${cfg.siteUrl}/assets/og/${p.slug}.jpg`
       : (fs.existsSync(`assets/img/${p.slug}-og.jpg`)
           ? `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`
           : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`),
+    preloadSlug: p.slug,
     inner,
     bottom: navBottom,
     root: '../',

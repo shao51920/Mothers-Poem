@@ -404,7 +404,7 @@
     OPUS_OK ? 'music-liuguang.ogg' : 'music-liuguang.mp3',
     OPUS_OK ? 'music-qingjing.ogg' : 'music-qingjing.mp3',
   ].map(t => ROOT + 'assets/' + t);
-  const TARGET_VOL = 0.3;   // 打开即播，音量 30%
+  const TARGET_VOL = 0.1;   // 打开即播，音量 10%
   
   /* ---------- 今日推荐：由 build.mjs 在构建时按日期选定并写死，前端不再轮换 ----------
    * 原因：前端替换 stage.innerHTML 后 sections 缓存不更新、新节点缺 data-*，
