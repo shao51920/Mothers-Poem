@@ -1159,9 +1159,19 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 }
 .mulu-half + .mulu-half{
   position:relative;
-  margin-top:2px;
-  padding-top:4px;
-  border-top:1px solid rgba(166,58,47,.22) !important;
+  margin-top:6px;
+  padding-top:8px;
+}
+/* 分割线：独立 2px 实条，绝不会被裁 */
+.mulu-half + .mulu-half::before{
+  content:"";
+  position:absolute;
+  left:6px;
+  right:6px;
+  top:-4px;
+  height:2px;
+  background:rgba(166,58,47,.38);
+  z-index:5;
 }
 .mulu-half .mulu-panel-head{
   flex:0 0 auto;

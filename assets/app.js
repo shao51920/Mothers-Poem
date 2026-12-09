@@ -720,13 +720,14 @@ let musicAudio = null, musicOn = false, curTrack = -1;
     for (let y = 2026; y >= 2013; y--) ys.push(y);
     return ys;
   })();
+  // 主题分类在上，年份在下
   const CATS = [
-    ...YEARS.map(y => ({ key: 'y' + y, label: y + '年', test: p => p.year === y })),
     { key: 'jieqi', label: '节气', test: p => /立春|雨水|惊蛰|春分|清明|谷雨|立夏|小满|芒种|夏至|小暑|大暑|立秋|处暑|白露|秋分|寒露|霜降|立冬|小雪|大雪|冬至|小寒|大寒/.test(p.title || '') },
     { key: 'nianjie', label: '年节', test: p => /元旦|春节|新年|除夕|元宵|端午|七夕|中秋|重阳|国庆|六一|母亲节|父亲节/.test(p.title || '') },
     { key: 'siqin', label: '思亲', test: p => /思亲|思念|怀念|忆|想念|故里|他乡|乡愁|母亲|父亲/.test(p.title || '') },
     { key: 'yongwu', label: '咏物', test: p => /花|草|树|木|茶|竹|梅|菊|兰|荷|雨|雪|风|月|云|山|水/.test(p.title || '') },
     { key: 'cangtou', label: '藏头诗', test: p => /藏头/.test(p.title || '') },
+    ...YEARS.map(y => ({ key: 'y' + y, label: y + '年', test: p => p.year === y })),
   ];
 
   const loadIndex = () => fetch(ROOT + 'assets/search-index.json')
