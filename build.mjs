@@ -6,13 +6,18 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 let sharp = null;
-for (const p of ['sharp', 'C:/Users/qingye/.dsh/profiles/desktop/node_modules/sharp']) {
-  try { sharp = require(p); break; } catch {}
+try { sharp = require('sharp'); } catch {
+  // 本机自定义 sharp 位置通过环境变量指定，绝不把绝对路径写进仓库
+  if (process.env.SHARP_PATH) {
+    try { sharp = require(process.env.SHARP_PATH); } catch {}
+  }
 }
+if (!sharp) console.log('  ! 未找到 sharp（可 npm i sharp 或设置 SHARP_PATH），本次跳过图片重处理');
 
 const ROOT = process.cwd();
 const cfg = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
@@ -36,6 +41,10 @@ for (const p of poemsAll) {
 }
 const NUM = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾'];
 const ESC = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 内嵌 <script> 里的 JSON：把 < > 和行分隔符转成 unicode 转义，避免正文里的 </script> 截断页面
+const JSON_SAFE = (obj) => JSON.stringify(obj)
+  .replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
+  .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 // 无题按时间编号：无题之一、无题之二……（不写"(无题)"，直接"无题之X"）
 const CN_NUM = (n) => {
@@ -143,7 +152,13 @@ function dayDate(p) {
   const m2 = /^(\d{4})年(\d{2})月/.exec(p.date || '');
   return m2 ? `${+m2[2]}.?` : (p.date || '');
 }
-function isoDate(p) { return new Date(p.ts * 1000).toISOString().slice(0, 10); }
+function isoDate(p) {
+  // 优先用作者填写的本地日期（与页面展示、目录一致），避免 UTC 转换导致差一天
+  const m = /^(\d{4})年(\d{2})月(\d{2})日/.exec(p.date || '');
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  const d = new Date(p.ts * 1000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 /* ---------- 图片 ---------- */
 fs.mkdirSync('assets/img', { recursive: true });
@@ -195,12 +210,12 @@ async function processImages() {
 }
 
 /* ---------- 页面片段 ---------- */
-function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false, bgSlug = null, pageHref = null } = {}) {
+function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false, bgSlug = null, pageHref = null, layoutOverride = null } = {}) {
   // 过滤：body 首行若与标题相同（重复标题行），不当作诗句列
   const rawCols = toColumns(p.body);
   const titleNorm = (p.title || '').replace(/[，。；！？、\s]/g, '');
   const cols = rawCols.filter(c => c.replace(/[，。；！？、\s]/g, '') !== titleNorm);
-  const linesJson = ESC(JSON.stringify(cols));
+  const linesJson = JSON_SAFE(cols).replace(/&/g, '&amp;');
   const imgSlug = bgSlug || p.slug;
   const srcset = fs.existsSync(`assets/img/${imgSlug}-800.webp`)
     ? `${root}assets/img/${imgSlug}-800.webp 800w, ${root}assets/img/${imgSlug}-1200.webp 1200w`
@@ -216,13 +231,14 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
   const colHtml = cols.map(c => `<p class="col" style="--i:${delay++}">${ESC(c)}</p>`).join('\n        ');
 
   // 布局
-  const L = LAYOUT[p.slug] || { v: 'right' };
+  const L = layoutOverride || LAYOUT[p.slug] || { v: 'right' };
   const classes = ['poem', 'v-' + L.v];
   if (L.rules) classes.push('rules');
   if (L.air) classes.push('air');
   if (L.tag) classes.push('tagged');
   if (L.sink) classes.push('sink');
   if (L.sky) classes.push('sky');
+  if (L.defaultbg) classes.push('defaultbg');
   // 留白重心（按图分析结论）：left/mid/right 决定诗块水平位置
   if (L.blank) classes.push('blank-' + L.blank);
 
@@ -264,7 +280,7 @@ const topbar = (root = '', { withSearch = false } = {}) => `
 function homeBar(todayHref = '') {
   return `
   <div class="home-actions">
-    <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
+    <button class="btn music-btn" data-action="music" aria-label="播放或暂停背景音乐"><i class="music-ico">♪</i></button>
     <button class="btn primary" data-action="share">分享</button>
     <button class="btn primary" data-action="poster">保存</button>
   </div>
@@ -274,7 +290,7 @@ function homeBar(todayHref = '') {
 
 /* 简介弹窗（首页）：函数形式，避免与 introHeading/introText 的定义顺序冲突 */
 const introDialog = () => `
-  <div class="intro-modal" data-intro-modal>
+  <div class="intro-modal" data-intro-modal role="dialog" aria-label="本站简介">
     <div class="intro-card">
       <h2 class="intro-head">${ESC(introHeading)}</h2>
       <p class="intro-body">${ESC(introText)}</p>
@@ -300,13 +316,19 @@ function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = n
       <button class="btn primary" data-action="poster">保存</button>`;
   return `
   <div class="home-actions">
-    <button class="btn music-btn" data-action="music"><i class="music-ico">♪</i></button>
+    <button class="btn music-btn" data-action="music" aria-label="播放或暂停背景音乐"><i class="music-ico">♪</i></button>
     ${shareBtns}
   </div>
   <nav class="bottombar-nav">${items.join('')}</nav>`;
 }
 
-function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, head = '', root = '', preloadImg = '' }) {
+function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'index,follow,max-image-preview:large', bodyClass = '', inner, bottom, head = '', root = '', preloadSlug = '' }) {
+  // 响应式预载：必须与 <img srcset/sizes> 完全一致，否则手机端会预载错图、白下一张大图
+  let preloadTag = '';
+  if (preloadSlug && fs.existsSync(`assets/img/${preloadSlug}-1200.webp`)) {
+    const has800 = fs.existsSync(`assets/img/${preloadSlug}-800.webp`);
+    preloadTag = `<link rel="preload" as="image" href="${root}assets/img/${preloadSlug}-1200.webp"${has800 ? ` imagesrcset="${root}assets/img/${preloadSlug}-800.webp 800w, ${root}assets/img/${preloadSlug}-1200.webp 1200w" imagesizes="100vw"` : ''} fetchpriority="high">`;
+  }
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -315,7 +337,7 @@ function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, 
 <title>${ESC(title)}</title>
 <meta name="description" content="${ESC(desc)}">
 <meta name="author" content="${ESC(cfg.author)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="${ESC(robots)}">
 <link rel="canonical" href="${ESC(canonical)}">
 <meta name="theme-color" content="#f7f3e9">
 <meta name="format-detection" content="telephone=no">
@@ -325,6 +347,7 @@ function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, 
 <meta property="og:description" content="${ESC(desc)}">
 <meta property="og:url" content="${ESC(canonical)}">
 <meta property="og:image" content="${ESC(ogImage)}">
+<meta property="og:image:alt" content="${ESC(ogImageAlt || title)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="zh_CN">
@@ -339,7 +362,7 @@ function html({ title, desc, canonical, ogImage, bodyClass = '', inner, bottom, 
 <link rel="manifest" href="${root}manifest.webmanifest">
 <link rel="preload" as="font" type="font/woff2" href="${root}assets/KaiShu.woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/style.css">
-${preloadImg ? `<link rel="preload" as="image" href="${root}${preloadImg}" fetchpriority="high">` : ''}
+${preloadTag}
 ${head}
 </head>
 <body class="${bodyClass}" data-site="${ESC(cfg.siteUrl)}" data-seal="${ESC(cfg.sealText)}"${root ? ` data-root="${root}"` : ''}>
@@ -392,15 +415,6 @@ const todaySection = poemSection(
   }
 ).replace(/class="poem /, `class="poem ${todayHasImg ? '' : 'plain '}`);
 
-// 今日推荐候选池：内嵌到首页，前端按天轮换（search-index 的 body 无换行，不能直接用）
-const todayPool = recPool.length ? recPool : poemsAll;
-const todayPoolData = todayPool.map(p => ({
-  slug: p.slug,
-  title: p.title,
-  lines: (p.body || '').split('\n').filter(l => l.trim()),
-  featured: featuredSlugs.has(p.slug),
-}));
-
 const indexInner = `${topbar('', { hideMulu: true })}
 <main class="stage">
   <div class="today-badge">今日推荐</div>
@@ -415,17 +429,18 @@ fs.writeFileSync('index.html', html({
   ogImage: todayHasImg
     ? `${cfg.siteUrl}/assets/img/${todayPoem.slug}-og.jpg`
     : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
-  preloadImg: todayHasImg ? `assets/img/${todayPoem.slug}-1200.webp` : '',
+  preloadSlug: todayHasImg ? todayPoem.slug : '',
+  ogImageAlt: `${todayPoem.title} — 诗意水墨插画`,
   inner: indexInner,
   bottom: bottomBar({ showIntro: true, showRandom: true }),
-  head: `<script>window.__TODAY_POOL__=${JSON.stringify(todayPoolData)};</script>
-<script type="application/ld+json">${JSON.stringify({
+  head: `<script type="application/ld+json">${JSON_SAFE({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: cfg.title,
     description: cfg.description,
     inLanguage: 'zh-CN',
-    hasPart: poemsAll.map(p => ({
+    // 只列最近 50 首：全量 440 条让首页多出几十 KB，且 sitemap/目录页已完整收录
+    hasPart: poemsAll.slice(0, 50).map(p => ({
       '@type': 'CreativeWork',
       name: p.title,
       author: { '@type': 'Person', name: cfg.author },
@@ -456,7 +471,8 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1, pageHref: `${p.slug}.
     desc,
     canonical: `${cfg.siteUrl}/${p.slug}.html`,
     ogImage: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
-    preloadImg: `assets/img/${p.slug}-1200.webp`,
+    ogImageAlt: `${p.title} — 诗意水墨插画`,
+    preloadSlug: p.slug,
     inner,
     bottom: bottomBar({
       withNav: true,
@@ -464,7 +480,7 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1, pageHref: `${p.slug}.
       nextHref: featuredNext ? (featuredSlugs.has(featuredNext.slug) ? `${featuredNext.slug}.html` : `p/${featuredNext.slug}.html`) : null,
       showIntro: false,
     }),
-    head: `<script type="application/ld+json">${JSON.stringify({
+    head: `<script type="application/ld+json">${JSON_SAFE({
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
       name: p.title,
@@ -533,7 +549,7 @@ const muluInner = `${topbar('', { hideMulu: true })}
       <div class="mulu-heading">
         <div class="mulu-title-row">
           <span class="mulu-orn"></span>
-          <span class="mulu-title-main">${ESC(cfg.title)}</span>
+          <h1 class="mulu-title-main">${ESC(cfg.title)}</h1>
           <span class="mulu-orn mulu-orn-r"></span>
         </div>
         <span class="mulu-count">全 ${NUM[poemsAll.length] || poemsAll.length} 首</span>
@@ -570,8 +586,8 @@ for (const p of poemsAll) {
   const hasImg = fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`);
   // 有配图：用 v-top 版式（上方留白压诗）+ rules 竖线，与 2026 年一致
   const sectionHtml = hasImg
-    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', pageHref: `p/${p.slug}.html` }).replace('class="poem ', 'class="poem v-top rules ')
-    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG, pageHref: `p/${p.slug}.html` }).replace('class="poem ', 'class="poem defaultbg rules ');
+    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', pageHref: `p/${p.slug}.html`, layoutOverride: { v: 'top', rules: 1 } })
+    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG, pageHref: `p/${p.slug}.html`, layoutOverride: { v: 'top', rules: 1, defaultbg: true } });
   const inner = `${topbar('../')}
 <main class="stage">
 ${sectionHtml}
@@ -598,7 +614,7 @@ ${sectionHtml}
     inner,
     bottom: navBottom,
     root: '../',
-    head: `<script type="application/ld+json">${JSON.stringify({
+    head: `<script type="application/ld+json">${JSON_SAFE({
       '@context': 'https://schema.org',
       '@type': 'CreativeWork',
       name: p.title,
@@ -669,19 +685,35 @@ fs.writeFileSync('404.html', html({
   title: `没有这一页 · ${cfg.title}`,
   desc: cfg.description,
   canonical: `${cfg.siteUrl}/404.html`,
+  robots: 'noindex,follow',
   ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
   inner: `${topbar()}<main class="stage"><section class="poem in" style="justify-content:center">
     <div class="veil" style="background:#f7f3e9"></div>
     <div class="verse" style="writing-mode:horizontal-tb;padding:0 24px;text-align:center;max-width:480px;flex-direction:column;align-items:center;gap:14px">
       <h1 class="title" style="writing-mode:horizontal-tb">没有这一页</h1>
-      <p style="font-size:14px;line-height:1.8;color:var(--dim);letter-spacing:.04em;margin:0">这条链接可能已经失效。点右上角「目录」看全部诗，或回首页重新翻阅。</p>
+      <p style="font-size:14px;line-height:1.8;color:var(--dim);letter-spacing:.04em;margin:0">这条链接可能已经失效。点底部「目录」看全部诗，或回首页重新翻阅。</p>
       <a class="btn primary" href="index.html" style="margin-top:6px">回首页</a>
     </div>
   </section></main>`,
-  bottom: bottomBar(),
+  bottom: bottomBar({ noShare: true }),
 }), 'utf8');
 
 fs.writeFileSync('.nojekyll', '', 'utf8');
+
+// SW 缓存版本：按核心源文件 + 数据的内容哈希自动生成，避免手工 bump 漏改导致老用户拿旧缓存
+try {
+  const ver = crypto.createHash('md5')
+    .update(fs.readFileSync('assets/style.css'))
+    .update(fs.readFileSync('assets/app.js'))
+    .update(fs.readFileSync('content/poems.json'))
+    .update(fs.readFileSync('content/poems-all.json'))
+    .digest('hex').slice(0, 10);
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  fs.writeFileSync('sw.js', swSrc.replace(/meizhu-poems-[A-Za-z0-9_]+/, `meizhu-poems-${ver}`), 'utf8');
+  console.log(`✓ SW cache version → ${ver}`);
+} catch (e) {
+  console.log('  ! SW 版本号注入失败：', e.message);
+}
 
 console.log('\n完成：');
 console.log('  index.html + ' + total + ' 首 + sitemap/robots/manifest');

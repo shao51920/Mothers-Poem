@@ -6,15 +6,27 @@ qx/
 shots/
 shots2/
 shots3/
+shots4/
+shots5/
 send/
 send2/
 video/
 /img/
+legacy/
+deliver/
 *.log
 .DS_Store
 Thumbs.db
-shots4/
 
-# 本地生成的截图
-deliver/
+# 备份文件与生成中间物
+*.bak
+*.bak2
+content/*.bak
+content/*.bak2
 
+# 内部说明与聊天截图（含私人信息，不随站点公开发布）
+新增8首配图任务.md
+生图标准.md
+配图生成规则.md
+来自小豆的会话*.png
+*_原图备份*

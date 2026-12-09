@@ -124,6 +124,8 @@
     if (!tip) {
       tip = document.createElement('div');
       tip.className = 'wx-tip';
+      tip.setAttribute('role', 'dialog');
+      tip.setAttribute('aria-label', '转发提示');
       tip.innerHTML = `
         <div class="arrow">↗</div>
         <div class="txt">
@@ -366,6 +368,8 @@
     if (!sheet) {
       sheet = document.createElement('div');
       sheet.className = 'sheet';
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-label', '分享卡');
       sheet.innerHTML = `
         <img alt="分享卡">
         <div class="hint">长按图片保存或转发</div>
@@ -398,61 +402,22 @@
   ].map(t => ROOT + 'assets/' + t);
   const TARGET_VOL = 0.3;   // 打开即播，音量 30%
   
-  /* ---------- 今日推荐：按「年内第几天」在前端实时轮换（用内嵌池，保留分行） ---------- */
-(() => {
-  const badge = document.querySelector('.today-badge');
-  const stage = document.querySelector('.stage');
-  if (!badge || !stage) return;                 // 只在首页生效
-
-  const pool = window.__TODAY_POOL__ || [];
-  if (!pool.length) return;
-
-  const now = new Date();
-  const yearStart = new Date(now.getFullYear(), 0, 1);
-  const dayOfYear = Math.floor((now - yearStart) / 86400000);
-  const pick = pool[((dayOfYear % pool.length) + pool.length) % pool.length];
-
-  // 构建时选的就是这首 → 不动
-  const built = stage.querySelector('.verse .title')?.textContent;
-  if (built === pick.title) return;
-
-  const href = ROOT + (pick.featured ? pick.slug + '.html' : 'p/' + pick.slug + '.html');
-  const cols = pick.lines.map(l => '<span class="col">' + l + '</span>').join('');
-
-  stage.innerHTML =
-    '<div class="today-badge">今日推荐</div>' +
-    '<a class="poem in today-link" href="' + href + '">' +
-      '<div class="veil"></div>' +
-      '<div class="verse" style="writing-mode:vertical-rl">' +
-        '<h1 class="title">' + pick.title + '</h1>' +
-        cols +
-      '</div>' +
-    '</a>';
-
-  // 背景图（有就铺，加载失败保持纸底）
-  const img = new Image();
-  img.onload = () => {
-    const wrap = document.createElement('div');
-    wrap.className = 'bg';
-    wrap.innerHTML = '<img src="' + ROOT + 'assets/img/' + pick.slug + '-1200.webp' + '" alt="">';
-    const card = document.querySelector('.today-link');
-    card.insertBefore(wrap, card.firstChild);
-  };
-  img.src = ROOT + 'assets/img/' + pick.slug + '-1200.webp';
-})();
+  /* ---------- 今日推荐：由 build.mjs 在构建时按日期选定并写死，前端不再轮换 ----------
+   * 原因：前端替换 stage.innerHTML 后 sections 缓存不更新、新节点缺 data-*，
+   * 导致屏幕显示 A 诗而「分享/保存」仍是构建日那首旧诗。统一在构建时定死最稳。
+   */
 
 let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
 
-  // 页面一加载就把三首曲子预取进浏览器缓存（只下载不播放），
-  // 这样自动播放或点开时不用再等网络，解决音乐迟迟不出来。
+  // 音乐预取：只取元数据（不再一进页面就下完三首、白白耗费用户流量）；
+  // 真正需要播放时由 ensureMusic 加载对应曲目。iOS Safari 会忽略 preload，用户点开才下载。
   (function prefetchTracks() {
     try {
       for (const url of TRACKS) {
         const probe = new Audio();
-        probe.preload = 'auto';
+        probe.preload = 'metadata';
         probe.muted = true;
         probe.src = url;
-        probe.load();
       }
     } catch (e) { /* 预取失败不影响正常播放 */ }
   })();
@@ -563,8 +528,10 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
   }
 
   function bindUnmute() {
-    const soft = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown', 'wheel', 'scroll', 'mousemove'];
-    soft.forEach((ev) => {
+    // 只在用户明确点击/触摸/按键后才解除静音；鼠标移动、滚动、切后台不再触发出声，
+    // 避免桌面端鼠标一动突然响、以及切回标签页自动出声的打扰。
+    const explicit = ['click', 'pointerdown', 'touchstart', 'keydown'];
+    explicit.forEach((ev) => {
       window.addEventListener(ev, unmuteNow, { passive: true, capture: true });
       document.addEventListener(ev, unmuteNow, { passive: true, capture: true });
     });
@@ -573,7 +540,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       window.addEventListener(ev, kickPlay, { passive: true, capture: true });
       document.addEventListener(ev, kickPlay, { passive: true, capture: true });
     });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) unmuteNow(); });
+    // 移除 visibilitychange 解除静音；前台恢复只保存进度，不改音量
   }
 
   // 定期把播放进度写进 sessionStorage（每 2 秒 + 页面隐藏/卸载时）
@@ -691,6 +658,12 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
   function onPoemEnter() {}
 
   /* ---------- 绑定 ---------- */
+  // Esc 统一关闭所有已打开的弹层（无障碍：键盘用户能退出对话框）
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    $$('.intro-modal.on, .search-layer.on, .sheet.on, .wx-tip.on').forEach(el => el.classList.remove('on'));
+  });
+
   $$('[data-action]').forEach(btn => {
     btn.addEventListener('click', () => {
       const a = btn.dataset.action;
@@ -708,9 +681,8 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       else if (a === 'random') {
         const ROOT = document.body.dataset.root || '';
         fetch(ROOT + 'assets/search-index.json').then(r => r.json()).then(list => {
-          const pool = list.filter(x => x.year === 2026);
-          const src = pool.length ? pool : list;
-          const pick = src[Math.floor(Math.random() * src.length)];
+          // 全库随机（此前只从 2026 年的 26 首里抽，用户点「随机赏诗」通常想看全部）
+          const pick = list[Math.floor(Math.random() * list.length)];
           if (pick) location.href = ROOT + (pick.featured ? pick.slug + '.html' : 'p/' + pick.slug + '.html');
         }).catch(() => toast('随机失败'));
       }
@@ -809,6 +781,8 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
     if (layer) return layer;
     layer = document.createElement('div');
     layer.className = 'search-layer';
+    layer.setAttribute('role', 'dialog');
+    layer.setAttribute('aria-label', '搜索诗');
     layer.innerHTML = '<div class="search-head">' +
       '<input type="search" placeholder="搜诗名或诗句…" autocomplete="off">' +
       '<button class="search-close">关闭</button></div>' +

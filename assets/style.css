@@ -26,13 +26,6 @@
   font-display:swap;
 }
 
-/* 标题书法字体（霞鹜文楷 Medium，只嵌了标题用字） */
-@font-face{
-  font-family:"LXGWWenKaiTitle";
-  src:url("LXGWWenKaiTitle.woff2") format("woff2");
-  font-weight:400 700;
-  font-display:swap;
-}
 html{
   background:#0f0e0c;
   -webkit-text-size-adjust:100%;
@@ -707,6 +700,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   animation:none !important;
 }
 .mulu-title-main{
+  margin:0;                            /* h1 默认外边距重置 */
   font-size:clamp(26px,6.4vw,38px);   /* 加大：四字更醒目 */
   font-weight:700;
   letter-spacing:.28em;
@@ -936,6 +930,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   padding:8px 4px;
 }
 .search-head input::placeholder{color:var(--dim)}
+.search-head input:focus-visible{outline:2px solid var(--accent,#a63a2f); outline-offset:2px; border-radius:4px}
 .search-close{
   border:1px solid var(--line); background:transparent;
   border-radius:6px; padding:8px 12px;
