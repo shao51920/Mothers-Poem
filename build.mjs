@@ -116,6 +116,68 @@ const LAYOUT = {
   'p-sns_20261119224500': { v: 'top', rules: 1, blank: 'mid' },  // 贺26年APEC峰会：主体 60.8% 起
   'p-sns_20261002132500': { v: 'top', rules: 1, blank: 'mid' },  // 国庆节怀英烈：主体 48.7% 起
   'p-sns_20260901170800': { v: 'top', rules: 1, blank: 'mid' },  // 小宝贝上小学啦：主体 39.4% 起
+
+  // —— 2024 年 58 首配图（2026-12-10 入站，按《待配图诗清单.md》2024 段对图）——
+  // 这批图实测：1152×2048、纸底偏差 ≤14、平均饱和 ≤0.16、上方 1/3 亮度 237–250 方差 ≤7，
+  // 留白均匀 → 统一 v-top + blank-mid（不动 rules，四句以上不加窄版）
+  'p-e2ce1622ee1b926578060c00': { v: 'top', rules: 1, blank: 'mid' },  // 1. 喜步新程
+  'p-e2ce1622be939165db0c0500': { v: 'top', rules: 1, blank: 'mid' },  // 2. 庆贺元旦
+  'p-e2ce1622c378a36591830d00': { v: 'top', rules: 1, blank: 'mid' },  // 3. 二〇二四藏头诗一首
+  'p-e2ce1622e41da9650dfd0000': { v: 'top', rules: 1, blank: 'mid' },  // 4. 二〇二四腊八节
+  'p-e2ce1622196cb665bcde0400': { v: 'top', rules: 1, blank: 'mid' },  // 5. 闲时作诗
+  'p-e2ce1622fa739965ee040200': { v: 'top', rules: 1, blank: 'mid' },  // 6. 岭南小寒
+  'p-e2ce162245c308671c630e00': { v: 'top', rules: 1, blank: 'mid' },  // 7. 老人节感怀
+  'p-e2ce1622bb800e6721bc0600': { v: 'top', rules: 1, blank: 'mid' },  // 8. 走过母校
+  'p-e2ce162283de1867e28e0400': { v: 'top', rules: 1, blank: 'mid' },  // 9. 二〇二四今日霜降
+  'p-e2ce1622224d0167f46b0c00': { v: 'top', rules: 1, blank: 'mid' },  // 10. 十月闻稻香
+  'p-e2ce1622344205678c080200': { v: 'top', rules: 1, blank: 'mid' },  // 11. 二〇二四寒露
+  'p-e2ce16228f8d3167d68d0300': { v: 'top', rules: 1, blank: 'mid' },  // 12. 不断改变
+  'p-e2ce1622d0e6496766180f00': { v: 'top', rules: 1, blank: 'mid' },  // 13. 沉默是金
+  'p-e2ce16227dc92c674fcc0e00': { v: 'top', rules: 1, blank: 'mid' },  // 14. 立冬之二
+  'p-e2ce1622f9392e676f670d00': { v: 'top', rules: 1, blank: 'mid' },  // 15. 福随善良
+  'p-e2ce1622d0e952674ec60500': { v: 'top', rules: 1, blank: 'mid' },  // 16. 二〇二四大雪
+  'p-e2ce16221eb0c965f7d50800': { v: 'top', rules: 1, blank: 'mid' },  // 17. 喜迎新年
+  'p-e2ce1622cb7ad365978c0c00': { v: 'top', rules: 1, blank: 'mid' },  // 18. 今日雨水
+  'p-e2ce1622ac65d36591180300': { v: 'top', rules: 1, blank: 'mid' },  // 19. 生活如常
+  'p-e2ce1622ffddd96521b10100': { v: 'top', rules: 1, blank: 'mid' },  // 20. 龙年庆元宵
+  'p-e2ce16229ac1d8658da50700': { v: 'top', rules: 1, blank: 'mid' },  // 21. 元宵节愿望
+  'p-e2ce1622605cdb65f2de0100': { v: 'top', rules: 1, blank: 'mid' },  // 22. 寒风二月天
+  'p-e2ce16228996e06550680d00': { v: 'top', rules: 1, blank: 'mid' },  // 23. 寒潮持续
+  'p-e2ce1622d087bf6568bd0c00': { v: 'top', rules: 1, blank: 'mid' },  // 24. 二〇二四立春
+  'p-e2ce1622d96ec3654c230400': { v: 'top', rules: 1, blank: 'mid' },  // 25. 二〇二四随想之一
+  'p-e2ce16222298c465a62a0700': { v: 'top', rules: 1, blank: 'mid' },  // 26. 二〇二四随想之二
+  'p-e2ce16227d29ef65a11e0500': { v: 'top', rules: 1, blank: 'mid' },  // 27. 龙抬头好运收
+  'p-e2ce16229edff2658ef10500': { v: 'top', rules: 1, blank: 'mid' },  // 28. 英雄花
+  'p-e2ce162250d8f9657c950500': { v: 'top', rules: 1, blank: 'mid' },  // 29. 春分
+  'p-e2ce1622b97501663ca30500': { v: 'top', rules: 1, blank: 'mid' },  // 30. 春分随想
+  'p-e2ce1622983ae765bf750a00': { v: 'top', rules: 1, blank: 'mid' },  // 31. 今日惊蛰
+  'p-e2ce16229105e6651f3f0f00': { v: 'top', rules: 1, blank: 'mid' },  // 32. 倒春寒
+  'p-e2ce162281b1e9658e9d0300': { v: 'top', rules: 1, blank: 'mid' },  // 33. 三八节思亲
+  'p-e2ce1622bb56ea65b1c10900': { v: 'top', rules: 1, blank: 'mid' },  // 34. 三八节愿望
+  'p-e2ce1622eae61b66db600300': { v: 'top', rules: 1, blank: 'mid' },  // 35. 春色正浓
+  'p-e2ce1622d51222663c8f0800': { v: 'top', rules: 1, blank: 'mid' },  // 36. 乡间谷雨
+  'p-e2ce1622baeb2766f6550e00': { v: 'top', rules: 1, blank: 'mid' },  // 37. 到处水灾随想
+  'p-e2ce162262fa2c66b2500e00': { v: 'top', rules: 1, blank: 'mid' },  // 38. 狂风暴雨随想
+  'p-e2ce1622ad5e0e6662870b00': { v: 'top', rules: 1, blank: 'mid' },  // 39. 清明节
+  'p-e2ce162241f41066a6690d00': { v: 'top', rules: 1, blank: 'mid' },  // 40. 春雨连连
+  'p-e2ce1622fed73166d8260e00': { v: 'top', rules: 1, blank: 'mid' },  // 41. 五一快乐
+  'p-e2ce16225cfd4a6623ce0c00': { v: 'top', rules: 1, blank: 'mid' },  // 42. 今日小满
+  'p-e2ce162213a2506664110600': { v: 'top', rules: 1, blank: 'mid' },  // 43. 人心向善福绵身
+  'p-e2ce16223a1d37660fb10e00': { v: 'top', rules: 1, blank: 'mid' },  // 44. 立夏了
+  'p-e2ce162223423a6609bf0400': { v: 'top', rules: 1, blank: 'mid' },  // 45. 赞梅龙高速塌方下跪拦车英雄
+  'p-e2ce16224ae165663f530400': { v: 'top', rules: 1, blank: 'mid' },  // 46. 高考接端午
+  'p-e2ce1622f5596d6681f30600': { v: 'top', rules: 1, blank: 'mid' },  // 47. 无题之一
+  'p-e2ce1622e49a75668b9a0a00': { v: 'top', rules: 1, blank: 'mid' },  // 48. 二〇二四今日夏至
+  'p-e2ce16222f077d662afb0800': { v: 'top', rules: 1, blank: 'mid' },  // 49. 致考生
+  'p-e2ce162235129d6610660300': { v: 'top', rules: 1, blank: 'mid' },  // 50. 大暑天
+  'p-e2ce1622e949aa6679940b00': { v: 'top', rules: 1, blank: 'mid' },  // 51. 台风灾后
+  'p-e2ce16227f6eb766685d0c00': { v: 'top', rules: 1, blank: 'mid' },  // 52. 七夕愿望
+  'p-e2ce16227b1fcf66a6110f00': { v: 'top', rules: 1, blank: 'mid' },  // 53. 出伏渐渐天凉
+  'p-e2ce1622bd7baf66d0920200': { v: 'top', rules: 1, blank: 'mid' },  // 54. 漫步河堤
+  'p-e2ce16221e09e0666a100c00': { v: 'top', rules: 1, blank: 'mid' },  // 55. 二〇二四教师赞
+  'p-e2ce16224129e46603260500': { v: 'top', rules: 1, blank: 'mid' },  // 56. 秋思
+  'p-e2ce1622fe17f06658e70400': { v: 'top', rules: 1, blank: 'mid' },  // 57. 今日秋分
+  'p-e2ce1622e3c1f86650490500': { v: 'top', rules: 1, blank: 'mid' },  // 58. 喜庆祖国七五生辰
 };
 
 /* 干支 */
@@ -646,7 +708,7 @@ fs.mkdirSync('p', { recursive: true });
 let plainCount = 0, imgCount = 0;
 // 上一首/下一首：按 poemsAll 时间序邻居
 // 注意：本页在 p/ 子目录下，所以同目录内用 <slug>.html，跳到精选页要用 ../<slug>.html
-const DEFAULT_BG = 'ren-zai-taxiang';   // 无配图诗的通用背景
+const DEFAULT_BG = '_generic';   // 无配图诗的通用背景（青野 #363 给的水乡图，2026-12-10 换上）
 const allIndex = new Map(poemsAll.map((x, i) => [x.slug, i]));
 const neighborHref = (x) => (featuredSlugs.has(x.slug) ? `../${x.slug}.html` : `${x.slug}.html`);
 for (const p of poemsAll) {
@@ -654,8 +716,10 @@ for (const p of poemsAll) {
   const cols = toColumns(p.body);
   const hasImg = fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`);
   // 有配图：用 v-top 版式（上方留白压诗）+ rules 竖线，与 2026 年一致
+  // 单页也要走 LAYOUT 表：blank（留白重心）决定诗块水平位置，缺了就居中，容易压到主体
+  const pageLayout = LAYOUT[p.slug] || { v: 'top', rules: 1 };
   const sectionHtml = hasImg
-    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', pageHref: `p/${p.slug}.html`, layoutOverride: { v: 'top', rules: 1 } })
+    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', pageHref: `p/${p.slug}.html`, layoutOverride: pageLayout })
     : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG, pageHref: `p/${p.slug}.html`, layoutOverride: { v: 'top', rules: 1, defaultbg: true } });
   const inner = `${topbar('../')}
 <main class="stage">

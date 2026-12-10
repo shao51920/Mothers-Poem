@@ -1,0 +1,793 @@
+/*
+ * 美珠诗钞 · 静态站生成器
+ * 输入：content/poems.json + img/<slug>.png + site.config.json
+ * 输出：根目录 index.html / <slug>.html / assets/img/*  / sitemap.xml / robots.txt
+ * 用法：node build.mjs  [--site=https://example.com]
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+let sharp = null;
+try { sharp = require('sharp'); } catch {
+  // 本机自定义 sharp 位置通过环境变量指定，绝不把绝对路径写进仓库
+  if (process.env.SHARP_PATH) {
+    try { sharp = require(process.env.SHARP_PATH); } catch {}
+  }
+}
+if (!sharp) console.log('  ! 未找到 sharp（可 npm i sharp 或设置 SHARP_PATH），本次跳过图片重处理');
+
+const ROOT = process.cwd();
+const cfg = JSON.parse(fs.readFileSync('site.config.json', 'utf8'));
+const siteArg = process.argv.find(a => a.startsWith('--site='));
+if (siteArg) cfg.siteUrl = siteArg.slice(7);
+cfg.siteUrl = cfg.siteUrl.replace(/\/$/, '');
+
+const poems = JSON.parse(fs.readFileSync('content/poems.json', 'utf8'));
+
+// 全量诗库（目录页 + 全量单页用），含早期"珠雪儿"网名作品
+let poemsAll = [];
+try { poemsAll = JSON.parse(fs.readFileSync('content/poems-all.json', 'utf8')); } catch (e) { console.log('  ! 未找到 poems-all.json：', e.message); }
+
+// 给全量诗补 slug：精选十首命中用其 slug，其余用 p-<tid>
+const slugById = new Map(poems.filter(p => p.tid).map(p => [p.tid, p.slug]));
+const bodyKeyOf = (s) => (s || '').replace(/[^一-龥]/g, '');
+const bodyKeyToSlug = new Map(poems.map(p => [bodyKeyOf(p.body), p.slug]));
+let anon = 0;
+for (const p of poemsAll) {
+  if (!p.slug) p.slug = slugById.get(p.tid) || bodyKeyToSlug.get(bodyKeyOf(p.body)) || `p-${p.tid || ++anon}`;
+}
+const NUM = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾'];
+const ESC = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 内嵌 <script> 里的 JSON：把 < > 和行分隔符转成 unicode 转义，避免正文里的 </script> 截断页面
+const JSON_SAFE = (obj) => JSON.stringify(obj)
+  .replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
+  .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+
+// 无题按时间编号：无题之一、无题之二……（不写"(无题)"，直接"无题之X"）
+const CN_NUM = (n) => {
+  const d = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  if (n <= 10) return n === 10 ? '十' : d[n];
+  if (n < 20) return '十' + (d[n % 10] === '零' ? '' : d[n % 10]);
+  const t = Math.floor(n / 10), o = n % 10;
+  return d[t] + '十' + (o === 0 ? '' : d[o]);
+};
+let noTitleN = 0;
+for (const p of poemsAll) {
+  const t = (p.title || '').trim();
+  if (t && t !== '(无题)' && t !== '无题') continue;
+  noTitleN++;
+  p.title = `无题之${CN_NUM(noTitleN)}`;
+  p._noTitle = true;
+}
+
+/* ---------- 按图明暗决定版式 ----------
+ * 配图九宫亮度分析结果 → 每首诗的布局
+ * v: right=字在右(压亮区) / left=字在左上 / mid=字中上
+ * rules=乌丝栏(列间竖线) / air=加宽行距 / tag=起首干支签 / sink=落款下沉
+ * narrow=收窄诗块宽度，让整段诗都落在空白区内，不越界压到图片主体/深色复杂纹理上
+ *
+ * 【新诗加布局时的原则】先看配图的留白到底在哪一块（上/左/右/中），
+ * 再选对应的 v 值，让文字整体落在那块空白里；如果空白区偏窄而诗句列数多，
+ * 不要硬排满（会越界压到主体），改用 narrow:1 收窄宽度，宁可换行也别出界。
+ */
+const LAYOUT = {
+  'lijiang-changwan':       { v: 'right', rules: 1 },                    // 右亮左下重
+  'yuhou-lantian':          { v: 'mid',   rules: 1 },                    // 上方亮下重
+  'mumianhua':              { v: 'left',  rules: 1 },            // 右下亮中下重
+  'xiwang-jinqiu':          { v: 'mid',   rules: 1, sky: 1 },            // 空白只在最上方天空，字块收紧贴顶
+  'ren-zai-taxiang':        { v: 'right', rules: 1, air: 1 },            // 全图淡
+  'chongyang-siqin':        { v: 'left',  rules: 1 },            // 左上亮左下重
+  'hanlu':                  { v: 'right', rules: 1 },                    // 右侧亮左下重
+  'dongzhi-23':             { v: 'top',   rules: 1, blank: 'left' },                    // 上方亮下方平
+  'xianshi-aishushi':       { v: 'left',  rules: 1, sink: 1 },// 五言短句，标准竖排，与其他诗一致
+  'chongyang-xiangqiuguang':{ v: 'right', rules: 1 },                    // 右亮左下重
+
+  // —— 2026 年 19 首新配图：grid 分析出每张图的留白重心，blank 决定诗块水平位置 ——
+  'p-e2ce1622d97d5669cb3c0a00': { v: 'top', rules: 1, blank: 'left' },   // 庆祝元旦：整片顶部留白，主体梅花右下
+  'p-e2ce16227bc15c698af80000': { v: 'top', rules: 1, blank: 'right' },  // 小寒天：右侧亮（右上223），左下深
+  'p-e2ce16222f176e69e04f0a00': { v: 'top', rules: 1, blank: 'right' },  // 大寒：中上/右上亮，中下暗
+  'p-e2ce1622fff5916984a90100': { v: 'top', rules: 1, blank: 'left' },   // 岁末随想：上中/左上亮，右下深
+  'p-e2ce1622dcb49569ace70000': { v: 'top', rules: 1, blank: 'right' },  // 丙午新岁寄语：上排全亮，左下深
+  'p-e2ce162229b59569430f0800': { v: 'top', rules: 1, blank: 'left' },   // 雨水：左上最亮232
+  'p-e2ce1622b6a29d69a1e30100': { v: 'top', rules: 1, blank: 'left' },   // 初八喜雨：左上/中上亮，下排深
+  'p-e2ce16226253a66974790d00': { v: 'top', rules: 1, blank: 'right', drop: 'mid' }, // 明月：右上暗(168)右中最亮，主体灯笼左下
+  'p-e2ce1622219ca969ff780500': { v: 'top', rules: 1, blank: 'left' },   // 惊蛰：左上232全亮
+  'p-e2ce1622edb7bb694e3d0800': { v: 'top', rules: 1, blank: 'left' },   // 春分：上排全亮，右下深
+  'p-e2ce16227b27e669ef330b00': { v: 'top', rules: 1, blank: 'right', drop: 'mid' }, // 谷雨：左上暗(144)右上亮227，主体左下
+  'p-e2ce1622baabec69f4860000': { v: 'top', rules: 1, blank: 'mid' },    // 乡间春深：上排均匀226
+  'p-e2ce1622e55af969eb040c00': { v: 'top', rules: 1, blank: 'left' },   // 立夏：上排全亮，右下深
+  'p-e2ce1622bc0e1b6a3f040e00': { v: 'top', rules: 1, blank: 'left' },   // 六一：上排最亮233
+  'p-e2ce16229ce8336a57450500': { v: 'top', rules: 1, blank: 'right' },  // 端午：右上229，左中深(158)
+  'p-e2ce1622dd39376a0afd0500': { v: 'top', rules: 1, blank: 'mid' },    // 夏至：上排均匀227
+  'p-e2ce162273dd8e6a6d130d00': { v: 'top', rules: 1, blank: 'left' },   // 秋日安康：上排亮，右下深
+  'p-e2ce162205eebd6a33840300': { v: 'top', rules: 1, blank: 'left' },   // 国庆：上排亮，下方深
+  'p-e2ce162225c8d16af9490100': { v: 'top', rules: 1, blank: 'right' },  // 重阳享秋光（备用）
+
+  // —— 2026 年 8 首新配图（2026-12-08 入站）：全部按「上方三分之一留白」出图，统一 v-top ——
+  // 实测留白区左/中/右亮度差仅 1–4 阶，基本均匀，一律 blank-mid
+  'p-sns_20261207212500': { v: 'top', rules: 1, blank: 'mid' },  // 大雪安康：主体 61.9% 起
+  'p-sns_20261207065200': { v: 'top', rules: 1, blank: 'mid' },  // 南北大雪：主体 59.8% 起
+  'p-sns_20261205223000': { v: 'top', rules: 1, blank: 'mid' },  // 大雪（12.5）：主体 38.7% 起
+  'p-sns_20261129104000': { v: 'top', rules: 1, blank: 'mid' },  // 人生有个好心态：主体 60.9% 起
+  'p-sns_20261121230400': { v: 'top', rules: 1, blank: 'mid' },  // 小雪：主体 61.0% 起
+  'p-sns_20261119224500': { v: 'top', rules: 1, blank: 'mid' },  // 贺26年APEC峰会：主体 60.8% 起
+  'p-sns_20261002132500': { v: 'top', rules: 1, blank: 'mid' },  // 国庆节怀英烈：主体 48.7% 起
+  'p-sns_20260901170800': { v: 'top', rules: 1, blank: 'mid' },  // 小宝贝上小学啦：主体 39.4% 起
+};
+
+/* 干支 */
+function ganZhi(year) {
+  const g = '甲乙丙丁戊己庚辛壬癸', z = '子丑寅卯辰巳午未申酉戌亥';
+  const n = year - 4;
+  return g[((n % 10) + 10) % 10] + z[((n % 12) + 12) % 12];
+}
+
+/* ---------- 断句成竖排列 ---------- */
+function toColumns(body) {
+  const out = [];
+  for (const line of body.split('\n')) {
+    const t = line.trim();
+    if (!t) continue;
+    const parts = t.match(/[^，。；！？、]+[，。；！？、]?/g) || [t];
+    for (const p of parts) if (p.trim()) out.push(p.trim());
+  }
+  return out;
+}
+
+/* ---------- 日期 ---------- */
+function niceDate(p) {
+  // 精确到日：2026年01月01日 → 2026.01.01；缺日则只到月
+  const m = /^(\d{4})年(\d{2})月(\d{2})日/.exec(p.date || '');
+  if (m) return `${m[1]}.${m[2]}.${m[3]}`;
+  const m2 = /^(\d{4})年(\d{2})月/.exec(p.date || '');
+  return m2 ? `${m2[1]}.${m2[2]}` : (p.date || '');
+}
+// 精确到日的短日期（目录用）：年月日 → 月.日
+function dayDate(p) {
+  const m = /^(\d{4})年(\d{2})月(\d{2})日/.exec(p.date || '');
+  if (m) return `${+m[2]}.${+m[3]}`;
+  const m2 = /^(\d{4})年(\d{2})月/.exec(p.date || '');
+  return m2 ? `${+m2[2]}.?` : (p.date || '');
+}
+function isoDate(p) {
+  // 优先用作者填写的本地日期（与页面展示、目录一致），避免 UTC 转换导致差一天
+  const m = /^(\d{4})年(\d{2})月(\d{2})日/.exec(p.date || '');
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  const d = new Date(p.ts * 1000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/* ---------- 图片 ---------- */
+fs.mkdirSync('assets/img', { recursive: true });
+const imgMeta = {};
+
+async function processImages() {
+  // 精选 10 首：png 源
+  for (const p of poems) {
+    const src = path.join(ROOT, 'img', p.slug + '.png');
+    if (!fs.existsSync(src) || fs.statSync(src).size < 20000) { imgMeta[p.slug] = { missing: true }; console.log('  ! 缺图', p.slug); continue; }
+    if (!sharp) { imgMeta[p.slug] = { raw: `img/${p.slug}.png` }; continue; }
+    try {
+      const base = sharp(src).rotate();
+      const meta = await base.metadata();
+      await sharp(src).resize({ width: 1200, withoutEnlargement: false }).webp({ quality: 76 }).toFile(`assets/img/${p.slug}-1200.webp`);
+      await sharp(src).resize({ width: 800 }).webp({ quality: 66 }).toFile(`assets/img/${p.slug}-800.webp`);
+      await sharp(src).resize(1200, 630, { fit: 'cover', position: 'right' }).jpeg({ quality: 80 }).toFile(`assets/img/${p.slug}-og.jpg`);
+      const outW = 1200;
+      const outH = Math.round(meta.height * (outW / meta.width));
+      imgMeta[p.slug] = { w: meta.width, h: meta.height, outW, outH };
+      console.log(`  ✓ ${p.slug} ${meta.width}x${meta.height}`);
+    } catch (e) {
+      imgMeta[p.slug] = { missing: true };
+      console.log('  ! 图片处理失败', p.slug, e.message);
+    }
+  }
+  // 全量诗里的带图诗（2026 新配图，webp 源）：生成 1200/800 尺寸 + intrinsic
+  const webpSlugs = fs.existsSync('img')
+    ? fs.readdirSync('img').filter(f => f.endsWith('.webp')).map(f => f.replace(/\.webp$/, ''))
+    : [];
+  for (const slug of webpSlugs) {
+    if (imgMeta[slug]) continue;
+    const src = path.join(ROOT, 'img', slug + '.webp');
+    if (!sharp) { imgMeta[slug] = { raw: `img/${slug}.webp` }; continue; }
+    try {
+      const meta = await sharp(src).metadata();
+      await sharp(src).resize({ width: 1200, withoutEnlargement: false }).webp({ quality: 76 }).toFile(`assets/img/${slug}-1200.webp`);
+      await sharp(src).resize({ width: 800 }).webp({ quality: 66 }).toFile(`assets/img/${slug}-800.webp`);
+      await sharp(src).resize(1200, 630, { fit: 'cover', position: 'center' }).jpeg({ quality: 80 }).toFile(`assets/img/${slug}-og.jpg`);
+      const outW = 1200;
+      const outH = Math.round(meta.height * (outW / meta.width));
+      imgMeta[slug] = { w: meta.width, h: meta.height, outW, outH, webp: true };
+      console.log(`  ✓ ${slug} (webp配图) ${meta.width}x${meta.height}`);
+    } catch (e) {
+      imgMeta[slug] = { missing: true };
+      console.log('  ! webp 图处理失败', slug, e.message);
+    }
+  }
+}
+
+/* ---------- 页面片段 ---------- */
+function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false, bgSlug = null, pageHref = null, layoutOverride = null } = {}) {
+  // 过滤：body 首行若与标题相同（重复标题行），不当作诗句列
+  const rawCols = toColumns(p.body);
+  const titleNorm = (p.title || '').replace(/[，。；！？、\s]/g, '');
+  const cols = rawCols.filter(c => c.replace(/[，。；！？、\s]/g, '') !== titleNorm);
+  // data-lines 放在 HTML 双引号属性里：必须把 " < > & 转成实体，浏览器读 dataset 时会自动还原
+  // 不能用 JSON_SAFE（它只转义 < >，不转义 "），否则属性值会在内部引号处被截断，JSON.parse 报 "Unexpected end of JSON input"
+  const linesJson = ESC(JSON.stringify(cols));
+  const imgSlug = bgSlug || p.slug;
+  const srcset = fs.existsSync(`assets/img/${imgSlug}-800.webp`)
+    ? `${root}assets/img/${imgSlug}-800.webp 800w, ${root}assets/img/${imgSlug}-1200.webp 1200w`
+    : '';
+  const src = fs.existsSync(`assets/img/${imgSlug}-1200.webp`)
+    ? `${root}assets/img/${imgSlug}-1200.webp`
+    : `${root}img/${imgSlug}.png`;
+  const dim = imgMeta[imgSlug] || {};
+  const dimAttr = dim.outW ? ` width="${dim.outW}" height="${dim.outH}"` : '';
+  // 手机(≤1024px)固定拿 -800 小图(40-140KB)，桌面(≥1025px)才按 srcset 挑 1200 大图
+  const imgAttrs = `${dimAttr}
+        alt="${ESC(p.title)} — 据诗意生成的 AI 水墨插画"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"`;
+  const bgImgTag = fs.existsSync(`assets/img/${imgSlug}-800.webp`)
+    ? `<picture><source media="(max-width: 1024px)" srcset="${root}assets/img/${imgSlug}-800.webp" sizes="100vw" type="image/webp"><img src="${src}"${srcset ? ` srcset="${srcset}" sizes="(min-width: 1025px) 100vw"` : ''}${imgAttrs}></picture>`
+    : `<img src="${src}"${srcset ? ` srcset="${srcset}" sizes="100vw"` : ''}${imgAttrs}>`;
+
+  const T = headingLevel;
+  let delay = 1;
+  // *字* 标记 → <b>粗体</b>（数据层用星号标记，HTML 层转粗体；海报/搜索各自处理）
+  const rich = (t) => ESC(t).replace(/\*([^*]+)\*/g, '<b>$1</b>');
+  const colHtml = cols.map(c => `<p class="col" style="--i:${delay++}">${rich(c)}</p>`).join('\n        ');
+
+  // 布局
+  const L = layoutOverride || LAYOUT[p.slug] || { v: 'right' };
+  const classes = ['poem', 'v-' + L.v];
+  if (L.rules) classes.push('rules');
+  if (L.air) classes.push('air');
+  if (L.tag) classes.push('tagged');
+  if (L.sink) classes.push('sink');
+  if (L.sky) classes.push('sky');
+  if (L.defaultbg) classes.push('defaultbg');
+  // 留白重心（按图分析结论）：left/mid/right 决定诗块水平位置
+  if (L.blank) classes.push('blank-' + L.blank);
+
+  // 起首干支签（tagged 才加）
+  const tagHtml = L.tag ? `<div class="tag" style="--i:${delay}">${ganZhi(new Date(p.ts * 1000).getFullYear())}</div>` : '';
+
+  const titleHtml = titleLink
+    ? `<h${T} class="title" style="--i:0"><a href="${titleLink}">${ESC(p.title)}</a></h${T}>`
+    : `<h${T} class="title" style="--i:0">${ESC(p.title)}</h${T}>`;
+  const verseInner = `${titleHtml}\n        ${colHtml}`;
+
+  return `
+    <section class="${classes.join(' ')}" id="${p.slug}" data-index="${i}" data-total="${total}"
+      data-slug="${p.slug}"${pageHref ? ` data-page="${ESC(pageHref)}"` : ''} data-title="${ESC(p.title)}" data-date="${ESC(p.date)}"
+      data-lines="${linesJson}">
+      ${noImg ? '<div class="bg plain-bg"></div>' : `<div class="bg">${bgImgTag}</div>`}
+      <div class="veil"></div>
+      <div class="verse">
+        ${verseInner}
+        ${tagHtml}
+        <div class="siggroup" style="--i:${delay}">
+          <span class="sig">${ESC(cfg.author)}</span>
+          <span class="seal"><img src="${root}assets/img/seal.png" alt="严美珠印" width="256" height="256"></span>
+        </div>
+      </div>
+      <div class="footnote">${ESC(niceDate(p))}</div>
+      ${scrollHint ? '<button class="scroll-hint" aria-label="向下滑动" tabindex="-1"><span></span><span></span><span></span></button>' : ''}
+    </section>`;
+}
+
+const topbar = (root = '', { withSearch = false } = {}) => `
+  <div class="topbar">
+    <a class="brand" href="${root}index.html">${ESC(cfg.title)}</a>
+    ${withSearch ? `<span class="top-right"><button class="search-btn-inbar" data-search aria-label="搜索诗"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button></span>` : ''}
+  </div>`;
+
+/* 首页专属栏：右上角悬浮（音乐/分享/保存） + 左下角目录 + 右下角简介 */
+function homeBar(todayHref = '') {
+  return `
+  <div class="home-actions">
+    <button class="btn music-btn" data-action="music" aria-label="播放或暂停背景音乐"><i class="music-ico">♪</i></button>
+    <button class="btn primary" data-action="share">分享</button>
+    <button class="btn primary" data-action="poster">保存</button>
+  </div>
+  <a class="home-mulu" href="mulu.html">目录</a>
+  <button class="home-intro" data-action="intro">简介</button>`;
+}
+
+/* 简介弹窗（首页）：函数形式，避免与 introHeading/introText 的定义顺序冲突 */
+const introDialog = () => `
+  <div class="intro-modal" data-intro-modal role="dialog" aria-label="本站简介">
+    <div class="intro-card">
+      <h2 class="intro-head">${ESC(introHeading)}</h2>
+      <p class="intro-body">${ESC(introText)}</p>
+      <button class="btn intro-close" data-action="intro-close">知道了</button>
+    </div>
+  </div>`;
+
+function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false, root = '', showIntro = false, showRandom = false, showFind = false, showMulu = true } = {}) {
+  const pHref = prevHref !== null ? prevHref : (prev ? prev.slug + '.html' : null);
+  const nHref = nextHref !== null ? nextHref : (next ? next.slug + '.html' : null);
+  // 顺序：简介(左) → 随机赏诗 → 查找 → 上一首 → 下一首 → 目录(右)
+  const items = [];
+  if (showIntro) items.push('<button class="bbtn" data-action="intro">简介</button>');
+  if (showRandom) items.push('<button class="bbtn" data-action="random">随机赏诗</button>');
+  if (showFind) items.push('<button class="bbtn" data-action="find">查找</button>');
+  if (withNav) {
+    items.push(`<a class="bbtn" href="${pHref || 'javascript:void 0'}" ${pHref ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.35"'}>上一首</a>`);
+    items.push(`<a class="bbtn" href="${nHref || 'javascript:void 0'}" ${nHref ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.35"'}>下一首</a>`);
+  }
+  if (showMulu) items.push(`<a class="bbtn" href="${root}mulu.html">目录</a>`);
+  const shareBtns = noShare ? '' : `
+      <button class="btn primary" data-action="share">分享</button>
+      <button class="btn primary" data-action="poster">保存</button>`;
+  return `
+  <div class="home-actions">
+    <button class="btn music-btn" data-action="music" aria-label="播放或暂停背景音乐"><i class="music-ico">♪</i></button>
+    ${shareBtns}
+  </div>
+  <nav class="bottombar-nav">${items.join('')}</nav>`;
+}
+
+function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'index,follow,max-image-preview:large', bodyClass = '', inner, bottom, head = '', root = '', preloadSlug = '', ogType = 'article' }) {
+  // 响应式预载：手机(≤1024px)预载 -800 小图、桌面预载 -1200，与 <picture> 口径完全一致，否则会预载错图
+  let preloadTag = '';
+  if (preloadSlug && fs.existsSync(`assets/img/${preloadSlug}-1200.webp`)) {
+    const has800 = fs.existsSync(`assets/img/${preloadSlug}-800.webp`);
+    preloadTag = has800
+      ? `<link rel="preload" as="image" media="(max-width: 1024px)" href="${root}assets/img/${preloadSlug}-800.webp" fetchpriority="high">` +
+        `<link rel="preload" as="image" media="(min-width: 1025px)" href="${root}assets/img/${preloadSlug}-1200.webp" fetchpriority="high">`
+      : `<link rel="preload" as="image" href="${root}assets/img/${preloadSlug}-1200.webp" fetchpriority="high">`;
+  }
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${ESC(title)}</title>
+<meta name="description" content="${ESC(desc)}">
+<meta name="author" content="${ESC(cfg.author)}">
+<meta name="robots" content="${ESC(robots)}">
+<link rel="canonical" href="${ESC(canonical)}">
+<meta name="theme-color" content="#f7f3e9">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="${ESC(ogType)}">
+<meta property="og:site_name" content="${ESC(cfg.title)}">
+<meta property="og:title" content="${ESC(title)}">
+<meta property="og:description" content="${ESC(desc)}">
+<meta property="og:url" content="${ESC(canonical)}">
+<meta property="og:image" content="${ESC(ogImage)}">
+<meta property="og:image:alt" content="${ESC(ogImageAlt || title)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${ESC(title)}">
+<meta name="twitter:description" content="${ESC(desc)}">
+<meta name="twitter:image" content="${ESC(ogImage)}">
+<meta name="description" content="${ESC(desc)}">
+<meta itemprop="name" content="${ESC(title)}">
+<meta itemprop="description" content="${ESC(desc)}">
+<meta itemprop="image" content="${ESC(ogImage)}">
+<link rel="icon" href="${root}assets/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="${root}assets/img/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="${root}assets/img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" sizes="180x180" href="${root}assets/img/apple-touch-icon.png">
+<link rel="manifest" href="${root}manifest.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="${root}assets/KaiShu.woff2" crossorigin>
+<link rel="stylesheet" href="${root}assets/style.css">
+${preloadTag}
+${head}
+</head>
+<body class="${bodyClass}" data-site="${ESC(cfg.siteUrl)}" data-seal="${ESC(cfg.sealText)}"${root ? ` data-root="${root}"` : ''}>
+${inner}
+${bottom}
+<script src="${root}assets/app.js" defer></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('${root}sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>`;
+}
+
+/* ---------- 生成 ---------- */
+await processImages();
+
+const total = poems.length;
+const firstPoem = poems[0];
+// 精选 10 首的 slug 集合（多处要用，提前定义）
+const featuredSlugs = new Set(poems.map(p => p.slug));
+// 精选页在 poemsAll 里的时间序索引（用于上下首）
+const allIndexFeatured = new Map(poemsAll.map((x, i) => [x.slug, i]));
+
+// index.html —— 今日推荐（前端按天轮换，不再写死）
+const introHeading = `读妈妈的诗`;
+const introText = `这里是梅州诗人严美珠的原创诗文小站，一共 ${poemsAll.length} 首。
+
+她把日子写成了诗。`;
+
+/*
+ * 今日推荐候选池：全站所有「有配图」的诗，不再只限 2026 年。
+ * 有图优先，无图的兜底（保证池子永不空）。
+ * 排序固定（按时间倒序），保证同一份构建产物里索引稳定。
+ */
+const withImg = poemsAll.filter(p => fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`));
+const todayPool = (withImg.length ? withImg : poemsAll).slice()
+  .sort((a, b) => b.ts - a.ts);
+
+// 构建期先算一个「今天」的，用于首屏静态内容与 meta（前端会用 today.js 覆盖成真正的今天）
+const yearStart = new Date(new Date().getFullYear(), 0, 1);
+const dayOfYear = Math.floor((Date.now() - yearStart.getTime()) / 86400000);
+const todayPoem = todayPool[((dayOfYear % todayPool.length) + todayPool.length) % todayPool.length];
+const todayHref = featuredSlugs.has(todayPoem.slug) ? `${todayPoem.slug}.html` : `p/${todayPoem.slug}.html`;
+const todayHasImg = fs.existsSync(`img/${todayPoem.slug}.webp`) || fs.existsSync(`img/${todayPoem.slug}.png`);
+
+/*
+ * 候选池数据：只存每首必需的几个字段（约 20KB），由 assets/today.js
+ * 在浏览器里按「今天是第几天」自己拼诗块 —— 不用每天重新构建，也不会锁死在某个年份。
+ * 只收带图的诗，避免首页出现空白纸页。
+ */
+const todayPoolData = todayPool
+  .filter(p => fs.existsSync(`assets/img/${p.slug}-1200.webp`))
+  .map(p => {
+    const cols = toColumns(p.body).filter(c =>
+      c.replace(/[，。；！？、\s]/g, '') !== (p.title || '').replace(/[，。；！？、\s]/g, ''));
+    const L = LAYOUT[p.slug] || { v: 'right' };
+    const cls = [];
+    if (L.rules) cls.push('rules');
+    if (L.air) cls.push('air');
+    if (L.tag) cls.push('tagged');
+    if (L.sink) cls.push('sink');
+    if (L.sky) cls.push('sky');
+    if (L.defaultbg) cls.push('defaultbg');
+    if (L.blank) cls.push('blank-' + L.blank);
+    const dim = imgMeta[p.slug] || {};
+    return {
+      s: p.slug,
+      t: p.title,
+      d: p.date,
+      f: niceDate(p),
+      a: cfg.author,
+      p: featuredSlugs.has(p.slug) ? `${p.slug}.html` : `p/${p.slug}.html`,
+      i: p.slug,
+      v: L.v || 'right',
+      c: cls.join(' '),
+      l: cols,
+      w: dim.outW || 0,
+      h: dim.outH || 0,
+      o: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
+    };
+  });
+
+const todayPoolJson = JSON_SAFE(todayPoolData);
+
+const todaySection = poemSection(
+  { ...todayPoem, body: todayPoem.body },
+  0, 1,
+  {
+    eager: true, headingLevel: 1, root: '',
+    noImg: !todayHasImg,
+    titleLink: null,
+    pageHref: todayHref,
+    layoutOverride: { v: 'top', rules: true, blank: 'left' },
+  }
+)
+  // 统一版式：与诗页一致（v-top + rules 竖线），有配图时不加 plain
+  .replace(/class="poem /, `class="poem ${todayHasImg ? '' : 'plain '}`);
+
+const indexInner = `${topbar('', { hideMulu: true })}
+<main class="stage">
+  <div class="today-badge">今日推荐</div>
+  <div class="today-mount">${todaySection}</div>
+<script>window.__TODAY_POOL__ = ${todayPoolJson};</script>
+</main>
+${introDialog()}`;
+
+fs.writeFileSync('index.html', html({
+  title: `${cfg.title} — ${cfg.subtitle}`,
+  desc: cfg.description,
+  canonical: `${cfg.siteUrl}/`,
+  ogImage: todayHasImg
+    ? `${cfg.siteUrl}/assets/img/${todayPoem.slug}-og.jpg`
+    : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
+  preloadSlug: todayHasImg ? todayPoem.slug : '',
+  ogImageAlt: `${todayPoem.title} — 诗意水墨插画`,
+  ogType: 'website',
+  inner: indexInner,
+  bottom: bottomBar({ showIntro: true, showRandom: true }),
+  head: `<script src="assets/today.js" defer></script>
+<script type="application/ld+json">${JSON_SAFE({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: cfg.title,
+    description: cfg.description,
+    inLanguage: 'zh-CN',
+    hasPart: poemsAll.slice(0, 50).map(p => ({
+      '@type': 'CreativeWork',
+      name: p.title,
+      author: { '@type': 'Person', name: cfg.author },
+      datePublished: isoDate(p),
+      url: `${cfg.siteUrl}/${featuredSlugs.has(p.slug) ? p.slug + '.html' : 'p/' + p.slug + '.html'}`,
+    })),
+  })}</script>`,
+}), 'utf8');
+console.log(`✓ index.html（今日推荐前端轮换，候选池 ${todayPool.length} 首；构建期示例：${todayPoem.title}）`);
+
+// 每首一页
+poems.forEach((p, i) => {
+  const prev = poems[i - 1] || null;
+  const next = poems[i + 1] || null;
+  const cols = toColumns(p.body);
+  const desc = `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`;
+  const inner = `${topbar()}
+<main class="stage">
+${poemSection(p, i, total, { eager: true, headingLevel: 1, pageHref: `${p.slug}.html` })}
+</main>`;
+  // 按 poemsAll 时间序找邻居
+  const fIdx = allIndexFeatured.get(p.slug);
+  const featuredPrev = (fIdx != null && fIdx > 0) ? poemsAll[fIdx - 1] : null;
+  const featuredNext = (fIdx != null && fIdx < poemsAll.length - 1) ? poemsAll[fIdx + 1] : null;
+
+  const pageBottom = bottomBar({
+    withNav: true,
+    prevHref: featuredPrev ? (featuredSlugs.has(featuredPrev.slug) ? `${featuredPrev.slug}.html` : `p/${featuredPrev.slug}.html`) : null,
+    nextHref: featuredNext ? (featuredSlugs.has(featuredNext.slug) ? `${featuredNext.slug}.html` : `p/${featuredNext.slug}.html`) : null,
+    showIntro: false,
+  });
+  fs.writeFileSync(`${p.slug}.html`, html({
+    title: `${p.title}｜${cfg.title}`,
+    desc,
+    canonical: `${cfg.siteUrl}/${p.slug}.html`,
+    ogImage: `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`,
+    ogImageAlt: `${p.title} — 诗意水墨插画`,
+    preloadSlug: p.slug,
+    inner,
+    bottom: pageBottom,
+    head: `<script type="application/ld+json">${JSON_SAFE({
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: p.title,
+      text: cols.join(''),
+      inLanguage: 'zh-CN',
+      datePublished: isoDate(p),
+      author: { '@type': 'Person', name: cfg.author },
+      isPartOf: { '@type': 'CollectionPage', name: cfg.title, url: `${cfg.siteUrl}/` },
+    })}</script>`,
+  }), 'utf8');
+});
+console.log(`✓ ${total} 首诗页`);
+
+// mulu.html — 全诗目录页（竖排手卷风格）
+// mulu.html — 全诗目录页（按年份一排横向滚动，每排最左动态箭头）
+
+// 按年份分组
+const byYear = new Map();
+for (const p of poemsAll) {
+  const y = String(new Date(p.ts * 1000).getFullYear());
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y).push(p);
+}
+const years = [...byYear.keys()].sort((a, b) => b - a);
+
+// 每一项：竖排条目
+function muluItem(p) {
+  const isFeatured = featuredSlugs.has(p.slug);
+  const link = isFeatured ? `${p.slug}.html` : `p/${p.slug}.html`;
+  return `
+      <a class="mulu-item" href="${link}">
+        <span class="mulu-title">${ESC(p.title)}</span>
+        <span class="mulu-date">${ESC(dayDate(p))}</span>
+      </a>`;
+}
+
+// 年份轮盘：每年一屏，纵向滑动切换（第一屏 2026，往下滑到 2025…）
+// 每屏两个年份：上半新、下半旧（2026+2025 一格，2024+2023 一格……）
+const yearGroups = [];
+for (let i = 0; i < years.length; i += 2) {
+  yearGroups.push(years.slice(i, i + 2));
+}
+
+const yearPanelOf = (y) => {
+  const items = byYear.get(y).map(muluItem).join('');
+  const span = `${byYear.get(y).length} 首`;
+  return `
+      <div class="mulu-half" id="yr-${y}" data-year="${y}">
+        <div class="mulu-panel-head">
+          <span class="mulu-year"><b>${y}</b><i>年</i></span>
+          <span class="mulu-span">${span}</span>
+        </div>
+        <div class="mulu-track">${items}</div>
+      </div>`;
+};
+
+const yearPanels = yearGroups.map((g, gi) => `
+    <section class="mulu-panel" id="grp-${g[0]}">
+      ${g.map(yearPanelOf).join('')}
+      <span class="mulu-arrow" aria-hidden="true"></span>
+    </section>`).join('');
+
+const muluInner = `${topbar('', { hideMulu: true })}
+<main class="stage mulu-stage">
+    <div class="verse mulu-verse">
+      <div class="mulu-heading">
+        <div class="mulu-title-row">
+          <span class="mulu-orn"></span>
+          <h1 class="mulu-title-main">${ESC(cfg.title)}</h1>
+          <span class="mulu-orn mulu-orn-r"></span>
+        </div>
+        <span class="mulu-count">全 ${NUM[poemsAll.length] || poemsAll.length} 首</span>
+      </div>
+      <div class="mulu-wheel" data-mulu-wheel>${yearPanels}</div>
+    </div>
+</main>
+${introDialog()}`;
+
+const firstAll = poemsAll[0] || firstPoem;
+const lastAll = poemsAll[poemsAll.length - 1] || firstPoem;
+const muluBottom = bottomBar({ noShare: true, showIntro: true, showFind: true, showMulu: false });
+fs.writeFileSync('mulu.html', html({
+  title: `全诗目录 · ${cfg.title}`,
+  desc: `${cfg.title}，${cfg.author}原创诗文全 ${poemsAll.length} 首，从 ${firstAll.date || ''} 到 ${lastAll.date || ''}，按时间排列。`,
+  canonical: `${cfg.siteUrl}/mulu.html`,
+  ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
+  inner: muluInner,
+  bottom: muluBottom,
+  bodyClass: 'is-mulu',
+  ogType: 'website',
+}), 'utf8');
+console.log(`✓ mulu.html（${poemsAll.length} 首，${years.length} 个年份行）`);
+
+// 全量诗单页：有配图的诗生成带图精排页，无配图生成纯纸色竖排轻量页（p/<slug>.html）
+fs.mkdirSync('p', { recursive: true });
+let plainCount = 0, imgCount = 0;
+// 上一首/下一首：按 poemsAll 时间序邻居
+// 注意：本页在 p/ 子目录下，所以同目录内用 <slug>.html，跳到精选页要用 ../<slug>.html
+const DEFAULT_BG = 'ren-zai-taxiang';   // 无配图诗的通用背景
+const allIndex = new Map(poemsAll.map((x, i) => [x.slug, i]));
+const neighborHref = (x) => (featuredSlugs.has(x.slug) ? `../${x.slug}.html` : `${x.slug}.html`);
+for (const p of poemsAll) {
+  if (featuredSlugs.has(p.slug)) continue;
+  const cols = toColumns(p.body);
+  const hasImg = fs.existsSync(`img/${p.slug}.webp`) || fs.existsSync(`img/${p.slug}.png`);
+  // 有配图：用 v-top 版式（上方留白压诗）+ rules 竖线，与 2026 年一致
+  const sectionHtml = hasImg
+    ? poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', pageHref: `p/${p.slug}.html`, layoutOverride: { v: 'top', rules: 1 } })
+    : poemSection(p, 0, 1, { eager: true, headingLevel: 1, root: '../', bgSlug: DEFAULT_BG, pageHref: `p/${p.slug}.html`, layoutOverride: { v: 'top', rules: 1, defaultbg: true } });
+  const inner = `${topbar('../')}
+<main class="stage">
+${sectionHtml}
+</main>`;
+  const idx = allIndex.get(p.slug);
+  const prev = idx > 0 ? poemsAll[idx - 1] : null;
+  const next = idx < poemsAll.length - 1 ? poemsAll[idx + 1] : null;
+  const navBottom = bottomBar({
+    withNav: true,
+    prevHref: prev ? neighborHref(prev) : null,
+    nextHref: next ? neighborHref(next) : null,
+    root: '../',
+    showIntro: false,
+  });
+  const pageDesc = `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`;
+  fs.writeFileSync(`p/${p.slug}.html`, html({
+    title: `${p.title}｜${cfg.title}`,
+    desc: pageDesc,
+    canonical: `${cfg.siteUrl}/p/${p.slug}.html`,
+    ogImage: fs.existsSync(`assets/og/${p.slug}.jpg`)
+      ? `${cfg.siteUrl}/assets/og/${p.slug}.jpg`
+      : (fs.existsSync(`assets/img/${p.slug}-og.jpg`)
+          ? `${cfg.siteUrl}/assets/img/${p.slug}-og.jpg`
+          : `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`),
+    preloadSlug: p.slug,
+    inner,
+    bottom: navBottom,
+    root: '../',
+    head: `<script type="application/ld+json">${JSON_SAFE({
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: p.title,
+      text: cols.join(''),
+      inLanguage: 'zh-CN',
+      datePublished: isoDate(p),
+      author: { '@type': 'Person', name: cfg.author },
+      isPartOf: { '@type': 'CollectionPage', name: cfg.title, url: `${cfg.siteUrl}/` },
+    })}</script>`,
+  }), 'utf8');
+  hasImg ? imgCount++ : plainCount++;
+}
+console.log(`✓ 全量单页：带图 ${imgCount} 首 + 纯纸 ${plainCount} 首（p/ 目录）`);
+
+// sitemap（全量收录：首页 + mulu + 精选10首 + 全量425首单页）
+const urls = [
+  `<url><loc>${cfg.siteUrl}/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>`,
+  `<url><loc>${cfg.siteUrl}/mulu.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>`,
+  ...poems.map(p => `<url><loc>${cfg.siteUrl}/${p.slug}.html</loc><lastmod>${isoDate(p)}</lastmod><changefreq>yearly</changefreq><priority>0.8</priority></url>`),
+  ...poemsAll.filter(p => !featuredSlugs.has(p.slug))
+    .map(p => `<url><loc>${cfg.siteUrl}/p/${p.slug}.html</loc><lastmod>${isoDate(p)}</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>`),
+].join('\n');
+fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>`, 'utf8');
+
+fs.writeFileSync('robots.txt', `User-agent: *
+Allow: /
+Sitemap: ${cfg.siteUrl}/sitemap.xml
+`, 'utf8');
+
+// manifest + icon + favicon
+fs.writeFileSync('manifest.webmanifest', JSON.stringify({
+  name: cfg.title, short_name: cfg.title,
+  description: cfg.description,
+  start_url: './', scope: './', display: 'standalone',
+  background_color: '#f7f3e9', theme_color: '#f7f3e9',
+  lang: 'zh-CN',
+  icons: [
+    { src: 'assets/img/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'assets/img/icon-512.png', sizes: '512x512', type: 'image/png' },
+  ],
+}, null, 2), 'utf8');
+
+// 搜索索引：标题/正文关键词 → 页面（供目录页搜索框用）
+const stripStar = (t) => (t || '').replace(/\*/g, '');
+const searchIndex = poemsAll.map(p => ({
+  slug: p.slug,
+  title: p.title,
+  firstLine: stripStar((p.body || '').split('\n')[0] || ''),
+  body: stripStar((p.body || '')).replace(/\n/g, '').slice(0, 60),
+  date: dayDate(p),
+  year: new Date(p.ts * 1000).getFullYear(),
+  featured: featuredSlugs.has(p.slug),
+}));
+fs.writeFileSync('assets/search-index.json', JSON.stringify(searchIndex), 'utf8');
+console.log(`✓ search-index.json（${searchIndex.length} 首）`);
+
+// 图标：用朱红「严美珠印」实物图（qx/make_icons.mjs 生成 icon-192/512、apple-touch-icon、favicon-32）
+if (!fs.existsSync('assets/img/icon-192.png')) {
+  console.log('  ! 图标缺失，先跑 node qx/make_icons.mjs');
+} else {
+  console.log('✓ icons (严美珠印)');
+}
+
+// 404
+fs.writeFileSync('404.html', html({
+  title: `没有这一页 · ${cfg.title}`,
+  desc: cfg.description,
+  canonical: `${cfg.siteUrl}/404.html`,
+  robots: 'noindex,follow',
+  ogImage: `${cfg.siteUrl}/assets/img/${firstPoem.slug}-og.jpg`,
+  inner: `${topbar()}<main class="stage"><section class="poem in" style="justify-content:center">
+    <div class="veil" style="background:#f7f3e9"></div>
+    <div class="verse" style="writing-mode:horizontal-tb;padding:0 24px;text-align:center;max-width:480px;flex-direction:column;align-items:center;gap:14px">
+      <h1 class="title" style="writing-mode:horizontal-tb">没有这一页</h1>
+      <p style="font-size:14px;line-height:1.8;color:var(--dim);letter-spacing:.04em;margin:0">这条链接可能已经失效。点底部「目录」看全部诗，或回首页重新翻阅。</p>
+      <a class="btn primary" href="index.html" style="margin-top:6px">回首页</a>
+    </div>
+  </section></main>`,
+  bottom: bottomBar({ noShare: true }),
+}), 'utf8');
+
+fs.writeFileSync('.nojekyll', '', 'utf8');
+
+// SW 缓存版本：按核心源文件 + 数据的内容哈希自动生成，避免手工 bump 漏改导致老用户拿旧缓存
+try {
+  const ver = crypto.createHash('md5')
+    .update(fs.readFileSync('assets/style.css'))
+    .update(fs.readFileSync('assets/app.js'))
+    .update(fs.readFileSync('content/poems.json'))
+    .update(fs.readFileSync('content/poems-all.json'))
+    .digest('hex').slice(0, 10);
+  const swSrc = fs.readFileSync('sw.js', 'utf8');
+  fs.writeFileSync('sw.js', swSrc.replace(/meizhu-poems-[A-Za-z0-9_]+/, `meizhu-poems-${ver}`), 'utf8');
+  console.log(`✓ SW cache version → ${ver}`);
+} catch (e) {
+  console.log('  ! SW 版本号注入失败：', e.message);
+}
+
+console.log('\n完成：');
+console.log('  index.html + ' + total + ' 首 + sitemap/robots/manifest');
+console.log('  siteUrl = ' + cfg.siteUrl);
+if (/YOUR-USER/.test(cfg.siteUrl)) console.log('  ⚠ 记得改 site.config.json 里的 siteUrl（OG 卡片、sitemap 用得到）');
