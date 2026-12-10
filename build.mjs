@@ -76,13 +76,13 @@ for (const p of poemsAll) {
 const LAYOUT = {
   'lijiang-changwan':       { v: 'right', rules: 1 },                    // 右亮左下重
   'yuhou-lantian':          { v: 'mid',   rules: 1 },                    // 上方亮下重
-  'mumianhua':              { v: 'left',  rules: 0 },            // 右下亮中下重
+  'mumianhua':              { v: 'left',  rules: 1 },            // 右下亮中下重
   'xiwang-jinqiu':          { v: 'mid',   rules: 1, sky: 1 },            // 空白只在最上方天空，字块收紧贴顶
-  'ren-zai-taxiang':        { v: 'right', rules: 0, air: 1 },            // 全图淡
+  'ren-zai-taxiang':        { v: 'right', rules: 1, air: 1 },            // 全图淡
   'chongyang-siqin':        { v: 'left',  rules: 1 },            // 左上亮左下重
   'hanlu':                  { v: 'right', rules: 1 },                    // 右侧亮左下重
-  'dongzhi-23':             { v: 'mid',   rules: 0 },                    // 上方亮下方平
-  'xianshi-aishushi':       { v: 'left',  rules: 0, sink: 1 },// 五言短句，标准竖排，与其他诗一致
+  'dongzhi-23':             { v: 'top',   rules: 1, blank: 'left' },                    // 上方亮下方平
+  'xianshi-aishushi':       { v: 'left',  rules: 1, sink: 1 },// 五言短句，标准竖排，与其他诗一致
   'chongyang-xiangqiuguang':{ v: 'right', rules: 1 },                    // 右亮左下重
 
   // —— 2026 年 19 首新配图：grid 分析出每张图的留白重心，blank 决定诗块水平位置 ——
@@ -473,8 +473,11 @@ const todaySection = poemSection(
     noImg: !todayHasImg,
     titleLink: null,
     pageHref: todayHref,
+    layoutOverride: { v: 'top', rules: true, blank: 'left' },
   }
-).replace(/class="poem /, `class="poem ${todayHasImg ? '' : 'plain '}`);
+)
+  // 统一版式：与诗页一致（v-top + rules 竖线），有配图时不加 plain
+  .replace(/class="poem /, `class="poem ${todayHasImg ? '' : 'plain '}`);
 
 const indexInner = `${topbar('', { hideMulu: true })}
 <main class="stage">
