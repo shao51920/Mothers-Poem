@@ -367,6 +367,10 @@ function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'inde
 <meta name="twitter:title" content="${ESC(title)}">
 <meta name="twitter:description" content="${ESC(desc)}">
 <meta name="twitter:image" content="${ESC(ogImage)}">
+<meta name="description" content="${ESC(desc)}">
+<meta itemprop="name" content="${ESC(title)}">
+<meta itemprop="description" content="${ESC(desc)}">
+<meta itemprop="image" content="${ESC(ogImage)}">
 <link rel="icon" href="${root}assets/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="${root}assets/img/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="icon" href="${root}assets/img/favicon-96.png" type="image/png" sizes="96x96">
