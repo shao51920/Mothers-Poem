@@ -513,7 +513,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
   }
 
   // 打开页面即尝试播放；浏览器策略会拦截无交互的有声自动播放，
-  // 于是先静音自动播放，首次触摸/点击/滚动后渐入到 0.3（30% 音量）。
+  // 于是先静音自动播放，首次触摸/点击/滚动后渐入到 0.1（10% 音量）。
   // ---------- 跨页续播：切诗/切目录时音乐不换曲、不从头开始 ----------
   const MK = 'music:state';          // sessionStorage 键
   const readState = () => {
@@ -528,7 +528,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
 
   // 打开页面即尝试自动播放；浏览器策略会拦截无交互的有声播放时，
   // 先退回静音播放，用户第一次任何轻微交互（触摸/点击/滚动/按键）
-  // 立刻解除静音并渐入到 0.3（30% 音量）。
+  // 立刻解除静音并渐入到 0.1（10% 音量）。
   // 关键：监听器不 once、不提前移除，确保 scroll 不会把 unmute 机会消耗掉。
   let unmuted = false;
   let lastKickTry = 0;
