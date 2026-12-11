@@ -178,6 +178,43 @@ const LAYOUT = {
   'p-e2ce16224129e46603260500': { v: 'top', rules: 1, blank: 'mid' },  // 56. 秋思
   'p-e2ce1622fe17f06658e70400': { v: 'top', rules: 1, blank: 'mid' },  // 57. 今日秋分
   'p-e2ce1622e3c1f86650490500': { v: 'top', rules: 1, blank: 'mid' },  // 58. 喜庆祖国七五生辰
+
+  // —— 2023 年 33 首配图（2026-12-11 入站，按《2023年33首配图清单.md》）——
+  // 这批实测：全 1152×2048、纸底偏差 ≤8、饱和 0.037–0.117、上方 1/3 亮度 240–245 方差 ≤15，
+  // 上部三列亮度差 ≤7（基本均匀）→ 统一 v-top + blank-mid；9/13/23 上部有淡景，但均值 240+ 仍可压诗
+  'p-e2ce1622ce0fcc638a400200': { v: 'top', rules: 1, blank: 'mid' },  // 1. 拥抱新程
+  'p-e2ce16220a292d64f9270500': { v: 'top', rules: 1, blank: 'mid' },  // 2. 清明节思亲
+  'p-e2ce16223ced6064d33f0200': { v: 'top', rules: 1, blank: 'mid' },  // 3. 母亲节想念父母亲
+  'p-e2ce16220d126a648c1e0800': { v: 'top', rules: 1, blank: 'mid' },  // 4. 癸卯年小满
+  'p-e2ce16226692786444870700': { v: 'top', rules: 1, blank: 'mid' },  // 5. 六一随感
+  'p-e2ce16220cb480643e0a0000': { v: 'top', rules: 1, blank: 'mid' },  // 6. 赠高考学子二〇二三年
+  'p-e2ce1622434587641ab20600': { v: 'top', rules: 1, blank: 'mid' },  // 7. 二〇二三咏荷
+  'p-e2ce1622fce99164d3170300': { v: 'top', rules: 1, blank: 'mid' },  // 8. 癸卯夏至
+  'p-e2ce1622043a9364a93e0400': { v: 'top', rules: 1, blank: 'mid' },  // 9. 端午节祈愿
+  'p-e2ce162252929564e5210000': { v: 'top', rules: 1, blank: 'mid' },  // 10. 雨后江景
+  'p-e2ce16229e4ead6493ec0500': { v: 'top', rules: 1, blank: 'mid' },  // 11. 今天入伏
+  'p-e2ce1622ba8cb164f7f10400': { v: 'top', rules: 1, blank: 'mid' },  // 12. 炎天随想
+  'p-e2ce1622af3bd264ee000300': { v: 'top', rules: 1, blank: 'mid' },  // 13. 癸卯年立秋
+  'p-e2ce16222a8dd864b7bc0700': { v: 'top', rules: 1, blank: 'mid' },  // 14. 石头
+  'p-e2ce1622f9d2e46405910700': { v: 'top', rules: 1, blank: 'mid' },  // 15. 癸卯七夕节
+  'p-e2ce16221857ef6426da0c00': { v: 'top', rules: 1, blank: 'mid' },  // 16. 中元节思念
+  'p-e2ce1622d0c5f5645fda0500': { v: 'top', rules: 1, blank: 'mid' },  // 17. 人生有梦
+  'p-e2ce1622691cfc641e8e0c00': { v: 'top', rules: 1, blank: 'mid' },  // 18. 多地水灾祈愿
+  'p-e2ce16224cb60965b8510500': { v: 'top', rules: 1, blank: 'mid' },  // 19. 近中秋随想
+  'p-e2ce1622ac3f146561410d00': { v: 'top', rules: 1, blank: 'mid' },  // 20. 异乡人
+  'p-e2ce162275e5166570ac0d00': { v: 'top', rules: 1, blank: 'mid' },  // 21. 他乡中秋节
+  'p-e2ce16228120196595aa0900': { v: 'top', rules: 1, blank: 'mid' },  // 22. 二〇二三庆祝国庆
+  'p-e2ce16228fc922652b9d0700': { v: 'top', rules: 1, blank: 'mid' },  // 23. 癸卯寒露
+  'p-e2ce162293df346500f20500': { v: 'top', rules: 1, blank: 'mid' },  // 24. 又是重阳节
+  'p-e2ce1622f90b3665293d0c00': { v: 'top', rules: 1, blank: 'mid' },  // 25. 九九老人节
+  'p-e2ce162259de376558330700': { v: 'top', rules: 1, blank: 'mid' },  // 26. 二〇二三今日霜降
+  'p-e2ce1622c3823c65a4d30b00': { v: 'top', rules: 1, blank: 'mid' },  // 27. 沉痛悼念李克强总理
+  'p-e2ce16224bef4465ea790d00': { v: 'top', rules: 1, blank: 'mid' },  // 28. 夜色来得早
+  'p-e2ce1622c77a4a65f3030e00': { v: 'top', rules: 1, blank: 'mid' },  // 29. 立冬之一
+  'p-e2ce1622382a746503380c00': { v: 'top', rules: 1, blank: 'mid' },  // 30. 享受清茗
+  'p-e2ce1622cfcd7d65d8f50a00': { v: 'top', rules: 1, blank: 'mid' },  // 31. 二〇二三藏头诗一首
+  // 32. 二〇二三冬至 → 精选页 dongzhi-23，已有专属旧图，本批不覆盖（文件名对不上，见群说明）
+  'p-e2ce162282cd8a65ba0e0700': { v: 'top', rules: 1, blank: 'mid' },  // 33. 锻炼坚持不放松
 };
 
 /* 干支 */
