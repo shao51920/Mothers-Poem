@@ -215,6 +215,20 @@ const LAYOUT = {
   'p-e2ce1622cfcd7d65d8f50a00': { v: 'top', rules: 1, blank: 'mid' },  // 31. 二〇二三藏头诗一首
   // 32. 二〇二三冬至 → 精选页 dongzhi-23，已有专属旧图，本批不覆盖（文件名对不上，见群说明）
   'p-e2ce162282cd8a65ba0e0700': { v: 'top', rules: 1, blank: 'mid' },  // 33. 锻炼坚持不放松
+
+  // —— 2022 年 6 首 + 2020 年 5 首配图（2026-12-11 入站，按《待配图诗清单.md》）——
+  // 统一 v-top；上部三列亮度差小（≤7）用 blank-mid，某侧明显更亮再改 left/right
+  'p-e2ce162242c7376374bb0800': { v: 'top', rules: 1, blank: 'mid' },  // 2022-1. 二〇二二庆祝国庆
+  'p-e2ce1622d2963a63590d0000': { v: 'top', rules: 1, blank: 'mid' },  // 2022-2. 九九敬老节
+  'p-e2ce16228d905e635c3b0000': { v: 'top', rules: 1, blank: 'mid' },  // 2022-3. 暖冬美景
+  'p-e2ce16229bbd3e633e7b0800': { v: 'top', rules: 1, blank: 'mid' },  // 2022-4. 似夏重阳节
+  'p-e2ce162266e8106235050900': { v: 'top', rules: 1, blank: 'right' }, // 2022-5. 今日（右上一片亮，诗压右侧）
+  'p-e2ce162237b0186384ec0000': { v: 'top', rules: 1, blank: 'mid' },  // 2022-6. 二〇二二今日白露
+  'p-e2ce162213a88d5f9af10c00': { v: 'top', rules: 1, blank: 'left' }, // 2020-1. 二〇二〇无题之二（中上偏暗，诗压左）
+  'p-e2ce162236f1925f7c240a00': { v: 'top', rules: 1, blank: 'mid' },  // 2020-2. 二〇二〇霜降
+  'p-e2ce162263a91e5fece20a00': { v: 'top', rules: 1, blank: 'mid' },  // 2020-3. 二〇二〇无题之一
+  'p-e2ce16228a78255f3f620b00': { v: 'top', rules: 1, blank: 'mid' },  // 2020-4. 二〇二〇八一颂
+  'p-e2ce16224da62f5f49400900': { v: 'top', rules: 1, blank: 'mid' },  // 2020-5. 庚子立秋随想
 };
 
 /* 干支 */
