@@ -183,6 +183,7 @@ const LAYOUT = {
   // 这批实测：全 1152×2048、纸底偏差 ≤8、饱和 0.037–0.117、上方 1/3 亮度 240–245 方差 ≤15，
   // 上部三列亮度差 ≤7（基本均匀）→ 统一 v-top + blank-mid；9/13/23 上部有淡景，但均值 240+ 仍可压诗
   'p-e2ce1622ce0fcc638a400200': { v: 'top', rules: 1, blank: 'mid' },  // 1. 拥抱新程
+  'p-e2ce1622d9798565ae160f00': { v: 'top', rules: 1, blank: 'mid' },  // 32. 二〇二三冬至
   'p-e2ce16220a292d64f9270500': { v: 'top', rules: 1, blank: 'mid' },  // 2. 清明节思亲
   'p-e2ce16223ced6064d33f0200': { v: 'top', rules: 1, blank: 'mid' },  // 3. 母亲节想念父母亲
   'p-e2ce16220d126a648c1e0800': { v: 'top', rules: 1, blank: 'mid' },  // 4. 癸卯年小满
