@@ -47,6 +47,18 @@ let anon = 0;
 for (const p of poemsAll) {
   if (!p.slug) p.slug = slugById.get(p.tid) || bodyKeyToSlug.get(bodyKeyOf(p.body)) || `p-${p.tid || ++anon}`;
 }
+// 静态资源版本号（内容哈希）：引用处带 ?v= 强制拿新版，防旧缓存配新页面
+const ASSET_VER = (() => {
+  const h = crypto.createHash('md5')
+    .update(fs.readFileSync('assets/style.css'))
+    .update(fs.readFileSync('assets/app.js'))
+    .update(fs.readFileSync('assets/appreciation.js'))
+    .update(fs.readFileSync('content/poems.json'))
+    .update(fs.readFileSync('content/poems-all.json'));
+  if (fs.existsSync('content/appreciations.json')) h.update(fs.readFileSync('content/appreciations.json'));
+  return h.digest('hex').slice(0, 10);
+})();
+
 const NUM = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾'];
 const ESC = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 内嵌 <script> 里的 JSON：把 < > 和行分隔符转成 unicode 转义，避免正文里的 </script> 截断页面
@@ -802,14 +814,15 @@ function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'inde
 <link rel="apple-touch-icon" sizes="180x180" href="${root}assets/img/apple-touch-icon.png">
 <link rel="manifest" href="${root}manifest.webmanifest">
 <link rel="preload" as="font" type="font/woff2" href="${root}assets/KaiShu.woff2" crossorigin>
-<link rel="stylesheet" href="${root}assets/style.css">
+<link rel="stylesheet" href="${root}assets/style.css?v=${ASSET_VER}">
 ${preloadTag}
 ${head}
 </head>
 <body class="${bodyClass}" data-site="${ESC(cfg.siteUrl)}" data-seal="${ESC(cfg.sealText)}"${root ? ` data-root="${root}"` : ''}>
 ${inner}
 ${bottom}
-<script src="${root}assets/app.js" defer></script>
+<script src="${root}assets/appreciation.js?v=${ASSET_VER}" defer></script>
+<script src="${root}assets/app.js?v=${ASSET_VER}" defer></script>
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('${root}sw.js').catch(() => {});
@@ -924,7 +937,7 @@ fs.writeFileSync('index.html', html({
   ogType: 'website',
   inner: indexInner,
   bottom: bottomBar({ showIntro: true, showRandom: true }),
-  head: `<script src="assets/today.js" defer></script>
+  head: `<script src="assets/today.js?v=${ASSET_VER}" defer></script>
 <script type="application/ld+json">${JSON_SAFE({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -1206,12 +1219,13 @@ try {
   const hash = crypto.createHash('md5')
     .update(fs.readFileSync('assets/style.css'))
     .update(fs.readFileSync('assets/app.js'))
+    .update(fs.readFileSync('assets/appreciation.js'))
     .update(fs.readFileSync('content/poems.json'))
     .update(fs.readFileSync('content/poems-all.json'));
   if (fs.existsSync('content/appreciations.json')) hash.update(fs.readFileSync('content/appreciations.json'));
   const ver = hash.digest('hex').slice(0, 10);
   const swSrc = fs.readFileSync('sw.js', 'utf8');
-  fs.writeFileSync('sw.js', swSrc.replace(/meizhu-poems-[A-Za-z0-9_]+/, `meizhu-poems-${ver}`), 'utf8');
+  fs.writeFileSync('sw.js', swSrc.replace(/meizhu-poems-[A-Za-z0-9_]+/, `meizhu-poems-${ver}`).replace(/\?v=[A-Za-z0-9]+/g, `?v=${ver}`), 'utf8');
   console.log(`✓ SW cache version → ${ver}`);
 } catch (e) {
   console.log('  ! SW 版本号注入失败：', e.message);

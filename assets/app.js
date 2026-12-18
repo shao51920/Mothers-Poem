@@ -78,15 +78,15 @@
       if (slug) rel = (inP ? 'p/' : '') + slug + '.html';
     }
     if (!rel) return location.href;
-    try { return new URL(rel, rootUrl()).href; } catch { return location.href; }
+    try { return new URL(rel, rootUrl()).href; } catch (e) { return location.href; }
   };
   const shareTitle = (el) => {
-    const t = el?.dataset.title || document.title;
+    const t = (el && el.dataset && el.dataset.title) || document.title;
     return `${t} · 严美珠`;
   };
   const parseLines = (el) => {
     // data-lines 是 JSON 字符串；容错处理，避免个别页面数据异常时整个分享/海报功能崩溃
-    try { return JSON.parse(el?.dataset.lines || '[]'); } catch { return []; }
+    try { return JSON.parse((el && el.dataset && el.dataset.lines) || '[]'); } catch (e) { return []; }
   };
   const shareText = (el) => {
     const lines = parseLines(el);
@@ -111,13 +111,13 @@
     try {
       await navigator.clipboard.writeText(`${title}\n${text}\n${url}`);
       toast('已复制，粘贴到微信里发送');
-    } catch {
+    } catch (e) {
       const ta = document.createElement('textarea');
       ta.value = `${title}\n${text}\n${url}`;
       ta.style.cssText = 'position:fixed;opacity:0';
       document.body.appendChild(ta); ta.select();
       let ok = false;
-      try { ok = document.execCommand('copy'); } catch {}
+      try { ok = document.execCommand('copy'); } catch (e) {}
       ta.remove();
       toast(ok ? '已复制，粘贴到微信里发送' : '请长按页面复制地址栏链接');
     }
@@ -217,7 +217,7 @@
       const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
       const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
       g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    } catch {
+    } catch (e) {
       g.fillStyle = '#f7f3e9'; g.fillRect(0, 0, W, H);
     }
 
@@ -506,7 +506,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       try {
         const cur = JSON.parse(sessionStorage.getItem('music:state') || '{}');
         sessionStorage.setItem('music:state', JSON.stringify({
-          on: false, track: cur.track ?? curTrack, time: cur.time ?? 0, unmuted: cur.unmuted ?? false,
+          on: false, track: cur.track != null ? cur.track : curTrack, time: cur.time != null ? cur.time : 0, unmuted: cur.unmuted != null ? cur.unmuted : false,
         }));
       } catch (e) {}
     }
@@ -728,9 +728,13 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
         else document.dispatchEvent(new CustomEvent('open-find'));
       }
       else if (a === 'copy') {
-        navigator.clipboard?.writeText(shareUrl(currentPoem()))
-          .then(() => toast('链接已复制'))
-          .catch(() => toast('复制失败'));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl(currentPoem()))
+            .then(() => toast('链接已复制'))
+            .catch(() => toast('复制失败'));
+        } else {
+          toast('复制失败');
+        }
       }
     });
   });
@@ -930,33 +934,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
   wake();
 })();
 
-/* ---------- AI 赏析面板：底栏「赏析」按钮开关 ---------- */
-(() => {
-  const btn = document.querySelector('[data-action="appreciation"]');
-  const panel = document.querySelector('[data-appreciation-panel]');
-  if (!btn || !panel) return;
-  const close = () => {
-    panel.hidden = true;
-    panel.classList.remove('on');
-    btn.setAttribute('aria-expanded', 'false');
-  };
-  btn.addEventListener('click', () => {
-    if (panel.hidden) {
-      panel.hidden = false;
-      panel.classList.add('on');
-      btn.setAttribute('aria-expanded', 'true');
-    } else {
-      close();
-    }
-  });
-  panel.querySelector('[data-appreciation-close]').addEventListener('click', close);
-  document.addEventListener('click', (e) => {
-    if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) close();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !panel.hidden) close();
-  });
-})();
+/* AI 赏析面板开关已拆到 assets/appreciation.js（ES5 独立脚本，兼容微信旧内核，勿在此重复绑定） */
 
 /* ---------- 目录页：年份轮盘（右侧指示点随滚动高亮） ---------- */
 (() => {

@@ -1262,8 +1262,12 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 .appreciation-panel{
   position:fixed; z-index:35;
   left:50%; transform:translateX(-50%);
+  /* 回退值在前：微信旧内核不支持 env()/min()/svh 时整条声明会被丢弃，先给能用的 */
+  bottom:66px;
   bottom:calc(66px + env(safe-area-inset-bottom));
+  width:92%;
   width:min(560px, calc(100vw - 32px));
+  max-height:46vh;
   max-height:46svh; overflow-y:auto; overscroll-behavior:contain;
   background:rgba(var(--paper-rgb),.96); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
   border:1px solid var(--line); border-radius:14px;
@@ -1287,6 +1291,6 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   color:var(--ink-2); text-align:justify; text-indent:2em;
 }
 @media (max-width:640px){
-  .appreciation-panel{bottom:calc(62px + env(safe-area-inset-bottom)); padding:16px 18px 18px; max-height:50svh}
+  .appreciation-panel{bottom:62px; bottom:calc(62px + env(safe-area-inset-bottom)); padding:16px 18px 18px; max-height:50vh; max-height:50svh}
   .appreciation-text{font-size:14.5px}
 }
