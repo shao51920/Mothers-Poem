@@ -53,6 +53,7 @@ const ASSET_VER = (() => {
     .update(fs.readFileSync('assets/style.css'))
     .update(fs.readFileSync('assets/app.js'))
     .update(fs.readFileSync('assets/appreciation.js'))
+    .update(fs.readFileSync('assets/recitation.js'))
     .update(fs.readFileSync('content/poems.json'))
     .update(fs.readFileSync('content/poems-all.json'));
   if (fs.existsSync('content/appreciations.json')) h.update(fs.readFileSync('content/appreciations.json'));
@@ -743,10 +744,10 @@ const introDialog = () => `
     </div>
   </div>`;
 
-function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false, root = '', showIntro = false, showRandom = false, showFind = false, showMulu = true, appreciation = '' } = {}) {
+function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false, root = '', showIntro = false, showRandom = false, showFind = false, showMulu = true, appreciation = '', recitationTid = '' } = {}) {
   const pHref = prevHref !== null ? prevHref : (prev ? prev.slug + '.html' : null);
   const nHref = nextHref !== null ? nextHref : (next ? next.slug + '.html' : null);
-  // 顺序：简介(左) → 随机赏诗 → 查找 → 上一首 → 下一首 → 赏析 → 目录(右)
+  // 顺序：简介(左) → 随机赏诗 → 查找 → 上一首 → 下一首 → 赏析 → 朗诵 → 目录(右)
   const items = [];
   if (showIntro) items.push('<button class="bbtn" data-action="intro">简介</button>');
   if (showRandom) items.push('<button class="bbtn" data-action="random">随机赏诗</button>');
@@ -756,6 +757,7 @@ function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = n
     items.push(`<a class="bbtn" href="${nHref || 'javascript:void 0'}" ${nHref ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.35"'}>下一首</a>`);
   }
   if (appreciation) items.push('<button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button>');
+  if (recitationTid && fs.existsSync(`assets/audio/${recitationTid}.mp3`)) items.push(`<button class="bbtn" data-action="recitation" data-audio="${root}assets/audio/${ESC(recitationTid)}.mp3" aria-pressed="false" aria-label="播放朗诵">朗诵</button>`);
   if (showMulu) items.push(`<a class="bbtn" href="${root}mulu.html">目录</a>`);
   const shareBtns = noShare ? '' : `
       <button class="btn primary" data-action="share">分享</button>
@@ -765,7 +767,7 @@ function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = n
     <button class="btn music-btn" data-action="music" aria-label="播放或暂停背景音乐"><i class="music-ico">♪</i></button>
     ${shareBtns}
   </div>
-  <nav class="bottombar-nav${appreciation ? ' has-appreciation' : ''}">${items.join('')}</nav>${appreciationPanelHtml(appreciation)}`;
+  <nav class="bottombar-nav${appreciation ? ' has-appreciation' : ''}${recitationTid ? ' has-recitation' : ''}">${items.join('')}</nav>${appreciationPanelHtml(appreciation)}`;
 }
 
 function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'index,follow,max-image-preview:large', bodyClass = '', inner, bottom, head = '', root = '', preloadSlug = '', ogType = 'article' }) {
@@ -822,6 +824,7 @@ ${head}
 ${inner}
 ${bottom}
 <script src="${root}assets/appreciation.js?v=${ASSET_VER}" defer></script>
+<script src="${root}assets/recitation.js?v=${ASSET_VER}" defer></script>
 <script src="${root}assets/app.js?v=${ASSET_VER}" defer></script>
 <script>
   if ('serviceWorker' in navigator) {
@@ -976,6 +979,7 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1, pageHref: `${p.slug}.
     nextHref: featuredNext ? (featuredSlugs.has(featuredNext.slug) ? `${featuredNext.slug}.html` : `p/${featuredNext.slug}.html`) : null,
     showIntro: false,
     appreciation: appreciationByTid.get(p.tid) || '',
+    recitationTid: p.tid || '',
   });
   fs.writeFileSync(`${p.slug}.html`, html({
     title: `${p.title}｜${cfg.title}`,
@@ -1112,6 +1116,7 @@ ${sectionHtml}
     root: '../',
     showIntro: false,
     appreciation: appreciationByTid.get(p.tid) || '',
+    recitationTid: p.tid || '',
   });
   const pageDesc = `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`;
   fs.writeFileSync(`p/${p.slug}.html`, html({
@@ -1220,6 +1225,7 @@ try {
     .update(fs.readFileSync('assets/style.css'))
     .update(fs.readFileSync('assets/app.js'))
     .update(fs.readFileSync('assets/appreciation.js'))
+    .update(fs.readFileSync('assets/recitation.js'))
     .update(fs.readFileSync('content/poems.json'))
     .update(fs.readFileSync('content/poems-all.json'));
   if (fs.existsSync('content/appreciations.json')) hash.update(fs.readFileSync('content/appreciations.json'));

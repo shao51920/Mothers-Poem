@@ -1294,3 +1294,11 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   .appreciation-panel{bottom:76px; bottom:calc(76px + env(safe-area-inset-bottom)); padding:16px 18px 18px; max-height:50vh; max-height:50svh}
   .appreciation-text{font-size:14.5px}
 }
+
+/* ---------- 诗文朗诵：底栏五按钮收窄 + 播放状态 ---------- */
+.bbtn.playing{background:var(--red); color:var(--paper)}
+.bbtn.loading{opacity:.62}
+@media (max-width:560px){
+  .bottombar-nav.has-recitation{gap:6px; padding:0 8px}
+  .bottombar-nav.has-recitation .bbtn{min-width:0; flex:1 1 0; letter-spacing:.06em; text-indent:.06em}
+}

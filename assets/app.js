@@ -911,6 +911,8 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
     if (el.classList.contains('bottombar-nav')) {
       const panel = document.querySelector('[data-appreciation-panel]');
       if (panel && !panel.hidden) return;
+      const recitation = document.querySelector('[data-action="recitation"].playing, [data-action="recitation"].loading');
+      if (recitation) return;
     }
     el.classList.add('hide');
   });
@@ -934,7 +936,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
   wake();
 })();
 
-/* AI 赏析面板开关已拆到 assets/appreciation.js（ES5 独立脚本，兼容微信旧内核，勿在此重复绑定） */
+/* AI 赏析/朗诵开关已拆到 assets/appreciation.js、assets/recitation.js（ES5 独立脚本，兼容微信旧内核，勿在此重复绑定） */
 
 /* ---------- 目录页：年份轮盘（右侧指示点随滚动高亮） ---------- */
 (() => {
