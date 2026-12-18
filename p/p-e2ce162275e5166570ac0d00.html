@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce1622ac3f146561410d00.html" >上一首</a><a class="bbtn" href="p-e2ce16228120196595aa0900.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce1622ac3f146561410d00.html" >上一首</a><a class="bbtn" href="p-e2ce16228120196595aa0900.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">月光漫过楼阁，洒在异乡的窗前，像一匹银纱轻轻覆上心头。诗里没有直接说思念，却用玉兔、金风这些传统意象，把中秋的氛围悄悄铺陈开来。玉兔中天，是月的化身，也是故乡的象征；金风缕缕，是秋的呼吸，也是归途的呼唤。最后一句“念想无声涌上头”，像是夜深人静时，心里忽然泛起的波澜，不言而喻，却最是揪心。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

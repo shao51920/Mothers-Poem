@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce1622eae1ab5431ed0800.html" >上一首</a><a class="bbtn" href="p-e2ce16223726b35499100900.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce1622eae1ab5431ed0800.html" >上一首</a><a class="bbtn" href="p-e2ce16223726b35499100900.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">白发在风中轻轻摇晃，像一串无声的钟摆。诗里没有直接说老去，却用“羊来马去”这样的农时比喻，把年华的流逝写得既真实又生动。秋暑更迭，四季轮转，仿佛一切都在循环，唯有那头白发，像雪落在鬓角，再不会融化。诗里没有哀叹，却有一种淡淡的无奈，像是站在门槛前，看着时间一点点从指缝漏走，不留痕迹。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-sns_20261205223000.html" >上一首</a><a class="bbtn" href="p-sns_20261207212500.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-sns_20261205223000.html" >上一首</a><a class="bbtn" href="p-sns_20261207212500.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">蝶翼在风中翻飞，仿佛北方的雪正悄然落下，覆盖了整片山峦，像是进入了仙境。而岭南的十月却不同，阳光依旧温暖，早晚虽有寒意，但白昼依然明亮。诗中用“蝶舞”与“素色”对比，将南北的雪景与气候巧妙交织，既有画面感，又暗含对季节变化的细腻感受。南北方的雪，一个如梦似幻，一个温暖如初。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

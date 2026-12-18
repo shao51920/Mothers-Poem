@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce1622ab811a55732a0800.html" >上一首</a><a class="bbtn" href="p-e2ce1622e1322d559ef30b00.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce1622ab811a55732a0800.html" >上一首</a><a class="bbtn" href="p-e2ce1622e1322d559ef30b00.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">草色渐深，黄莺在枝头跳跃，春天的气息扑面而来。诗人用“草长莺飞”开篇，仿佛能听见鸟鸣，看见绿意盎然的田野。接着“春风过后润桃红”一句，把春风拟人化，仿佛它带着温柔的力量，把桃花染得更红。后两句写山光水色，清新爽朗，蝶与蜂在草丛中穿梭，画面生动，充满生机。整首诗读来如置身春日原野，心也跟着轻快起来。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

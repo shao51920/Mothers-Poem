@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-sns_20261030141400.html" >上一首</a><a class="bbtn" href="p-sns_20261119224500.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-sns_20261030141400.html" >上一首</a><a class="bbtn" href="p-sns_20261119224500.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">落叶在风中翻飞，像是时光的碎片，飘零在季节更迭的门槛上。诗人用“一载轮回”点出时间的循环，又以“舞随风”赋予落叶某种轻盈的动感，仿佛它们也在告别。后两句转而写年华与岁月，用“年华逝”与“步履匆”形成对比，一种对时间流逝的无奈与感慨悄然浮现。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

@@ -902,7 +902,14 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
 
   let hideTimer;
   const HIDE_MS = 3000;
-  const hideAll = () => hiders.forEach(el => el.classList.add('hide'));
+  const hideAll = () => hiders.forEach(el => {
+    // 赏析面板展开时，底栏不藏（按钮要能再点收起）
+    if (el.classList.contains('bottombar-nav')) {
+      const panel = document.querySelector('[data-appreciation-panel]');
+      if (panel && !panel.hidden) return;
+    }
+    el.classList.add('hide');
+  });
   const showAll = () => hiders.forEach(el => el.classList.remove('hide'));
   const scheduleHide = () => {
     clearTimeout(hideTimer);
@@ -921,6 +928,34 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
   }, { passive: true });
 
   wake();
+})();
+
+/* ---------- AI 赏析面板：底栏「赏析」按钮开关 ---------- */
+(() => {
+  const btn = document.querySelector('[data-action="appreciation"]');
+  const panel = document.querySelector('[data-appreciation-panel]');
+  if (!btn || !panel) return;
+  const close = () => {
+    panel.hidden = true;
+    panel.classList.remove('on');
+    btn.setAttribute('aria-expanded', 'false');
+  };
+  btn.addEventListener('click', () => {
+    if (panel.hidden) {
+      panel.hidden = false;
+      panel.classList.add('on');
+      btn.setAttribute('aria-expanded', 'true');
+    } else {
+      close();
+    }
+  });
+  panel.querySelector('[data-appreciation-close]').addEventListener('click', close);
+  document.addEventListener('click', (e) => {
+    if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) close();
+  });
 })();
 
 /* ---------- 目录页：年份轮盘（右侧指示点随滚动高亮） ---------- */

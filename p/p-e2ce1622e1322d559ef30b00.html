@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce16220b242b55db280800.html" >上一首</a><a class="bbtn" href="p-e2ce1622997c3055c9fb0000.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce16220b242b55db280800.html" >上一首</a><a class="bbtn" href="p-e2ce1622997c3055c9fb0000.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">红霞落在指尖，桃花在风里笑，整首诗像一幅画里走出来的场景。前两句写花的艳丽，后两句却把焦点移到了人，仿佛花是为她而开。那“一指红霞”是她指尖的红，还是花的颜色？诗人没说清楚，却让人记住了那抹红。最后一句“笑春风”把花和人的情绪都带起来了，像是春风也跟着她笑了。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

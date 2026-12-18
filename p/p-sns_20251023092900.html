@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-sns_20251022202000.html" >上一首</a><a class="bbtn" href="p-e2ce162212360d69c89c0300.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-sns_20251022202000.html" >上一首</a><a class="bbtn" href="p-e2ce162212360d69c89c0300.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">秋风起时，落叶在空中打着旋儿，像是在诉说些什么。诗人用“锦绣风光”来形容落叶，仿佛它们不是凋零，而是另一种形式的绚烂。稻穗在枝头摇曳，果实沉甸甸地压弯了枝条，斜阳把一切都染成暖色调，仿佛整个秋天都醉了。画面里没有哀愁，只有丰收的喜悦与自然的从容。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

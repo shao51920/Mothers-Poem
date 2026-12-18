@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce1622d1108c5b7d600a00.html" >上一首</a><a class="bbtn" href="p-e2ce16228dee935ba1ef0e00.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce1622d1108c5b7d600a00.html" >上一首</a><a class="bbtn" href="p-e2ce16228dee935ba1ef0e00.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">黄昏的田埂上，农人背着锄头往家走，雨丝细细地落在肩头。衣衫被雨水打湿，寒气从布料里渗进来，却挡不住屋檐下那张张笑脸。炊烟在暮色中升起，混着柴火的香气，把寒意慢慢融化。这是一首朴实的归乡图，没有太多修饰，却把劳作后的疲惫与家的温暖写得真切。雨是冷的，人心却是暖的。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

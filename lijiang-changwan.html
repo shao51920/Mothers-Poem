@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p/p-e2ce162238b7d45af4fe0900.html" >上一首</a><a class="bbtn" href="p/p-e2ce162241a9d95a46f50400.html" >下一首</a><a class="bbtn" href="mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p/p-e2ce162238b7d45af4fe0900.html" >上一首</a><a class="bbtn" href="p/p-e2ce162241a9d95a46f50400.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">暮色里的江面浮着一层薄雾，山影朦胧，仿佛被水汽揉碎了。江中的怪石倒映在水里，像是被岁月打磨过的旧时光。鸬鹚和簑笠静静地立在岸边，陪伴着年复一年的黄昏。它们不说话，却在晚风中舒展着翅膀，仿佛也跟着江水一起漫游。这样的时刻，连风都变得轻盈，像是被夕阳染过一般。</p>
+  </div>
 <script src="assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

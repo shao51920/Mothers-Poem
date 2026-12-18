@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce1622c985995aa45c0000.html" >上一首</a><a class="bbtn" href="p-e2ce16226032a95a27ee0c00.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce1622c985995aa45c0000.html" >上一首</a><a class="bbtn" href="p-e2ce16226032a95a27ee0c00.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">乌云压着天边，像是要把月亮也藏起来。诗里写的是月亮的缺憾，却不说缺，只说“不见月儿圆”。前两句用“乌云漫卷”“夜暮烟纱”铺陈出一种朦胧的氛围，像是夜色把天地都裹进一层纱帐里。后两句对比强烈，昨晚的月光明亮如玉盘，而今夜却怎么也寻不到圆满的月。这种对比让缺憾更显深刻，也让人想起那些未曾圆满的期待。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

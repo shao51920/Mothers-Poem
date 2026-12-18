@@ -76,7 +76,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="javascript:void 0" aria-disabled="true" style="pointer-events:none;opacity:.35">上一首</a><a class="bbtn" href="p-e2ce16221e123b529b7c0000.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="javascript:void 0" aria-disabled="true" style="pointer-events:none;opacity:.35">上一首</a><a class="bbtn" href="p-e2ce16221e123b529b7c0000.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">夜风拂过庭院，几片黄叶打着旋儿落在石阶上，像是在诉说岁月的故事。诗人用“落叶”来勾勒中秋的氛围，也暗藏着对过往的追忆。她不直接说思念，而是借着节日的气氛，把情意托付给天上的星辰，仿佛那光亮能穿越时空，抵达远方亲人的心里。这样的表达，温柔而坚定。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

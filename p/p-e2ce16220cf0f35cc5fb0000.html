@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce16225389f25c69690200.html" >上一首</a><a class="bbtn" href="p-e2ce162282b7f45c2d070f00.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce16225389f25c69690200.html" >上一首</a><a class="bbtn" href="p-e2ce162282b7f45c2d070f00.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">茶壶冒着热气，壶嘴轻吐白雾，像是把人间的琐碎都蒸腾了出来。诗里没有豪言壮语，却把日子过成了平铺直叙的白描。前两句说平凡不特殊，仿佛在自嘲，又像是在安慰自己。后两句把人间事泡进茶里，倒出的不只是苦涩，还有几分释然。生活本就不是直通的路，弯弯绕绕才是常态。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

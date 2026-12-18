@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-sns_20261121230400.html" >上一首</a><a class="bbtn" href="p-sns_20261205223000.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-sns_20261121230400.html" >上一首</a><a class="bbtn" href="p-sns_20261205223000.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">晨光洒在新楼旧屋上，田间地头的庄稼正被收进仓中，一幅丰收的景象。诗人用“入仓”与“沐晨光”两个意象，勾勒出日常生活的安稳与宁静。一家人健健康康，共享着这份祥和，仿佛连空气都变得柔软。没有太多华丽的辞藻，却让人感受到一种踏实的满足，仿佛日子就在这样的细碎中慢慢流淌，带着温暖与希望。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

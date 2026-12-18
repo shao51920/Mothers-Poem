@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-sns_20260910055500.html" >上一首</a><a class="bbtn" href="p-sns_20260925120800.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-sns_20260910055500.html" >上一首</a><a class="bbtn" href="p-sns_20260925120800.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">硝烟还在皮肤下隐隐发烫，和平却像一层薄薄的壳，轻轻一碰就碎。诗里没有直接说战争，却用“眼脑昏”来形容人们对和平的麻木，像是被蒙住眼睛，看不清历史的重量。后两句像是敲在心头的警钟，提醒人们不能只沉浸在当下的安稳里，那些被掩埋的伤痛，仍需要被记住。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

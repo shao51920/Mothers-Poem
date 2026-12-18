@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="../xianshi-aishushi.html" >上一首</a><a class="bbtn" href="p-e2ce1622af69265b13590d00.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="../xianshi-aishushi.html" >上一首</a><a class="bbtn" href="p-e2ce1622af69265b13590d00.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">果香漫过岁月，甜味里藏着旧日的温柔。诗中“累累硕果远飘香”像一幅画，果实累累，香气远播，仿佛能闻到那甜美的气息。而“妃子当年日日尝”则把人拉回过去，那些日复一日的品尝，不只是果香，更是情意的沉淀。后两句“意厚情深同享乐，平凡岁月爱依长”把爱写得厚重而绵长，像果实一样，在时光里慢慢熟透，依旧甜美。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

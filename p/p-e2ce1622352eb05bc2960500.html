@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce16223902a75bbb400900.html" >上一首</a><a class="bbtn" href="../ren-zai-taxiang.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce16223902a75bbb400900.html" >上一首</a><a class="bbtn" href="../ren-zai-taxiang.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">草色渐黄，风里带着凉意，日子变得绵长而清寂。诗中写秋的深沉，不着一“愁”字，却让人心头泛起凉意。金风习习，吹动梦里甜香，仿佛秋日的温柔藏在了梦里，不惊不扰。这般天气，适合一个人静坐，听风翻叶，看云卷云舒。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

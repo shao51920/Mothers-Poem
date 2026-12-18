@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce162288fd945c82790600.html" >上一首</a><a class="bbtn" href="../mumianhua.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce162288fd945c82790600.html" >上一首</a><a class="bbtn" href="../mumianhua.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">山头草木在春风里绿得发亮，仿佛连空气都变得柔软。诗人用“生机一片”点出春意盎然，又以“韵无穷”将自然的活力化作一种无声的节奏。后两句写花，用“似锦”形容繁花盛开的盛景，而“子规别样红”则让整幅画面有了焦点，那抹红既是杜鹃，也是春日里最动人的声音。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

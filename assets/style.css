@@ -1253,3 +1253,40 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 }
 .mulu-count::before{ left:2px; }
 .mulu-count::after{ right:2px; }
+
+/* ---------- AI 赏析：底栏「赏析」按钮点开的面板，默认不可见 ---------- */
+/* 四按钮窄屏收窄，避免挤出屏幕 */
+@media (max-width:430px){
+  .bottombar-nav.has-appreciation .bbtn{min-width:0; flex:1 1 0}
+}
+.appreciation-panel{
+  position:fixed; z-index:35;
+  left:50%; transform:translateX(-50%);
+  bottom:calc(66px + env(safe-area-inset-bottom));
+  width:min(560px, calc(100vw - 32px));
+  max-height:46svh; overflow-y:auto; overscroll-behavior:contain;
+  background:rgba(var(--paper-rgb),.96); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--line); border-radius:14px;
+  padding:18px 22px 20px;
+  box-shadow:0 10px 36px rgba(27,26,23,.16);
+}
+.appreciation-panel[hidden]{display:none}
+.appreciation-panel.on{animation:appIn .35s var(--ease)}
+@keyframes appIn{from{opacity:0; transform:translateX(-50%) translateY(8px)} to{opacity:1; transform:translateX(-50%)}}
+.appreciation-close{
+  position:absolute; top:6px; right:10px;
+  width:32px; height:32px; padding:0;
+  border:none; background:none; cursor:pointer;
+  font-size:20px; line-height:1; color:var(--dim);
+  -webkit-tap-highlight-color:transparent;
+}
+.appreciation-label{margin:0 0 8px; font-size:11px; letter-spacing:.3em; color:var(--dim)}
+.appreciation-label b{color:var(--red); font-weight:400}
+.appreciation-text{
+  margin:0; font-size:15px; line-height:1.95; letter-spacing:.02em;
+  color:var(--ink-2); text-align:justify; text-indent:2em;
+}
+@media (max-width:640px){
+  .appreciation-panel{bottom:calc(62px + env(safe-area-inset-bottom)); padding:16px 18px 18px; max-height:50svh}
+  .appreciation-text{font-size:14.5px}
+}

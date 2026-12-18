@@ -31,6 +31,14 @@ const poems = JSON.parse(fs.readFileSync('content/poems.json', 'utf8'));
 let poemsAll = [];
 try { poemsAll = JSON.parse(fs.readFileSync('content/poems-all.json', 'utf8')); } catch (e) { console.log('  ! 未找到 poems-all.json：', e.message); }
 
+// AI 赏析（479 首，默认折叠、点开才看；按 tid 对应）
+const appreciationByTid = new Map();
+try {
+  for (const a of JSON.parse(fs.readFileSync('content/appreciations.json', 'utf8'))) {
+    if (a.tid && a.appreciation) appreciationByTid.set(a.tid, a.appreciation);
+  }
+} catch (e) { console.log('  ! 未找到 appreciations.json，诗页不带赏析：', e.message); }
+
 // 给全量诗补 slug：精选十首命中用其 slug，其余用 p-<tid>
 const slugById = new Map(poems.filter(p => p.tid).map(p => [p.tid, p.slug]));
 const bodyKeyOf = (s) => (s || '').replace(/[^一-龥]/g, '');
@@ -615,6 +623,17 @@ async function processImages() {
 }
 
 /* ---------- 页面片段 ---------- */
+/* AI 赏析面板：入口是底栏按钮组里的「赏析」按钮（见 bottomBar），面板默认隐藏、点开才看 */
+function appreciationPanelHtml(text) {
+  if (!text) return '';
+  return `
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">${ESC(text)}</p>
+  </div>`;
+}
+
 function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', noImg = false, titleLink = null, scrollHint = false, bgSlug = null, pageHref = null, layoutOverride = null } = {}) {
   // 过滤：body 首行若与标题相同（重复标题行），不当作诗句列
   const rawCols = toColumns(p.body);
@@ -712,10 +731,10 @@ const introDialog = () => `
     </div>
   </div>`;
 
-function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false, root = '', showIntro = false, showRandom = false, showFind = false, showMulu = true } = {}) {
+function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = null, next = null, noShare = false, root = '', showIntro = false, showRandom = false, showFind = false, showMulu = true, appreciation = '' } = {}) {
   const pHref = prevHref !== null ? prevHref : (prev ? prev.slug + '.html' : null);
   const nHref = nextHref !== null ? nextHref : (next ? next.slug + '.html' : null);
-  // 顺序：简介(左) → 随机赏诗 → 查找 → 上一首 → 下一首 → 目录(右)
+  // 顺序：简介(左) → 随机赏诗 → 查找 → 上一首 → 下一首 → 赏析 → 目录(右)
   const items = [];
   if (showIntro) items.push('<button class="bbtn" data-action="intro">简介</button>');
   if (showRandom) items.push('<button class="bbtn" data-action="random">随机赏诗</button>');
@@ -724,6 +743,7 @@ function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = n
     items.push(`<a class="bbtn" href="${pHref || 'javascript:void 0'}" ${pHref ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.35"'}>上一首</a>`);
     items.push(`<a class="bbtn" href="${nHref || 'javascript:void 0'}" ${nHref ? '' : 'aria-disabled="true" style="pointer-events:none;opacity:.35"'}>下一首</a>`);
   }
+  if (appreciation) items.push('<button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button>');
   if (showMulu) items.push(`<a class="bbtn" href="${root}mulu.html">目录</a>`);
   const shareBtns = noShare ? '' : `
       <button class="btn primary" data-action="share">分享</button>
@@ -733,7 +753,7 @@ function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = n
     <button class="btn music-btn" data-action="music" aria-label="播放或暂停背景音乐"><i class="music-ico">♪</i></button>
     ${shareBtns}
   </div>
-  <nav class="bottombar-nav">${items.join('')}</nav>`;
+  <nav class="bottombar-nav${appreciation ? ' has-appreciation' : ''}">${items.join('')}</nav>${appreciationPanelHtml(appreciation)}`;
 }
 
 function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'index,follow,max-image-preview:large', bodyClass = '', inner, bottom, head = '', root = '', preloadSlug = '', ogType = 'article' }) {
@@ -942,6 +962,7 @@ ${poemSection(p, i, total, { eager: true, headingLevel: 1, pageHref: `${p.slug}.
     prevHref: featuredPrev ? (featuredSlugs.has(featuredPrev.slug) ? `${featuredPrev.slug}.html` : `p/${featuredPrev.slug}.html`) : null,
     nextHref: featuredNext ? (featuredSlugs.has(featuredNext.slug) ? `${featuredNext.slug}.html` : `p/${featuredNext.slug}.html`) : null,
     showIntro: false,
+    appreciation: appreciationByTid.get(p.tid) || '',
   });
   fs.writeFileSync(`${p.slug}.html`, html({
     title: `${p.title}｜${cfg.title}`,
@@ -1077,6 +1098,7 @@ ${sectionHtml}
     nextHref: next ? neighborHref(next) : null,
     root: '../',
     showIntro: false,
+    appreciation: appreciationByTid.get(p.tid) || '',
   });
   const pageDesc = `${cols.slice(0, 2).join('')} —— 严美珠《${p.title}》，${p.date}。`;
   fs.writeFileSync(`p/${p.slug}.html`, html({
@@ -1181,12 +1203,13 @@ fs.writeFileSync('.nojekyll', '', 'utf8');
 
 // SW 缓存版本：按核心源文件 + 数据的内容哈希自动生成，避免手工 bump 漏改导致老用户拿旧缓存
 try {
-  const ver = crypto.createHash('md5')
+  const hash = crypto.createHash('md5')
     .update(fs.readFileSync('assets/style.css'))
     .update(fs.readFileSync('assets/app.js'))
     .update(fs.readFileSync('content/poems.json'))
-    .update(fs.readFileSync('content/poems-all.json'))
-    .digest('hex').slice(0, 10);
+    .update(fs.readFileSync('content/poems-all.json'));
+  if (fs.existsSync('content/appreciations.json')) hash.update(fs.readFileSync('content/appreciations.json'));
+  const ver = hash.digest('hex').slice(0, 10);
   const swSrc = fs.readFileSync('sw.js', 'utf8');
   fs.writeFileSync('sw.js', swSrc.replace(/meizhu-poems-[A-Za-z0-9_]+/, `meizhu-poems-${ver}`), 'utf8');
   console.log(`✓ SW cache version → ${ver}`);

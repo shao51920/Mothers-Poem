@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-sns_20261119224500.html" >上一首</a><a class="bbtn" href="p-sns_20261129104000.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-sns_20261119224500.html" >上一首</a><a class="bbtn" href="p-sns_20261129104000.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">寒潮漫过南方的街巷，阳光却意外地穿透云层，洒在湿润的空气中。诗中没有太多情绪的直接表达，却让人感受到一种淡然的从容。季节更替像钟摆一样规律，而人生仿佛也在这重复中找到了节奏。最后一句“人生如梦不慌忙”像是轻轻一提，让整首诗有了几分超脱的意味，仿佛在说，不管外面如何变化，内心始终保持着一份安定。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

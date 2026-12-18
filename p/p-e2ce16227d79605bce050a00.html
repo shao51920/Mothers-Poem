@@ -76,7 +76,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce16226096485b56a10300.html" >上一首</a><a class="bbtn" href="p-e2ce16228aa6695b79280200.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce16226096485b56a10300.html" >上一首</a><a class="bbtn" href="p-e2ce16228aa6695b79280200.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">军旗在风中猎猎作响，卫士的身影被阳光拉得很长。这首诗没有太多修饰，却直白地表达了对军人的敬意。诗中“对人民子弟兵的”几个字像是一个未完成的句子，带着一种朴素的真诚。后两句用“社会才和平”来概括军人的贡献，简单却有力，像是把整个时代的安稳都托付给了他们。最后一句“军旗，卫士”戛然而止，仿佛在无声中敬礼。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

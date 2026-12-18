@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-sns_20260110220400.html" >上一首</a><a class="bbtn" href="p-sns_20260204211400.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-sns_20260110220400.html" >上一首</a><a class="bbtn" href="p-sns_20260204211400.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">寒气漫过屋檐，天地仿佛被冻住，时间也变得缓慢。诗中没有直接写雪，却用“轮回”点出季节的更替，像一个无声的钟摆，年复一年地摇晃。后两句写云的自由，仿佛在寒风中依然保持一份洒脱，不被严冬所困。最后一句“任由岁月迈跟前”，像是对时间的坦然接受，不抗拒，也不挽留，只是静静地看着它走远。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

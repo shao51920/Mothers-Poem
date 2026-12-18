@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce162242f9fe5a6d4e0a00.html" >上一首</a><a class="bbtn" href="p-e2ce1622574d045b2c7e0d00.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce162242f9fe5a6d4e0a00.html" >上一首</a><a class="bbtn" href="p-e2ce1622574d045b2c7e0d00.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">山间雾气漫过层层山峦，杨梅林里结出红艳艳的果实，像是大地自然的馈赠。诗人用“原滋原味无污染”来形容杨梅的纯净，仿佛能尝到山风与阳光的味道。最后一句“一眼杨梅口水涎”直白又生动，让人不自觉地想起儿时咬开杨梅的酸甜。这种朴素的乡愁，藏在每一颗果实里，也藏在回望故乡时的嘴角。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

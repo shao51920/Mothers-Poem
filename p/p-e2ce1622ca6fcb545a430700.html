@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce1622f258c8540c840b00.html" >上一首</a><a class="bbtn" href="p-e2ce16220db4cc5437e50600.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce1622f258c8540c840b00.html" >上一首</a><a class="bbtn" href="p-e2ce16220db4cc5437e50600.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">屏幕的光映着指尖，敲下一行行字，像是在虚拟的春天里种下种子。诗里没有太多华丽的词藻，却有种淡淡的怅惘。写诗不是为了炫耀，只是把心里的欢喜与烦恼，轻轻放在网上。那些文字像春梦一样，短暂又温柔，聚了又散，留不下痕迹，却让人记得曾经有那么一刻，有人愿意在屏幕那头，与你共享片刻的晴空。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

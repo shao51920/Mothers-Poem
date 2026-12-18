@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-sns_20260718094900.html" >上一首</a><a class="bbtn" href="p-sns_20260801002300.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-sns_20260718094900.html" >上一首</a><a class="bbtn" href="p-sns_20260801002300.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">蝉声像一把钝刀，割裂着闷热的空气，夕阳沉下去时，天色还没完全暗下来。田间的人影在热浪里晃动，汗珠顺着脊背滚落，浸透了粗布衣裳。诗里没有太多华丽的词藻，却把大暑的酷热与农人的辛劳写得真切。那些被晒得发烫的泥土，和不停歇的劳作，仿佛成了季节本身的重量。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

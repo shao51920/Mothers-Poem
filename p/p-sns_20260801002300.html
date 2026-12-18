@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-sns_20260723214000.html" >上一首</a><a class="bbtn" href="p-sns_20260807074200.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-sns_20260723214000.html" >上一首</a><a class="bbtn" href="p-sns_20260807074200.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">军旗在风中猎猎作响，像是浸透了鲜血的布帛，迎风飘扬。诗中没有太多细腻的描写，却用“血染红”三个字，让旗帜有了重量，也有了温度。后两句转向了信念与坚守，像是把一种无形的力量具象化，让“为民服务”不再只是口号，而成为一种刻在骨子里的信仰。这种坚定，如同山岳般矗立在东方，不朽而庄严。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce162205ae935c083a0000.html" >上一首</a><a class="bbtn" href="p-e2ce162259ef9a5cbfbd0900.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce162205ae935c083a0000.html" >上一首</a><a class="bbtn" href="p-e2ce162259ef9a5cbfbd0900.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">老牛在田埂上慢悠悠地走着，蹄子陷在泥里，像是被什么拖住了脚步。诗里没有直接说苦，却把人逼到了温饱都成问题的地步。前两句像是一声叹息，把曾经的风光一笔带过，后两句却沉甸甸地落在现实上。犁地是种活命的活计，可人生却未必能因此温暖。这诗像是一块石头，沉在水底，让人看不清底细，却总觉得压得人喘不过气来。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce162263a91e5fece20a00.html" >上一首</a><a class="bbtn" href="p-e2ce16224da62f5f49400900.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce162263a91e5fece20a00.html" >上一首</a><a class="bbtn" href="p-e2ce16224da62f5f49400900.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">夜色里，军旗在风中猎猎作响，像是某种无声的誓言。诗中没有直接写人，却用“血染红”三个字，让军旗有了温度，也有了重量。接着是“北斗巡逻入太空”，北斗既是星辰，也是导航系统，诗人将两者并置，仿佛战士的足迹已从地面延伸至宇宙。这种时空的交错，让整首诗既有历史的厚重，也有未来的辽阔。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

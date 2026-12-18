@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce16220c65315dc4210500.html" >上一首</a><a class="bbtn" href="p-e2ce16229fc5395d8f790e00.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce16220c65315dc4210500.html" >上一首</a><a class="bbtn" href="p-e2ce16229fc5395d8f790e00.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">荷叶在风里轻轻摇晃，香气混着水汽漫过来，像是夏天最温柔的呼吸。诗里写荷塘的绿与红，却不说花，只说“散发香”，让人想到那抹淡然的芬芳是从泥土深处慢慢浮起来的。污泥之下，荷花依然洁净，这句“身不染”像是一句自白，也像是对世事的淡淡嘲讽。最后那句“美名扬”，仿佛是它在风里轻轻哼着歌，把清高唱给远方。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {

@@ -75,7 +75,12 @@
       <button class="btn primary" data-action="share">分享</button>
       <button class="btn primary" data-action="poster">保存</button>
   </div>
-  <nav class="bottombar-nav"><a class="bbtn" href="p-e2ce1622a414075d809f0b00.html" >上一首</a><a class="bbtn" href="p-e2ce16226afa145d4b250f00.html" >下一首</a><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <nav class="bottombar-nav has-appreciation"><a class="bbtn" href="p-e2ce1622a414075d809f0b00.html" >上一首</a><a class="bbtn" href="p-e2ce16226afa145d4b250f00.html" >下一首</a><button class="bbtn" data-action="appreciation" aria-expanded="false" aria-controls="appreciation-panel">赏析</button><a class="bbtn" href="../mulu.html">目录</a></nav>
+  <div class="appreciation-panel" id="appreciation-panel" data-appreciation-panel hidden>
+    <button class="appreciation-close" data-appreciation-close aria-label="关闭赏析">×</button>
+    <p class="appreciation-label"><b>AI</b> 赏析</p>
+    <p class="appreciation-text">蝉声在树上织着夏的网，荷香漫过池水，漫过夏日的午后。鸟儿在林间低语，像是在说着什么秘密，而蝉鸣则像是某种古老的歌谣，一遍遍重复着季节的更替。诗里没有太多转折，只是静静铺陈着夏日的景象，仿佛连空气都带着温度，连声音都带着节奏。这样的夏天，像是一首不加修饰的歌，简单却让人安心。</p>
+  </div>
 <script src="../assets/app.js" defer></script>
 <script>
   if ('serviceWorker' in navigator) {
