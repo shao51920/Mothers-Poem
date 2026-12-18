@@ -1269,7 +1269,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
   width:min(560px, calc(100vw - 32px));
   max-height:46vh;
   max-height:46svh; overflow-y:auto; overscroll-behavior:contain;
-  background:rgba(var(--paper-rgb),.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  background:rgba(var(--paper-rgb),.50); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
   border:1px solid var(--line); border-radius:14px;
   padding:18px 22px 20px;
   box-shadow:0 10px 36px rgba(27,26,23,.16);
