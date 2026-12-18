@@ -654,7 +654,7 @@ body{
   }
   .verse{gap:.7em; padding-right:52px}
   .veil{
-    background:linear-gradient(270deg, rgba(var(--paper-rgb),.96) 0%, rgba(var(--paper-rgb),.92) 30%, rgba(var(--paper-rgb),.6) 56%, rgba(var(--paper-rgb),.1) 80%, rgba(var(--paper-rgb),0) 100%);
+    background:linear-gradient(270deg, rgba(var(--paper-rgb),.66) 0%, rgba(var(--paper-rgb),.62) 30%, rgba(var(--paper-rgb),.38) 56%, rgba(var(--paper-rgb),.06) 80%, rgba(var(--paper-rgb),0) 100%);
   }
   .topbar{width:min(620px,100%); margin:0 auto; left:0; right:0}
   .bottombar{
@@ -1075,7 +1075,7 @@ body.is-mulu .stage{height:100svh; overflow:hidden}
 }
 .poem.defaultbg .veil{
   background:
-    radial-gradient(115% 62% at 50% 30%, rgba(var(--paper-rgb),.90) 0%, rgba(var(--paper-rgb),.50) 58%, rgba(var(--paper-rgb),0) 100%);
+    radial-gradient(115% 62% at 50% 30%, rgba(var(--paper-rgb),.62) 0%, rgba(var(--paper-rgb),.30) 58%, rgba(var(--paper-rgb),0) 100%);
 }
 .poem.defaultbg .veil::after{display:none}
 .poem.defaultbg .verse .siggroup{align-self:flex-end; margin-left:.2em; margin-right:auto}
