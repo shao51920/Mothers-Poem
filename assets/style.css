@@ -79,15 +79,15 @@ body{
   position:absolute; inset:0; z-index:1;
   background:
     linear-gradient(270deg,
-      rgba(var(--paper-rgb),.87) 0%,
-      rgba(var(--paper-rgb),.80) 26%,
-      rgba(var(--paper-rgb),.48) 52%,
-      rgba(var(--paper-rgb),.08) 76%,
+      rgba(var(--paper-rgb),.60) 0%,
+      rgba(var(--paper-rgb),.55) 26%,
+      rgba(var(--paper-rgb),.32) 52%,
+      rgba(var(--paper-rgb),.05) 76%,
       rgba(var(--paper-rgb),0) 100%);
 }
 .veil::after{
   content:""; position:absolute; inset:0;
-  background:linear-gradient(180deg, rgba(var(--paper-rgb),.20) 0%, rgba(var(--paper-rgb),0) 22%, rgba(var(--paper-rgb),0) 74%, rgba(var(--paper-rgb),.26) 100%);
+  background:linear-gradient(180deg, rgba(var(--paper-rgb),.13) 0%, rgba(var(--paper-rgb),0) 22%, rgba(var(--paper-rgb),0) 74%, rgba(var(--paper-rgb),.17) 100%);
 }
 
 /* ---------- 竖排诗块 ---------- */
@@ -213,10 +213,10 @@ body{
 .verse{justify-content:flex-end}
 .veil{
   background:linear-gradient(270deg,
-    rgba(var(--paper-rgb),.87) 0%,
-    rgba(var(--paper-rgb),.80) 26%,
-    rgba(var(--paper-rgb),.48) 52%,
-    rgba(var(--paper-rgb),.08) 76%,
+    rgba(var(--paper-rgb),.60) 0%,
+    rgba(var(--paper-rgb),.55) 26%,
+    rgba(var(--paper-rgb),.32) 52%,
+    rgba(var(--paper-rgb),.05) 76%,
     rgba(var(--paper-rgb),0) 100%);
 }
 
@@ -224,21 +224,21 @@ body{
 .poem.v-left{justify-content:flex-start}
 .poem.v-left .veil{
   background:linear-gradient(90deg,
-    rgba(var(--paper-rgb),.87) 0%,
-    rgba(var(--paper-rgb),.80) 26%,
-    rgba(var(--paper-rgb),.48) 52%,
-    rgba(var(--paper-rgb),.08) 76%,
+    rgba(var(--paper-rgb),.60) 0%,
+    rgba(var(--paper-rgb),.55) 26%,
+    rgba(var(--paper-rgb),.32) 52%,
+    rgba(var(--paper-rgb),.05) 76%,
     rgba(var(--paper-rgb),0) 100%);
 }
 .poem.v-left .veil::after{
-  background:linear-gradient(180deg, rgba(var(--paper-rgb),.20) 0%, rgba(var(--paper-rgb),0) 30%, rgba(var(--paper-rgb),0) 64%, rgba(var(--paper-rgb),.22) 100%);
+  background:linear-gradient(180deg, rgba(var(--paper-rgb),.13) 0%, rgba(var(--paper-rgb),0) 30%, rgba(var(--paper-rgb),0) 64%, rgba(var(--paper-rgb),.15) 100%);
 }
 
 /* v-mid：字在横向中上部，上下露画 */
 .poem.v-mid .verse{justify-content:center; padding-top:14vh}
 .poem.v-mid .veil{
   background:
-    radial-gradient(100% 58% at 50% 42%, rgba(var(--paper-rgb),.88) 0%, rgba(var(--paper-rgb),.42) 52%, rgba(var(--paper-rgb),0) 100%);
+    radial-gradient(100% 58% at 50% 42%, rgba(var(--paper-rgb),.60) 0%, rgba(var(--paper-rgb),.28) 52%, rgba(var(--paper-rgb),0) 100%);
 }
 .poem.v-mid .veil::after{display:none}
 
@@ -269,7 +269,7 @@ body{
 }
 .poem.v-top .veil{
   background:
-    radial-gradient(115% 64% at 50% 28%, rgba(var(--paper-rgb),.90) 0%, rgba(var(--paper-rgb),.52) 58%, rgba(var(--paper-rgb),0) 100%);
+    radial-gradient(115% 64% at 50% 28%, rgba(var(--paper-rgb),.62) 0%, rgba(var(--paper-rgb),.30) 58%, rgba(var(--paper-rgb),0) 100%);
 }
 .poem.v-top .veil::after{display:none}
 .poem.v-top .footnote{top:auto; bottom:calc(14vh)}
@@ -299,7 +299,7 @@ body{
 }
 .poem.v-top.drop-mid .veil{
   background:
-    radial-gradient(115% 56% at 50% 38%, rgba(var(--paper-rgb),.985) 0%, rgba(var(--paper-rgb),.7) 60%, rgba(var(--paper-rgb),0) 100%);
+    radial-gradient(115% 56% at 50% 38%, rgba(var(--paper-rgb),.70) 0%, rgba(var(--paper-rgb),.45) 60%, rgba(var(--paper-rgb),0) 100%);
 }
 
 /* xiwang-jinqiu 专属定位：空白只在最上方天空一截，字块贴顶居中，
