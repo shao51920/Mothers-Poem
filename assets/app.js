@@ -422,6 +422,31 @@
    */
 
 let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
+  // 跨页续播的目标位置（还没 seek 成功时记在这里）。
+  // 保存进度时用它而不是 audio.currentTime，避免新页面还没跳到
+  // 上一页的位置、currentTime 还是 0 时，就把存好的进度覆盖成 0。
+  let pendingSeek = null;
+  function effectiveTime() {
+    if (pendingSeek != null) return pendingSeek;
+    return musicAudio ? (musicAudio.currentTime || 0) : 0;
+  }
+  // 跳到续播位置；元数据没到就等 loadedmetadata，canplay 时再补一次
+  // （部分微信 X5 内核对太早的 seek 会直接忽略）。
+  function seekWhenReady(a, t) {
+    pendingSeek = t;
+    const apply = () => {
+      if (pendingSeek == null) return;
+      try {
+        const d = a.duration;
+        a.currentTime = (isFinite(d) && d > 0 && t >= d) ? 0 : t;
+      } catch (e) {}
+      const d = a.duration;
+      if (Math.abs((a.currentTime || 0) - t) < 1.5 || (isFinite(d) && d > 0 && t >= d)) pendingSeek = null;
+    };
+    if (a.readyState >= 1) apply();
+    else a.addEventListener('loadedmetadata', apply, { once: true });
+    a.addEventListener('canplay', apply, { once: true });
+  }
 
   // 音乐预取：只取元数据（不再一进页面就下完三首、白白耗费用户流量）；
   // 真正需要播放时由 ensureMusic 加载对应曲目。iOS Safari 会忽略 preload，用户点开才下载。
@@ -463,20 +488,21 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
     }, ms);
   }
 
-  function playTrack(idx, fade = false, forceMp3 = false) {
+  function playTrack(idx, fade = false, forceMp3 = false, startAt = 0) {
     const a = ensureMusic();
     curTrack = idx;
     let src = TRACKS[curTrack];
     // 部分安卓内核（X5 等）canPlayType 报支持 opus-ogg 但实际播不出：
-    // ogg 起播失败时自动换同曲 mp3 再试一次，保证必响。
+    // ogg 起播失败时自动换同曲 mp3 再试一次，保证必响（进度一并带过去）。
     if (forceMp3) src = src.replace(/\.ogg$/, '.mp3');
     a.src = src;
-    a.currentTime = 0;
+    if (startAt > 0) seekWhenReady(a, startAt);
+    else { pendingSeek = null; try { a.currentTime = 0; } catch (e) {} }
     a.volume = fade ? 0 : TARGET_VOL;
     a.play().then(() => {
       if (fade) fadeTo(a, TARGET_VOL);
     }).catch(() => {
-      if (!forceMp3 && /\.ogg$/.test(src)) { playTrack(idx, fade, true); return; }
+      if (!forceMp3 && /\.ogg$/.test(src)) { playTrack(idx, fade, true, effectiveTime()); return; }
       musicOn = false;
       if (musicBtn) musicBtn.classList.remove('on');
     });
@@ -491,9 +517,27 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       const a = ensureMusic();
       a.muted = false;
       unmuted = true;
-      playTrack(curTrack >= 0 ? curTrack : Math.floor(Math.random() * TRACKS.length), true);
+      if (a.src && curTrack >= 0) {
+        // 曲目已经加载好（自动播放被拒等手势 / 用户暂停后恢复）：
+        // 原地续播，绝不重设 src 和 currentTime——
+        // 否则点链接跳转那一下会先把进度清零，新页面就从头开始。
+        a.volume = 0;
+        a.play().then(() => fadeTo(a, TARGET_VOL)).catch(() => {
+          if (/\.ogg($|\?)/.test(a.src)) { playTrack(curTrack, true, true, effectiveTime()); return; }
+          musicOn = false;
+          if (musicBtn) musicBtn.classList.remove('on');
+        });
+      } else {
+        // 还没加载过（比如上一页暂停过、这页没自动播）：按存好的曲目和进度续
+        const st = readState();
+        if (st && typeof st.track === 'number' && st.track >= 0 && st.track < TRACKS.length) {
+          playTrack(st.track, true, false, st.time || 0);
+        } else {
+          playTrack(Math.floor(Math.random() * TRACKS.length), true);
+        }
+      }
       if (musicBtn) musicBtn.classList.add('on');
-      writeState({ on: true, unmuted: true });
+      writeState({ on: true, unmuted: true, track: curTrack, time: effectiveTime() });
     } else {
       // 暂停：立刻静音并暂停，避免渐隐期间 flush() 把 paused=false 误写成 on:true
       if (musicAudio) {
@@ -506,7 +550,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       try {
         const cur = JSON.parse(sessionStorage.getItem('music:state') || '{}');
         sessionStorage.setItem('music:state', JSON.stringify({
-          on: false, track: cur.track != null ? cur.track : curTrack, time: cur.time != null ? cur.time : 0, unmuted: cur.unmuted != null ? cur.unmuted : false,
+          on: false, track: curTrack >= 0 ? curTrack : (cur.track != null ? cur.track : -1), time: effectiveTime(), unmuted: cur.unmuted != null ? cur.unmuted : false,
         }));
       } catch (e) {}
     }
@@ -584,19 +628,23 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
     if (saveTimer) return;
     saveTimer = setInterval(() => {
       if (musicAudio && musicOn && !musicAudio.paused) {
-        writeState({ on: true, track: curTrack, time: musicAudio.currentTime, unmuted });
+        writeState({ on: true, track: curTrack, time: effectiveTime(), unmuted });
       }
     }, 2000);
     const flush = () => {
       // 只要 audio 存在且曲目有效就保存，不依赖 musicOn
       // 用户明确暂停过（userPaused）时，无论 audio.paused 是否已生效，都记为暂停
       if (musicAudio && curTrack >= 0) {
-        const wasOn = userPaused ? false : (musicAudio.paused ? false : true);
+        // on 记的是「想不想播」，不是这一瞬间 paused 没：
+        // 点链接跳转时 play() 可能还没生效、audio.paused 还是 true，
+        // 若据此写 on:false，新页面会误以为用户暂停了、再也不自动播。
+        // 只有用户明确暂停才写 false；自动播放被拒待手势时保留上一页的 on。
+        const wasOn = userPaused ? false : (musicOn ? true : ((readState() || {}).on === true));
         writeState({
           on: wasOn,
           track: curTrack,
-          time: musicAudio.currentTime || 0,
-          unmuted,
+          time: effectiveTime(),
+          unmuted: unmuted || !!((readState() || {}).unmuted),
         });
       }
     };
@@ -619,20 +667,11 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
     }
 
     // 续播：沿用上一页的曲目与进度；首次打开从第一首开始
-    const resume = st && st.on && typeof st.track === 'number' && st.track >= 0;
+    const resume = st && st.on && typeof st.track === 'number' && st.track >= 0 && st.track < TRACKS.length;
     curTrack = resume ? st.track : 0;
     a2.src = TRACKS[curTrack];
-    if (resume && st.time > 0) {
-      const seek = () => {
-        try {
-          // 超出曲长就从头播，避免"卡住不动"
-          const d = a2.duration;
-          a2.currentTime = (isFinite(d) && d > 0 && st.time >= d) ? 0 : st.time;
-        } catch (e) {}
-      };
-      if (a2.readyState >= 1) seek();
-      else a2.addEventListener('loadedmetadata', seek, { once: true });
-    }
+    const resumeAt = (resume && st.time > 0) ? st.time : 0;
+    if (resumeAt > 0) seekWhenReady(a2, resumeAt);
 
     // 先直接尝试「有声」自动播放：浏览器若已信任本站（MEI 达标 / 微信桥 / 站内跳转），
     // 打开就能直接响，不需要点一下。
@@ -650,7 +689,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       a2.volume = TARGET_VOL;
       a2.play().then(() => {
         musicOn = true;
-        writeState({ on: true, track: curTrack, time: a2.currentTime, unmuted: false });
+        writeState({ on: true, track: curTrack, time: effectiveTime(), unmuted: false });
       }).catch(() => {
         // 连静音都被拒：保持待命，等第一次用户手势（kickPlay）
         musicOn = false;
@@ -658,14 +697,26 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
       });
     };
 
-    a2.play().then(() => {
-      musicOn = true;
-      unmuted = true;
-      if (musicBtn) musicBtn.classList.add('on');
-      if (wasUnmuted) { a2.volume = 0; fadeTo(a2, TARGET_VOL); }
-      else { a2.volume = TARGET_VOL; }
-      writeState({ on: true, track: curTrack, time: a2.currentTime, unmuted: true });
-    }).catch(mutedFallback);
+    const startPlay = () => {
+      a2.play().then(() => {
+        musicOn = true;
+        unmuted = true;
+        if (musicBtn) musicBtn.classList.add('on');
+        if (wasUnmuted) { a2.volume = 0; fadeTo(a2, TARGET_VOL); }
+        else { a2.volume = TARGET_VOL; }
+        writeState({ on: true, track: curTrack, time: effectiveTime(), unmuted: true });
+      }).catch(mutedFallback);
+    };
+    // 续播时先跳到上一页的位置再起播，别先从 0 响一小段再跳过去；
+    // 元数据迟迟不来就最多等 1.2 秒先播，seek 到了会补上、进度也不会被覆盖。
+    if (resumeAt > 0 && a2.readyState < 1) {
+      let started = false;
+      const go = () => { if (!started) { started = true; startPlay(); } };
+      a2.addEventListener('loadedmetadata', go, { once: true });
+      setTimeout(go, 1200);
+    } else {
+      startPlay();
+    }
 
     // 微信内置浏览器（尤其 iOS）：桥就绪那一刻允许直接有声播放
     if (isWeChat) {
@@ -677,7 +728,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
           musicOn = true;
           unmuted = true;
           if (musicBtn) musicBtn.classList.add('on');
-          writeState({ on: true, track: curTrack, time: musicAudio.currentTime, unmuted: true });
+          writeState({ on: true, track: curTrack, time: effectiveTime(), unmuted: true });
         }).catch(() => {});
       };
       if (typeof WeixinJSBridge !== 'undefined') wxGo();
@@ -687,6 +738,13 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
 
   // 切诗不换曲（onPoemEnter 保留空实现：切诗时音乐继续播，不换曲）
   function onPoemEnter() {}
+
+  // 浏览器后退/前进走 bfcache 时页面不重跑、audio 可能被系统暂停：
+  // 回来时原地续播（不重设 src/进度）；用户明确暂停过的不打扰。
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted || !musicAudio || !musicOn || userPaused) return;
+    if (musicAudio.paused) musicAudio.play().catch(() => {});
+  });
 
   /* ---------- 绑定 ---------- */
   // Esc 统一关闭所有已打开的弹层（无障碍：键盘用户能退出对话框）
