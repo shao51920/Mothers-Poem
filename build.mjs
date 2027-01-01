@@ -542,6 +542,15 @@ const LAYOUT = {
   'p-e2ce1622fcecab54374b0000': { v: 'top', rules: 1, blank: 'mid' },
   'p-e2ce1622fe83e052eeba0d00': { v: 'top', rules: 1, blank: 'mid' },
 
+  // —— 2026-12-13~2027-01-01 朋友圈新诗 7 首配图（2027-01-01 入站，上方留白压诗）——
+  'p-sns_20261213121400': { v: 'top', rules: 1, blank: 'mid' },  // 山村晨运
+  'p-sns_20261219151400': { v: 'top', rules: 1, blank: 'mid' },  // 冬雨绵绵
+  'p-sns_20261222061600': { v: 'top', rules: 1, blank: 'mid' },  // 今日冬至
+  'p-sns_20261231191400': { v: 'top', rules: 1, blank: 'mid' },  // 又是辞旧迎新时
+  'p-sns_20270101130700': { v: 'top', rules: 1, blank: 'mid' },  // 元旦艳阳天
+  'p-sns_20270101130900': { v: 'top', rules: 1, blank: 'mid' },  // 新年感怀
+  'p-sns_20270101130901': { v: 'top', rules: 1, blank: 'mid' },  // 羊年大吉
+
 };
 
 /* 干支 */
