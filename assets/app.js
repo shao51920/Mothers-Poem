@@ -88,60 +88,59 @@
     // data-lines 是 JSON 字符串；容错处理，避免个别页面数据异常时整个分享/海报功能崩溃
     try { return JSON.parse((el && el.dataset && el.dataset.lines) || '[]'); } catch (e) { return []; }
   };
-  const shareText = (el) => {
-    const lines = parseLines(el);
-    return lines.length ? lines[0].replace(/\*/g, '').replace(/[，。；]$/, '') : '';
+  const shareText = (el) => parseLines(el)
+    .slice(0, 2)
+    .map(line => line.replace(/\*/g, '').trim())
+    .filter(Boolean)
+    .join('\n');
+  // 微信里没有 JS-SDK 就没有真卡片：复制整段文案 + 海报图，粘贴发送接近卡片效果
+  const shareCopyText = (el) => {
+    const rawTitle = (el && el.dataset && el.dataset.title) || document.title;
+    const text = shareText(el);
+    return [`《${rawTitle}》· 严美珠`, text, shareUrl(el)].filter(Boolean).join('\n');
   };
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) { /* 微信旧内核等环境走下面的兜底 */ }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
 
   async function doShare() {
     const el = currentPoem();
     const url = shareUrl(el);
     const title = shareTitle(el);
     const text = shareText(el);
+    const copy = shareCopyText(el);
 
-    if (isWeChat) { showWxTip(); return; }
+    if (isWeChat) {
+      // 先在点击手势内复制，再弹海报图；顺序反了复制容易被微信拦
+      const copied = await copyText(copy);
+      showPoster({ share: true, copied, copy });
+      return;
+    }
 
     if (isMobile && navigator.share) {
       try {
-        await navigator.share({ title, text: `${text}\n——严美珠`, url });
+        await navigator.share({ title, text: text ? `${text}\n——严美珠` : '严美珠', url });
         return;
       } catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    // 兜底：复制链接
-    try {
-      await navigator.clipboard.writeText(`${title}\n${text}\n${url}`);
-      toast('已复制，粘贴到微信里发送');
-    } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = `${title}\n${text}\n${url}`;
-      ta.style.cssText = 'position:fixed;opacity:0';
-      document.body.appendChild(ta); ta.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) {}
-      ta.remove();
-      toast(ok ? '已复制，粘贴到微信里发送' : '请长按页面复制地址栏链接');
-    }
-  }
-
-  function showWxTip() {
-    let tip = $('.wx-tip');
-    if (!tip) {
-      tip = document.createElement('div');
-      tip.className = 'wx-tip';
-      tip.setAttribute('role', 'dialog');
-      tip.setAttribute('aria-label', '转发提示');
-      tip.innerHTML = `
-        <div class="arrow">↗</div>
-        <div class="txt">
-          点右上角，转发给朋友
-        </div>
-        <button class="close">知道了</button>`;
-      document.body.appendChild(tip);
-      tip.addEventListener('click', (e) => {
-        if (e.target.classList.contains('close') || e.target === tip) tip.classList.remove('on');
-      });
-    }
-    tip.classList.add('on');
+    // 兜底：复制整段文案
+    toast(await copyText(copy) ? '已复制，粘贴到微信里发送' : '请长按页面复制地址栏链接');
   }
 
   /* ---------- 生成竖版分享卡 ---------- */
@@ -377,7 +376,8 @@
     return cv.toDataURL('image/jpeg', 0.92);
   }
 
-  async function showPoster() {
+  async function showPoster(opts) {
+    const shareMode = !!(opts && opts.share);
     let sheet = $('.sheet');
     if (!sheet) {
       sheet = document.createElement('div');
@@ -387,20 +387,47 @@
       sheet.innerHTML = `
         <img alt="分享卡">
         <div class="hint">长按图片保存或转发</div>
-        <div class="row"><button class="btn back">返回</button></div>`;
+        <textarea class="share-copy" readonly rows="4" aria-label="分享文案"></textarea>
+        <div class="row"><button class="btn recopy">再复制文案</button><button class="btn back">返回</button></div>`;
       document.body.appendChild(sheet);
-      sheet.addEventListener('click', (e) => {
+      sheet.addEventListener('click', async (e) => {
+        if (e.target.classList.contains('recopy')) {
+          const ok = await copyText($('.share-copy', sheet).value);
+          $('.hint', sheet).textContent = ok
+            ? '文案已复制 ✓ 长按图片转发给朋友，再粘贴文案一起发'
+            : '没复制成，长按框里文字手动复制';
+          return;
+        }
         if (e.target === sheet || e.target.classList.contains('back')) sheet.classList.remove('on');
       });
     }
     const imgEl = $('img', sheet);
+    const hintEl = $('.hint', sheet);
+    const copyEl = $('.share-copy', sheet);
+    sheet.classList.toggle('share-mode', shareMode);
+    copyEl.value = shareMode ? (opts.copy || '') : '';
+    hintEl.textContent = shareMode
+      ? (opts.copied
+        ? '文案已复制 ✓ 长按图片转发给朋友，再粘贴文案一起发'
+        : '长按图片转发给朋友；文案在下面，长按框里文字复制')
+      : '长按图片保存或转发';
+    imgEl.style.display = '';
     sheet.classList.add('on');
     // 每次点击都重新生成当前诗的卡（修复：之前缓存导致一直显示第一张）
     imgEl.style.opacity = 0;
     try {
       imgEl.src = await makePoster();
       imgEl.style.opacity = 1;
-    } catch (e) { sheet.classList.remove('on'); toast('生成失败，可先截图分享'); }
+    } catch (e) {
+      if (shareMode) {
+        // 图没生成出来也别关：文案框还在，能先复制文案发出去
+        imgEl.style.display = 'none';
+        hintEl.textContent = '图片生成失败，先复制下面的文案发送';
+      } else {
+        sheet.classList.remove('on');
+        toast('生成失败，可先截图分享');
+      }
+    }
   }
 
   /* ---------- 轻音乐（3 首轮流播放，打开随机首曲，切诗不换曲） ---------- */
@@ -750,7 +777,7 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
   // Esc 统一关闭所有已打开的弹层（无障碍：键盘用户能退出对话框）
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    $$('.intro-modal.on, .search-layer.on, .sheet.on, .wx-tip.on').forEach(el => el.classList.remove('on'));
+    $$('.intro-modal.on, .search-layer.on, .sheet.on').forEach(el => el.classList.remove('on'));
   });
 
   $$('[data-action]').forEach(btn => {

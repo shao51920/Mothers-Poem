@@ -577,32 +577,6 @@ body{
 .btn:active{transform:scale(.97)}
 .btn.primary{background:var(--red); color:var(--paper); border-color:var(--red)}
 
-/* ---------- 微信引导浮层 ---------- */
-.wx-tip{
-  position:fixed; inset:0; z-index:60;
-  background:rgba(15,14,12,.84);
-  display:none;
-  color:var(--paper);
-}
-.wx-tip.on{display:block}
-.wx-tip .arrow{
-  position:absolute; top:52px; right:22px;
-  font-size:46px; line-height:1;
-  animation:bounce 1.4s ease-in-out infinite;
-}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-.wx-tip .txt{
-  position:absolute; top:118px; right:24px;
-  font-size:15px; letter-spacing:.1em; line-height:2.05;
-  text-align:right;
-}
-.wx-tip .txt b{color:#f0c9a0; font-weight:500}
-.wx-tip .close{
-  position:absolute; left:50%; bottom:13%; transform:translateX(-50%);
-  border:1px solid rgba(247,243,233,.4); background:transparent; color:var(--paper);
-  padding:11px 24px; border-radius:3px; font-family:inherit; font-size:13px; letter-spacing:.2em;
-}
-
 /* ---------- 海报弹层 ---------- */
 .sheet{
   position:fixed; inset:0; z-index:70;
@@ -619,8 +593,18 @@ body{
   -webkit-touch-callout:default;
   touch-action:manipulation;
 }
-.sheet .hint{color:#e6dfd0; font-size:13px; letter-spacing:.16em; margin-top:14px; text-align:center; line-height:1.8}
+.sheet .hint{color:#e6dfd0; font-size:13px; letter-spacing:.16em; margin-top:14px; text-align:center; line-height:1.8; max-width:min(92vw,440px)}
 .sheet .hint b{color:#f0c9a0}
+.sheet.share-mode img{max-height:56vh}
+.sheet .share-copy{
+  display:none; width:min(92vw,420px); margin-top:12px; padding:10px 12px;
+  background:rgba(247,243,233,.08); color:#efe9db;
+  border:1px solid rgba(247,243,233,.28); border-radius:3px;
+  font-family:inherit; font-size:13px; line-height:1.7; resize:none;
+}
+.sheet.share-mode .share-copy{display:block}
+.sheet .recopy{display:none}
+.sheet.share-mode .recopy{display:inline-block}
 .sheet .row{display:flex; gap:10px; margin-top:12px}
 .sheet .btn{background:rgba(247,243,233,.12); color:#efe9db; border-color:rgba(247,243,233,.28)}
 
@@ -667,7 +651,6 @@ body{
 @media (prefers-reduced-motion:reduce){
   .bg img{transform:none; animation:none !important; opacity:1 !important}
   .verse > *, .verse .seal{animation:none !important; opacity:1 !important; transform:none !important; filter:none !important}
-  .wx-tip .arrow{animation:none}
 }
 
 /* ---------- 全诗目录页（年份轮盘：一年一屏，纵向滑动切换） ---------- */
