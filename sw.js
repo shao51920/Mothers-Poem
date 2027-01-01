@@ -2,7 +2,7 @@
  * 页面 network-first（保证更新），静态资源 stale-while-revalidate（秒开 + 后台自动更新）
  * 缓存版本号 CACHE_VERSION 由 build.mjs 按内容哈希注入；手工改动会被下次构建覆盖。
  */
-const CACHE = 'meizhu-poems-0047909de5';
+const CACHE = 'meizhu-poems-74f82cc6a4';
 const SCOPE = self.registration.scope;
 const PAGE_CACHE_LIMIT = 60;   // 导航页最多缓存 60 个，避免 440 首全量堆满 Cache Storage
 const ASSET_CACHE_LIMIT = 120; // 静态资源上限
@@ -11,11 +11,11 @@ const CORE = [
   './',
   './index.html',
   './mulu.html',
-  './assets/style.css?v=0047909de5',
-  './assets/appreciation.js?v=0047909de5',
-  './assets/recitation.js?v=0047909de5',
-  './assets/app.js?v=0047909de5',
-  './assets/today.js?v=0047909de5',
+  './assets/style.css?v=74f82cc6a4',
+  './assets/appreciation.js?v=74f82cc6a4',
+  './assets/recitation.js?v=74f82cc6a4',
+  './assets/app.js?v=74f82cc6a4',
+  './assets/today.js?v=74f82cc6a4',
   './manifest.webmanifest',
   './favicon.svg',
 ];

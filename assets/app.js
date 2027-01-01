@@ -112,8 +112,8 @@
     return ok;
   }
 
-  // 分享与保存合一：点「分享」开分享卡层，长按图片保存/转发，
-  // 层里另有「保存图片」「复制链接」。微信里转发链接走右上角菜单。
+  // 分享：点「分享」开分享卡层，长按图片保存/转发，层里只留「返回」。
+  // 微信里转发链接走右上角菜单。
   function doShare() { showPoster(); }
 
   /* ---------- 生成竖版分享卡 ---------- */
@@ -359,26 +359,10 @@
       sheet.innerHTML = `
         <img alt="分享卡">
         <div class="hint">长按图片保存或转发</div>
-        <div class="row"><button class="btn save-img">保存图片</button><button class="btn copy-link">复制链接</button><button class="btn back">返回</button></div>`;
+        <div class="row"><button class="btn back">返回</button></div>`;
       document.body.appendChild(sheet);
       sheet.addEventListener('click', async (e) => {
         const hint = $('.hint', sheet);
-        if (e.target.classList.contains('save-img')) {
-          const img = $('img', sheet);
-          if (isWeChat || !img.src) { hint.textContent = '长按上方图片，选择保存图片'; return; }
-          const a = document.createElement('a');
-          a.href = img.src;
-          a.download = `${(currentPoem() && currentPoem().dataset.title) || '美珠诗集'}.jpg`;
-          document.body.appendChild(a); a.click(); a.remove();
-          hint.textContent = '图片已保存 ✓';
-          return;
-        }
-        if (e.target.classList.contains('copy-link')) {
-          hint.textContent = await copyText(shareUrl(currentPoem()))
-            ? '链接已复制 ✓ 粘贴到微信里发送'
-            : '没复制成，请复制地址栏链接';
-          return;
-        }
         if (e.target === sheet || e.target.classList.contains('back')) sheet.classList.remove('on');
       });
     }

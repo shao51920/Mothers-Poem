@@ -731,7 +731,7 @@ const topbar = (root = '', { withSearch = false } = {}) => `
     ${withSearch ? `<span class="top-right"><button class="search-btn-inbar" data-search aria-label="搜索诗"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button></span>` : ''}
   </div>`;
 
-/* 首页专属栏：右上角悬浮（音乐/分享，保存图片在分享里） + 左下角目录 + 右下角简介 */
+/* 首页专属栏：右上角悬浮（音乐/分享，分享卡只留返回） + 左下角目录 + 右下角简介 */
 function homeBar(todayHref = '') {
   return `
   <div class="home-actions">
@@ -805,6 +805,8 @@ function html({ title, desc, canonical, ogImage, ogImageAlt = '', robots = 'inde
 <meta property="og:description" content="${ESC(desc)}">
 <meta property="og:url" content="${ESC(canonical)}">
 <meta property="og:image" content="${ESC(ogImage)}">
+<meta property="og:image:secure_url" content="${ESC(ogImage)}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="${ESC(ogImageAlt || title)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
