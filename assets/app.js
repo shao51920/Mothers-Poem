@@ -88,16 +88,9 @@
     // data-lines 是 JSON 字符串；容错处理，避免个别页面数据异常时整个分享/海报功能崩溃
     try { return JSON.parse((el && el.dataset && el.dataset.lines) || '[]'); } catch (e) { return []; }
   };
-  const shareText = (el) => parseLines(el)
-    .slice(0, 2)
-    .map(line => line.replace(/\*/g, '').trim())
-    .filter(Boolean)
-    .join('\n');
-  // 微信里没有 JS-SDK 就没有真卡片：复制整段文案 + 海报图，粘贴发送接近卡片效果
-  const shareCopyText = (el) => {
-    const rawTitle = (el && el.dataset && el.dataset.title) || document.title;
-    const text = shareText(el);
-    return [`《${rawTitle}》· 严美珠`, text, shareUrl(el)].filter(Boolean).join('\n');
+  const shareText = (el) => {
+    const lines = parseLines(el);
+    return lines.length ? lines[0].replace(/\*/g, '').replace(/[，。；]$/, '') : '';
   };
 
   async function copyText(text) {
@@ -119,29 +112,9 @@
     return ok;
   }
 
-  async function doShare() {
-    const el = currentPoem();
-    const url = shareUrl(el);
-    const title = shareTitle(el);
-    const text = shareText(el);
-    const copy = shareCopyText(el);
-
-    if (isWeChat) {
-      // 先在点击手势内复制，再弹海报图；顺序反了复制容易被微信拦
-      const copied = await copyText(copy);
-      showPoster({ share: true, copied, copy });
-      return;
-    }
-
-    if (isMobile && navigator.share) {
-      try {
-        await navigator.share({ title, text: text ? `${text}\n——严美珠` : '严美珠', url });
-        return;
-      } catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    // 兜底：复制整段文案
-    toast(await copyText(copy) ? '已复制，粘贴到微信里发送' : '请长按页面复制地址栏链接');
-  }
+  // 分享与保存合一：点「分享」开分享卡层，长按图片保存/转发，
+  // 层里另有「保存图片」「复制链接」。微信里转发链接走右上角菜单。
+  function doShare() { showPoster(); }
 
   /* ---------- 生成竖版分享卡 ---------- */
   function loadImg(img) {
@@ -376,8 +349,7 @@
     return cv.toDataURL('image/jpeg', 0.92);
   }
 
-  async function showPoster(opts) {
-    const shareMode = !!(opts && opts.share);
+  async function showPoster() {
     let sheet = $('.sheet');
     if (!sheet) {
       sheet = document.createElement('div');
@@ -387,29 +359,32 @@
       sheet.innerHTML = `
         <img alt="分享卡">
         <div class="hint">长按图片保存或转发</div>
-        <textarea class="share-copy" readonly rows="4" aria-label="分享文案"></textarea>
-        <div class="row"><button class="btn recopy">再复制文案</button><button class="btn back">返回</button></div>`;
+        <div class="row"><button class="btn save-img">保存图片</button><button class="btn copy-link">复制链接</button><button class="btn back">返回</button></div>`;
       document.body.appendChild(sheet);
       sheet.addEventListener('click', async (e) => {
-        if (e.target.classList.contains('recopy')) {
-          const ok = await copyText($('.share-copy', sheet).value);
-          $('.hint', sheet).textContent = ok
-            ? '文案已复制 ✓ 长按图片转发给朋友，再粘贴文案一起发'
-            : '没复制成，长按框里文字手动复制';
+        const hint = $('.hint', sheet);
+        if (e.target.classList.contains('save-img')) {
+          const img = $('img', sheet);
+          if (isWeChat || !img.src) { hint.textContent = '长按上方图片，选择保存图片'; return; }
+          const a = document.createElement('a');
+          a.href = img.src;
+          a.download = `${(currentPoem() && currentPoem().dataset.title) || '美珠诗集'}.jpg`;
+          document.body.appendChild(a); a.click(); a.remove();
+          hint.textContent = '图片已保存 ✓';
+          return;
+        }
+        if (e.target.classList.contains('copy-link')) {
+          hint.textContent = await copyText(shareUrl(currentPoem()))
+            ? '链接已复制 ✓ 粘贴到微信里发送'
+            : '没复制成，请复制地址栏链接';
           return;
         }
         if (e.target === sheet || e.target.classList.contains('back')) sheet.classList.remove('on');
       });
     }
     const imgEl = $('img', sheet);
-    const hintEl = $('.hint', sheet);
-    const copyEl = $('.share-copy', sheet);
-    sheet.classList.toggle('share-mode', shareMode);
-    copyEl.value = shareMode ? (opts.copy || '') : '';
-    hintEl.textContent = shareMode
-      ? (opts.copied
-        ? '文案已复制 ✓ 长按图片转发给朋友，再粘贴文案一起发'
-        : '长按图片转发给朋友；文案在下面，长按框里文字复制')
+    $('.hint', sheet).textContent = isWeChat
+      ? '长按图片保存或转发；转发链接点右上角菜单'
       : '长按图片保存或转发';
     imgEl.style.display = '';
     sheet.classList.add('on');
@@ -418,16 +393,7 @@
     try {
       imgEl.src = await makePoster();
       imgEl.style.opacity = 1;
-    } catch (e) {
-      if (shareMode) {
-        // 图没生成出来也别关：文案框还在，能先复制文案发出去
-        imgEl.style.display = 'none';
-        hintEl.textContent = '图片生成失败，先复制下面的文案发送';
-      } else {
-        sheet.classList.remove('on');
-        toast('生成失败，可先截图分享');
-      }
-    }
+    } catch (e) { sheet.classList.remove('on'); toast('生成失败，可先截图分享'); }
   }
 
   /* ---------- 轻音乐（3 首轮流播放，打开随机首曲，切诗不换曲） ---------- */
@@ -784,7 +750,6 @@ let musicAudio = null, musicOn = false, curTrack = -1, userPaused = false;
     btn.addEventListener('click', () => {
       const a = btn.dataset.action;
       if (a === 'share') doShare();
-      else if (a === 'poster') showPoster();
       else if (a === 'music') {
         // 静音自动播放进行中（音乐在播但没声）：第一次点按钮=解除静音出声，
         // 而不是暂停——否则用户以为没响，点一下反而关了。

@@ -731,13 +731,12 @@ const topbar = (root = '', { withSearch = false } = {}) => `
     ${withSearch ? `<span class="top-right"><button class="search-btn-inbar" data-search aria-label="搜索诗"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></button></span>` : ''}
   </div>`;
 
-/* 首页专属栏：右上角悬浮（音乐/分享/保存） + 左下角目录 + 右下角简介 */
+/* 首页专属栏：右上角悬浮（音乐/分享，保存图片在分享里） + 左下角目录 + 右下角简介 */
 function homeBar(todayHref = '') {
   return `
   <div class="home-actions">
     <button class="btn music-btn" data-action="music" aria-label="播放或暂停背景音乐"><i class="music-ico">♪</i></button>
     <button class="btn primary" data-action="share">分享</button>
-    <button class="btn primary" data-action="poster">保存</button>
   </div>
   <a class="home-mulu" href="mulu.html">目录</a>
   <button class="home-intro" data-action="intro">简介</button>`;
@@ -769,8 +768,7 @@ function bottomBar({ withNav = false, prevHref = null, nextHref = null, prev = n
   if (recitationTid && fs.existsSync(`assets/audio/${recitationTid}.mp3`)) items.push(`<button class="bbtn" data-action="recitation" data-audio="${root}assets/audio/${ESC(recitationTid)}.mp3" aria-pressed="false" aria-label="播放朗诵">朗诵</button>`);
   if (showMulu) items.push(`<a class="bbtn" href="${root}mulu.html">目录</a>`);
   const shareBtns = noShare ? '' : `
-      <button class="btn primary" data-action="share">分享</button>
-      <button class="btn primary" data-action="poster">保存</button>`;
+      <button class="btn primary" data-action="share">分享</button>`;
   return `
   <div class="home-actions">
     <button class="btn music-btn" data-action="music" aria-label="播放或暂停背景音乐"><i class="music-ico">♪</i></button>

@@ -595,16 +595,6 @@ body{
 }
 .sheet .hint{color:#e6dfd0; font-size:13px; letter-spacing:.16em; margin-top:14px; text-align:center; line-height:1.8; max-width:min(92vw,440px)}
 .sheet .hint b{color:#f0c9a0}
-.sheet.share-mode img{max-height:56vh}
-.sheet .share-copy{
-  display:none; width:min(92vw,420px); margin-top:12px; padding:10px 12px;
-  background:rgba(247,243,233,.08); color:#efe9db;
-  border:1px solid rgba(247,243,233,.28); border-radius:3px;
-  font-family:inherit; font-size:13px; line-height:1.7; resize:none;
-}
-.sheet.share-mode .share-copy{display:block}
-.sheet .recopy{display:none}
-.sheet.share-mode .recopy{display:inline-block}
 .sheet .row{display:flex; gap:10px; margin-top:12px}
 .sheet .btn{background:rgba(247,243,233,.12); color:#efe9db; border-color:rgba(247,243,233,.28)}
 
