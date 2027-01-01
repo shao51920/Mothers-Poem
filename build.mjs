@@ -668,9 +668,13 @@ function poemSection(p, i, total, { eager = false, headingLevel = 2, root = '', 
   const srcset = fs.existsSync(`assets/img/${imgSlug}-800.webp`)
     ? `${root}assets/img/${imgSlug}-800.webp 800w, ${root}assets/img/${imgSlug}-1200.webp 1200w`
     : '';
-  const src = fs.existsSync(`assets/img/${imgSlug}-1200.webp`)
-    ? `${root}assets/img/${imgSlug}-1200.webp`
-    : `${root}img/${imgSlug}.png`;
+  // img src 用现成的 -og.jpg：浏览器实际走 picture/source 与 srcset 的 WebP（画面不变），
+  // 但微信默认抓取常看正文第一张 img 的 src，WebP 它不识别会只剩裸链接，JPG 才抓得到卡片图
+  const src = fs.existsSync(`assets/img/${imgSlug}-og.jpg`)
+    ? `${root}assets/img/${imgSlug}-og.jpg`
+    : (fs.existsSync(`assets/img/${imgSlug}-1200.webp`)
+      ? `${root}assets/img/${imgSlug}-1200.webp`
+      : `${root}img/${imgSlug}.png`);
   const dim = imgMeta[imgSlug] || {};
   const dimAttr = dim.outW ? ` width="${dim.outW}" height="${dim.outH}"` : '';
   // 手机(≤1024px)固定拿 -800 小图(40-140KB)，桌面(≥1025px)才按 srcset 挑 1200 大图
